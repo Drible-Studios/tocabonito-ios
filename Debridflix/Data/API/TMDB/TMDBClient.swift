@@ -1,0 +1,100 @@
+import Foundation
+
+final class TMDBClient: Sendable {
+    private let httpClient: HTTPClient
+    private let apiKey: String
+    private let baseURL = "https://api.themoviedb.org/3"
+
+    init(apiKey: String, httpClient: HTTPClient = HTTPClient()) {
+        self.apiKey = apiKey
+        self.httpClient = httpClient
+    }
+
+    func trending() async throws -> [MediaItem] {
+        let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
+            url: makeURL(path: "/trending/all/week")
+        )
+        return response.results.map { $0.toMediaItem() }
+    }
+
+    func popularMovies() async throws -> [MediaItem] {
+        let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
+            url: makeURL(path: "/movie/popular")
+        )
+        return response.results.map { $0.toMediaItem(forcedType: .movie) }
+    }
+
+    func popularSeries() async throws -> [MediaItem] {
+        let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
+            url: makeURL(path: "/tv/popular")
+        )
+        return response.results.map { $0.toMediaItem(forcedType: .series) }
+    }
+
+    func topRatedMovies() async throws -> [MediaItem] {
+        let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
+            url: makeURL(path: "/movie/top_rated")
+        )
+        return response.results.map { $0.toMediaItem(forcedType: .movie) }
+    }
+
+    func topRatedSeries() async throws -> [MediaItem] {
+        let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
+            url: makeURL(path: "/tv/top_rated")
+        )
+        return response.results.map { $0.toMediaItem(forcedType: .series) }
+    }
+
+    func searchMulti(query: String) async throws -> [MediaItem] {
+        let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
+            url: makeURL(path: "/search/multi", queryItems: [
+                URLQueryItem(name: "query", value: query)
+            ])
+        )
+        return response.results
+            .filter { $0.mediaType == "movie" || $0.mediaType == "tv" }
+            .map { $0.toMediaItem() }
+    }
+
+    func movieDetails(id: String) async throws -> MediaItem {
+        let response: TMDBMovieDetails = try await httpClient.get(
+            url: makeURL(path: "/movie/\(id)", queryItems: [
+                URLQueryItem(name: "append_to_response", value: "external_ids")
+            ])
+        )
+        return response.toMediaItem()
+    }
+
+    func seriesDetails(id: String) async throws -> MediaItem {
+        let response: TMDBSeriesDetails = try await httpClient.get(
+            url: makeURL(path: "/tv/\(id)", queryItems: [
+                URLQueryItem(name: "append_to_response", value: "external_ids")
+            ])
+        )
+        return response.toMediaItem()
+    }
+
+    func seasonCount(seriesId: String) async throws -> Int {
+        let response: TMDBSeriesDetails = try await httpClient.get(
+            url: makeURL(path: "/tv/\(seriesId)", queryItems: [
+                URLQueryItem(name: "append_to_response", value: "external_ids")
+            ])
+        )
+        return response.numberOfSeasons ?? 1
+    }
+
+    func season(seriesId: String, seasonNumber: Int) async throws -> [Episode] {
+        let response: TMDBSeasonResponse = try await httpClient.get(
+            url: makeURL(path: "/tv/\(seriesId)/season/\(seasonNumber)")
+        )
+        return response.episodes.map { $0.toEpisode() }
+    }
+
+    private func makeURL(path: String, queryItems: [URLQueryItem] = []) -> URL {
+        var components = URLComponents(string: "\(baseURL)\(path)")!
+        var items = queryItems
+        items.append(URLQueryItem(name: "api_key", value: apiKey))
+        components.queryItems = items
+        return components.url!
+    }
+}
