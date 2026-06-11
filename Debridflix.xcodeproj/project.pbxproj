@@ -9,6 +9,16 @@
 /* Begin PBXBuildFile section */
 		052C52EBDBB1BA7EB9C5C549 /* MediaItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F4CA3B1AD8D6DD7AC3554A /* MediaItemTests.swift */; };
 		0D03949F5CEE68276AF08523 /* DebridflixApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD26D2E3FFABB58E4C38A83 /* DebridflixApp.swift */; };
+		272D0AD2B5CC04E9A00AF656 /* CatalogRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2136DEDD64DECD159C67513 /* CatalogRepository.swift */; };
+		3B0C64634FB2B148012192D1 /* MediaItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4FD26B1D2F609DB19EF5318 /* MediaItem.swift */; };
+		695FBC1550793CE84F5375C3 /* ProgressRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9391F52611AB74B51FBF373F /* ProgressRepository.swift */; };
+		6BD9980CF7522E40BA65744B /* FavoritesRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBA4305EE362F8C4E2260E28 /* FavoritesRepository.swift */; };
+		9109FE01C40EF0B7469A6533 /* StreamOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377EEED8A67107B9D0F57891 /* StreamOption.swift */; };
+		9EFF6A558E576751A95318FE /* StreamRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44B7B9768B2ACBA9CD17A3EE /* StreamRepository.swift */; };
+		B4F2E88B5B1C08445F90559F /* DependencyContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54180C0E50304E467BBF653D /* DependencyContainer.swift */; };
+		C3968EDA6E0053DC2C8050C3 /* WatchProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = D23E5F9CDF82C68029975F96 /* WatchProgress.swift */; };
+		CD6858C4B368D37C13BD584A /* StreamLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = FECDB50D625ACC421B81D22A /* StreamLink.swift */; };
+		CDD1439717720986307B61DD /* Episode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FEFCC41594A568DC8F87AE8 /* Episode.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -24,11 +34,41 @@
 /* Begin PBXFileReference section */
 		0BD26D2E3FFABB58E4C38A83 /* DebridflixApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebridflixApp.swift; sourceTree = "<group>"; };
 		2C17F14B3764E72F75722971 /* Debridflix.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Debridflix.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		377EEED8A67107B9D0F57891 /* StreamOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamOption.swift; sourceTree = "<group>"; };
 		38F4CA3B1AD8D6DD7AC3554A /* MediaItemTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaItemTests.swift; sourceTree = "<group>"; };
+		3FEFCC41594A568DC8F87AE8 /* Episode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Episode.swift; sourceTree = "<group>"; };
+		44B7B9768B2ACBA9CD17A3EE /* StreamRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamRepository.swift; sourceTree = "<group>"; };
+		54180C0E50304E467BBF653D /* DependencyContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DependencyContainer.swift; sourceTree = "<group>"; };
+		9391F52611AB74B51FBF373F /* ProgressRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressRepository.swift; sourceTree = "<group>"; };
 		99569BE38DA454BE64ECFFF4 /* DebridflixTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DebridflixTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CBA4305EE362F8C4E2260E28 /* FavoritesRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesRepository.swift; sourceTree = "<group>"; };
+		D2136DEDD64DECD159C67513 /* CatalogRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogRepository.swift; sourceTree = "<group>"; };
+		D23E5F9CDF82C68029975F96 /* WatchProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchProgress.swift; sourceTree = "<group>"; };
+		D4FD26B1D2F609DB19EF5318 /* MediaItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaItem.swift; sourceTree = "<group>"; };
+		FECDB50D625ACC421B81D22A /* StreamLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamLink.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		0B32CAAF2CEAE31B50619DB3 /* Entities */ = {
+			isa = PBXGroup;
+			children = (
+				3FEFCC41594A568DC8F87AE8 /* Episode.swift */,
+				D4FD26B1D2F609DB19EF5318 /* MediaItem.swift */,
+				FECDB50D625ACC421B81D22A /* StreamLink.swift */,
+				377EEED8A67107B9D0F57891 /* StreamOption.swift */,
+				D23E5F9CDF82C68029975F96 /* WatchProgress.swift */,
+			);
+			path = Entities;
+			sourceTree = "<group>";
+		};
+		12E13994A8B287610605BCAA /* DI */ = {
+			isa = PBXGroup;
+			children = (
+				54180C0E50304E467BBF653D /* DependencyContainer.swift */,
+			);
+			path = DI;
+			sourceTree = "<group>";
+		};
 		4ACE66EEA46D44AC81040D14 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -59,6 +99,8 @@
 			isa = PBXGroup;
 			children = (
 				BF1AD448A489C136E8A3F437 /* App */,
+				12E13994A8B287610605BCAA /* DI */,
+				D553AB7718D87C3EB9218146 /* Domain */,
 			);
 			path = Debridflix;
 			sourceTree = "<group>";
@@ -79,6 +121,26 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		D553AB7718D87C3EB9218146 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				0B32CAAF2CEAE31B50619DB3 /* Entities */,
+				EB359A0ABD66A9FF61734C4F /* Repositories */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		EB359A0ABD66A9FF61734C4F /* Repositories */ = {
+			isa = PBXGroup;
+			children = (
+				D2136DEDD64DECD159C67513 /* CatalogRepository.swift */,
+				CBA4305EE362F8C4E2260E28 /* FavoritesRepository.swift */,
+				9391F52611AB74B51FBF373F /* ProgressRepository.swift */,
+				44B7B9768B2ACBA9CD17A3EE /* StreamRepository.swift */,
+			);
+			path = Repositories;
+			sourceTree = "<group>";
+		};
 		FF1091A71348D763795D170E /* Domain */ = {
 			isa = PBXGroup;
 			children = (
@@ -87,18 +149,11 @@
 			path = Domain;
 			sourceTree = "<group>";
 		};
-		"TEMP_3865BCD7-F285-4409-B3C3-EC8CB733B2C7" /* Data */ = {
+		"TEMP_2CD00DD2-C139-43BE-973F-9920CFF66F20" /* Data */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			path = Data;
-			sourceTree = "<group>";
-		};
-		"TEMP_E1671E6B-2A7F-45F7-AE31-0004946FB20D" /* Domain */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Domain;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -175,7 +230,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				272D0AD2B5CC04E9A00AF656 /* CatalogRepository.swift in Sources */,
 				0D03949F5CEE68276AF08523 /* DebridflixApp.swift in Sources */,
+				B4F2E88B5B1C08445F90559F /* DependencyContainer.swift in Sources */,
+				CDD1439717720986307B61DD /* Episode.swift in Sources */,
+				6BD9980CF7522E40BA65744B /* FavoritesRepository.swift in Sources */,
+				3B0C64634FB2B148012192D1 /* MediaItem.swift in Sources */,
+				695FBC1550793CE84F5375C3 /* ProgressRepository.swift in Sources */,
+				CD6858C4B368D37C13BD584A /* StreamLink.swift in Sources */,
+				9109FE01C40EF0B7469A6533 /* StreamOption.swift in Sources */,
+				9EFF6A558E576751A95318FE /* StreamRepository.swift in Sources */,
+				C3968EDA6E0053DC2C8050C3 /* WatchProgress.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
