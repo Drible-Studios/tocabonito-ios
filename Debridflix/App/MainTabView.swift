@@ -1,0 +1,132 @@
+import SwiftUI
+
+struct MainTabView: View {
+    @State var coordinator: AppCoordinator
+    let container: DependencyContainer
+
+    var body: some View {
+        TabView(selection: $coordinator.selectedTab) {
+            Tab("Home", systemImage: "house.fill", value: AppTab.home) {
+                NavigationStack(path: $coordinator.homePath) {
+                    homeContent
+                        .navigationDestination(for: AppRoute.self) { route in
+                            destinationView(for: route)
+                        }
+                }
+            }
+
+            Tab("Search", systemImage: "magnifyingglass", value: AppTab.search) {
+                NavigationStack(path: $coordinator.searchPath) {
+                    searchContent
+                        .navigationDestination(for: AppRoute.self) { route in
+                            destinationView(for: route)
+                        }
+                }
+            }
+
+            Tab("My List", systemImage: "heart.fill", value: AppTab.myList) {
+                NavigationStack(path: $coordinator.myListPath) {
+                    myListContent
+                        .navigationDestination(for: AppRoute.self) { route in
+                            destinationView(for: route)
+                        }
+                }
+            }
+        }
+        .tint(DebridflixTheme.Colors.accent)
+        .fullScreenCover(item: playerBinding) { route in
+            if case .player(let streamOption, let mediaItem, let episodeId) = route {
+                PlayerView(
+                    viewModel: PlayerViewModel(
+                        streamOption: streamOption,
+                        mediaItem: mediaItem,
+                        episodeId: episodeId,
+                        streamRepository: container.streamRepository,
+                        progressRepository: container.progressRepository
+                    ),
+                    onDismiss: { coordinator.dismissPlayer() }
+                )
+            }
+        }
+        .sheet(isPresented: $coordinator.showingSettings) {
+            SettingsView(onDismiss: { coordinator.dismissSettings() })
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    coordinator.showSettings()
+                } label: {
+                    Image(systemName: "gearshape")
+                        .foregroundStyle(DebridflixTheme.Colors.textPrimary)
+                }
+            }
+        }
+    }
+
+    // MARK: - Tab Contents
+
+    private var homeContent: some View {
+        HomeView(
+            viewModel: HomeViewModel(
+                catalogRepository: container.catalogRepository,
+                progressRepository: container.progressRepository
+            ),
+            onSelectItem: { coordinator.navigateToDetail($0) }
+        )
+        .navigationTitle("Debridflix")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var searchContent: some View {
+        SearchView(
+            viewModel: SearchViewModel(
+                catalogRepository: container.catalogRepository
+            ),
+            onSelectItem: { coordinator.navigateToDetail($0) }
+        )
+        .navigationTitle("Search")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var myListContent: some View {
+        MyListView(
+            viewModel: MyListViewModel(
+                favoritesRepository: container.favoritesRepository
+            ),
+            onSelectItem: { coordinator.navigateToDetail($0) }
+        )
+        .navigationTitle("My List")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    // MARK: - Navigation Destinations
+
+    @ViewBuilder
+    private func destinationView(for route: AppRoute) -> some View {
+        switch route {
+        case .detail(let item):
+            DetailView(
+                viewModel: DetailViewModel(
+                    mediaItem: item,
+                    catalogRepository: container.catalogRepository,
+                    streamRepository: container.streamRepository,
+                    favoritesRepository: container.favoritesRepository
+                ),
+                onPlay: { stream in
+                    coordinator.presentPlayer(streamOption: stream, mediaItem: item)
+                }
+            )
+        case .player:
+            EmptyView()
+        }
+    }
+
+    // MARK: - Helper
+
+    private var playerBinding: Binding<AppRoute?> {
+        Binding(
+            get: { coordinator.playerRoute },
+            set: { coordinator.playerRoute = $0 }
+        )
+    }
+}

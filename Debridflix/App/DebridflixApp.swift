@@ -1,16 +1,45 @@
+import SwiftData
 import SwiftUI
 
 @main
 struct DebridflixApp: App {
+    private let modelContainer: ModelContainer
+    private let dependencyContainer: DependencyContainer
+    @State private var coordinator = AppCoordinator()
+
+    init() {
+        let schema = Schema([FavoriteItem.self, WatchProgressRecord.self])
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: false)
+        let container: ModelContainer
+        do {
+            container = try ModelContainer(for: schema, configurations: [configuration])
+        } catch {
+            fatalError("Failed to create ModelContainer: \(error)")
+        }
+        self.modelContainer = container
+
+        #if DEBUG
+        self.dependencyContainer = DependencyContainer.mock(modelContainer: container)
+        #else
+        let tmdbKey = UserDefaults.standard.string(forKey: SettingsViewModel.tmdbApiKeyKey) ?? ""
+        let rdKey = UserDefaults.standard.string(forKey: SettingsViewModel.realDebridApiKeyKey) ?? ""
+        if !tmdbKey.isEmpty && !rdKey.isEmpty {
+            self.dependencyContainer = DependencyContainer.live(
+                tmdbApiKey: tmdbKey,
+                realDebridApiKey: rdKey,
+                modelContainer: container
+            )
+        } else {
+            self.dependencyContainer = DependencyContainer.mock(modelContainer: container)
+        }
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MainTabView(coordinator: coordinator, container: dependencyContainer)
+                .preferredColorScheme(.dark)
         }
-    }
-}
-
-struct ContentView: View {
-    var body: some View {
-        Text("Debridflix")
+        .modelContainer(modelContainer)
     }
 }

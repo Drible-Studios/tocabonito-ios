@@ -1,0 +1,82 @@
+import SwiftUI
+
+enum AppTab: Hashable {
+    case home
+    case search
+    case myList
+}
+
+enum AppRoute: Hashable, Identifiable {
+    case detail(MediaItem)
+    case player(streamOption: StreamOption, mediaItem: MediaItem, episodeId: String?)
+
+    var id: String {
+        switch self {
+        case .detail(let item):
+            return "detail_\(item.id)"
+        case .player(let streamOption, let mediaItem, let episodeId):
+            return "player_\(streamOption.id)_\(mediaItem.id)_\(episodeId ?? "")"
+        }
+    }
+
+    static func == (lhs: AppRoute, rhs: AppRoute) -> Bool {
+        switch (lhs, rhs) {
+        case (.detail(let a), .detail(let b)):
+            return a.id == b.id
+        case (.player(let so1, let mi1, let ep1), .player(let so2, let mi2, let ep2)):
+            return so1.id == so2.id && mi1.id == mi2.id && ep1 == ep2
+        default:
+            return false
+        }
+    }
+
+    func hash(into hasher: inout Hasher) {
+        switch self {
+        case .detail(let item):
+            hasher.combine("detail")
+            hasher.combine(item.id)
+        case .player(let streamOption, let mediaItem, let episodeId):
+            hasher.combine("player")
+            hasher.combine(streamOption.id)
+            hasher.combine(mediaItem.id)
+            hasher.combine(episodeId)
+        }
+    }
+}
+
+@Observable @MainActor
+final class AppCoordinator {
+    var selectedTab: AppTab = .home
+    var homePath = NavigationPath()
+    var searchPath = NavigationPath()
+    var myListPath = NavigationPath()
+    var showingSettings = false
+    var playerRoute: AppRoute?
+
+    func navigateToDetail(_ item: MediaItem) {
+        switch selectedTab {
+        case .home:
+            homePath.append(AppRoute.detail(item))
+        case .search:
+            searchPath.append(AppRoute.detail(item))
+        case .myList:
+            myListPath.append(AppRoute.detail(item))
+        }
+    }
+
+    func presentPlayer(streamOption: StreamOption, mediaItem: MediaItem, episodeId: String? = nil) {
+        playerRoute = .player(streamOption: streamOption, mediaItem: mediaItem, episodeId: episodeId)
+    }
+
+    func dismissPlayer() {
+        playerRoute = nil
+    }
+
+    func showSettings() {
+        showingSettings = true
+    }
+
+    func dismissSettings() {
+        showingSettings = false
+    }
+}
