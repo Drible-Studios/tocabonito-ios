@@ -1,0 +1,43 @@
+name: Debridflix
+options:
+  bundleIdPrefix: com.jeffujioka
+  deploymentTarget:
+    iOS: "18.0"
+schemes:
+  Debridflix:
+    build:
+      targets:
+        Debridflix: all
+        DebridflixTests: [test]
+    test:
+      targets:
+        - DebridflixTests
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+targets:
+  Debridflix:
+    type: application
+    supportedDestinations: [iOS]
+    sources:
+      - path: Debridflix
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        SUPPORTS_MACCATALYST: false
+  DebridflixTests:
+    type: bundle.unit-test
+    supportedDestinations: [iOS]
+    sources:
+      - path: DebridflixTests
+    dependencies:
+      - target: Debridflix
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Debridflix.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Debridflix"
