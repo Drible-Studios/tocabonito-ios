@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PlayerView: View {
     @State private var viewModel: PlayerViewModel
+    @State private var dragOffset: CGFloat = 0
     var onDismiss: (() -> Void)?
 
     init(viewModel: PlayerViewModel, onDismiss: (() -> Void)? = nil) {
@@ -15,16 +16,37 @@ struct PlayerView: View {
             Color.black.ignoresSafeArea()
 
             if viewModel.isLoading {
-                ProgressView()
-                    .tint(.white)
-                    .scaleEffect(1.5)
+                VStack(spacing: 12) {
+                    ProgressView()
+                        .tint(.white)
+                        .scaleEffect(1.5)
+                    if let status = viewModel.statusMessage {
+                        Text(status)
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.7))
+                    }
+                }
             } else if let error = viewModel.errorMessage {
-                errorView(error)
+                VStack(spacing: 16) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.largeTitle)
+                        .foregroundStyle(.orange)
+                    Text(error)
+                        .font(.body)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                    Button("Dismiss") { onDismiss?() }
+                        .foregroundStyle(.blue)
+                }
+                .padding()
             } else if let player = viewModel.player {
-                playerContent(player: player)
+                VideoPlayer(player: player)
+                    .ignoresSafeArea()
             }
         }
-        .statusBarHidden()
+        .offset(y: max(0, dragOffset))
+        .scaleEffect(dragOffset > 0 ? 1 - (dragOffset / 2000) : 1)
+        .gesture(dismissDragGesture)
         .task {
             await viewModel.setupPlayer()
         }
@@ -33,13 +55,47 @@ struct PlayerView: View {
         }
     }
 
+    private var dismissDragGesture: some Gesture {
+        DragGesture(minimumDistance: 30, coordinateSpace: .global)
+            .onChanged { value in
+                if value.translation.height > 0 {
+                    dragOffset = value.translation.height
+                }
+            }
+            .onEnded { value in
+                if value.translation.height > 150 || value.predictedEndTranslation.height > 300 {
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        dragOffset = UIScreen.main.bounds.height
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                        viewModel.onDisappear()
+                        onDismiss?()
+                    }
+                } else {
+                    withAnimation(.spring(response: 0.3)) {
+                        dragOffset = 0
+                    }
+                }
+            }
+    }
+
     private func playerContent(player: AVPlayer) -> some View {
         ZStack {
-            VideoPlayer(player: player)
+            AVPlayerControllerView(player: player)
                 .ignoresSafeArea()
+
+            Color.clear
+                .contentShape(Rectangle())
                 .onTapGesture {
                     viewModel.toggleControls()
                 }
+
+            if viewModel.isBuffering {
+                ProgressView()
+                    .tint(.white)
+                    .scaleEffect(1.5)
+                    .allowsHitTesting(false)
+            }
 
             if viewModel.showControls {
                 controlsOverlay
@@ -68,15 +124,6 @@ struct PlayerView: View {
 
     private var topBar: some View {
         HStack {
-            Button {
-                viewModel.onDisappear()
-                onDismiss?()
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.title2)
-                    .foregroundStyle(.white)
-                    .padding(DebridflixTheme.Spacing.sm)
-            }
             Spacer()
         }
     }

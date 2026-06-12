@@ -1,5 +1,8 @@
 import AVKit
 import SwiftUI
+import os
+
+private let logger = Logger(subsystem: "com.debridflix", category: "Player")
 
 @Observable @MainActor
 final class PlayerViewModel: @unchecked Sendable {
@@ -7,28 +10,35 @@ final class PlayerViewModel: @unchecked Sendable {
     private let progressRepository: any ProgressRepository
     private let mediaItem: MediaItem
     private let episodeId: String?
-    private let streamOption: StreamOption
+    private let allStreams: [StreamOption]
+    private let startIndex: Int
 
     var player: AVPlayer?
     var isPlaying = false
+    var isBuffering = false
     var showControls = true
     var currentTime: TimeInterval = 0
     var duration: TimeInterval = 0
     var isLoading = true
     var errorMessage: String?
+    var statusMessage: String?
 
     private var timeObserver: Any?
+    private var statusObserver: NSKeyValueObservation?
+    private var itemStatusObserver: NSKeyValueObservation?
     private var saveTask: Task<Void, Never>?
     private var hideControlsTask: Task<Void, Never>?
 
     init(
         streamOption: StreamOption,
+        allStreams: [StreamOption] = [],
         mediaItem: MediaItem,
         episodeId: String? = nil,
         streamRepository: any StreamRepository,
         progressRepository: any ProgressRepository
     ) {
-        self.streamOption = streamOption
+        self.allStreams = allStreams.isEmpty ? [streamOption] : allStreams
+        self.startIndex = self.allStreams.firstIndex(where: { $0.id == streamOption.id }) ?? 0
         self.mediaItem = mediaItem
         self.episodeId = episodeId
         self.streamRepository = streamRepository
@@ -37,24 +47,71 @@ final class PlayerViewModel: @unchecked Sendable {
 
     func setupPlayer() async {
         isLoading = true
-        do {
-            let streamLink = try await streamRepository.resolveStream(option: streamOption)
-            let url = streamLink.hlsURL ?? streamLink.directURL
-            let playerItem = AVPlayerItem(url: url)
-            let avPlayer = AVPlayer(playerItem: playerItem)
-            self.player = avPlayer
 
-            await restorePosition()
-            avPlayer.play()
-            isPlaying = true
+        let candidates = buildCandidateList()
+        let maxAttempts = min(candidates.count, 20)
+        var dmcaCount = 0
 
-            addTimeObserver(to: avPlayer)
-            startPeriodicSave()
-            scheduleHideControls()
-        } catch {
-            errorMessage = error.localizedDescription
+        for i in 0..<maxAttempts {
+            let option = candidates[i]
+            logger.info("▶️ Attempt \(i+1)/\(maxAttempts): \(option.title) hash=\(option.infoHash.prefix(8))...")
+            statusMessage = "Trying source \(i+1)/\(maxAttempts)..."
+
+            if i > 0 {
+                try? await Task.sleep(for: .seconds(1.5))
+            }
+
+            do {
+                let streamLink = try await streamRepository.resolveStream(option: option)
+                let url = streamLink.hlsURL ?? streamLink.directURL
+                logger.info("▶️ Playing URL: \(url.absoluteString)")
+                statusMessage = nil
+                let avPlayer = AVPlayer(url: url)
+                self.player = avPlayer
+                isLoading = false
+                avPlayer.play()
+                isPlaying = true
+
+                addTimeObserver(to: avPlayer)
+                startPeriodicSave()
+                scheduleHideControls()
+                return
+            } catch let error as HTTPError where error.isUnavailable {
+                dmcaCount += 1
+                logger.warning("▶️ Source \(i+1) DMCA blocked (\(dmcaCount) total), trying next...")
+                continue
+            } catch let error as HTTPError where error.isRateLimited {
+                logger.warning("▶️ Rate limited! Waiting 5s before next attempt...")
+                statusMessage = "Rate limited, waiting..."
+                try? await Task.sleep(for: .seconds(5))
+                continue
+            } catch {
+                logger.error("▶️ setupPlayer FAILED: \(error)")
+                errorMessage = error.localizedDescription
+                isLoading = false
+                return
+            }
         }
+
+        if dmcaCount == maxAttempts {
+            errorMessage = "All sources blocked by copyright. Try a different title."
+        } else {
+            errorMessage = "Could not find a working source (\(dmcaCount) blocked). Try a different title."
+        }
+        statusMessage = nil
         isLoading = false
+    }
+
+    private func buildCandidateList() -> [StreamOption] {
+        guard allStreams.count > 1 else { return allStreams }
+        var candidates: [StreamOption] = []
+        let selected = allStreams[startIndex]
+        candidates.append(selected)
+        let rest = allStreams.enumerated()
+            .filter { $0.offset != startIndex }
+            .map { $0.element }
+        candidates.append(contentsOf: rest)
+        return candidates
     }
 
     func togglePlayPause() {
@@ -109,6 +166,46 @@ final class PlayerViewModel: @unchecked Sendable {
         let time = CMTime(seconds: clamped, preferredTimescale: 600)
         player.seek(to: time)
         currentTime = clamped
+    }
+
+    private func observePlayerStatus(_ player: AVPlayer) {
+        statusObserver = player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
+            Task { @MainActor in
+                guard let self else { return }
+                switch player.timeControlStatus {
+                case .playing:
+                    self.isBuffering = false
+                    logger.info("▶️ Player: playing")
+                case .waitingToPlayAtSpecifiedRate:
+                    self.isBuffering = true
+                    let reason = player.reasonForWaitingToPlay?.rawValue ?? "unknown"
+                    logger.info("▶️ Player: buffering (reason=\(reason))")
+                case .paused:
+                    self.isBuffering = false
+                @unknown default:
+                    break
+                }
+            }
+        }
+
+        if let item = player.currentItem {
+            itemStatusObserver = item.observe(\.status, options: [.new]) { [weak self] item, _ in
+                Task { @MainActor in
+                    guard let self else { return }
+                    switch item.status {
+                    case .readyToPlay:
+                        let tracks = item.tracks.map { "\($0.assetTrack?.mediaType.rawValue ?? "?")" }
+                        logger.info("▶️ Item ready. Tracks: \(tracks)")
+                    case .failed:
+                        let err = item.error?.localizedDescription ?? "unknown"
+                        logger.error("▶️ Item FAILED: \(err)")
+                        self.errorMessage = err
+                    default:
+                        break
+                    }
+                }
+            }
+        }
     }
 
     private func addTimeObserver(to player: AVPlayer) {
@@ -178,6 +275,10 @@ final class PlayerViewModel: @unchecked Sendable {
     private func cleanup() {
         saveTask?.cancel()
         hideControlsTask?.cancel()
+        statusObserver?.invalidate()
+        statusObserver = nil
+        itemStatusObserver?.invalidate()
+        itemStatusObserver = nil
         if let timeObserver, let player {
             player.removeTimeObserver(timeObserver)
         }

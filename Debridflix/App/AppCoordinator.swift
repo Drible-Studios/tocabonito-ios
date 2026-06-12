@@ -1,4 +1,7 @@
 import SwiftUI
+import os
+
+private let logger = Logger(subsystem: "com.debridflix", category: "Navigation")
 
 enum AppTab: Hashable {
     case home
@@ -50,8 +53,12 @@ final class AppCoordinator {
     var homePath = NavigationPath()
     var searchPath = NavigationPath()
     var myListPath = NavigationPath()
-    var showingSettings = false
+    var showingSettings: Bool
     var playerRoute: AppRoute?
+
+    init() {
+        self.showingSettings = !SettingsViewModel.keysAreConfigured
+    }
 
     func navigateToDetail(_ item: MediaItem) {
         switch selectedTab {
@@ -64,7 +71,11 @@ final class AppCoordinator {
         }
     }
 
-    func presentPlayer(streamOption: StreamOption, mediaItem: MediaItem, episodeId: String? = nil) {
+    var currentStreams: [StreamOption] = []
+
+    func presentPlayer(streamOption: StreamOption, mediaItem: MediaItem, episodeId: String? = nil, allStreams: [StreamOption] = []) {
+        logger.info("🧭 presentPlayer: \(mediaItem.title) hash=\(streamOption.infoHash.prefix(8))... fileIdx=\(streamOption.fileIndex) totalStreams=\(allStreams.count)")
+        currentStreams = allStreams
         playerRoute = .player(streamOption: streamOption, mediaItem: mediaItem, episodeId: episodeId)
     }
 

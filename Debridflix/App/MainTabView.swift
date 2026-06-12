@@ -39,6 +39,7 @@ struct MainTabView: View {
                 PlayerView(
                     viewModel: PlayerViewModel(
                         streamOption: streamOption,
+                        allStreams: coordinator.currentStreams,
                         mediaItem: mediaItem,
                         episodeId: episodeId,
                         streamRepository: container.streamRepository,
@@ -112,8 +113,8 @@ struct MainTabView: View {
                     streamRepository: container.streamRepository,
                     favoritesRepository: container.favoritesRepository
                 ),
-                onPlay: { stream in
-                    coordinator.presentPlayer(streamOption: stream, mediaItem: item)
+                onPlay: { stream, allStreams in
+                    coordinator.presentPlayer(streamOption: stream, mediaItem: item, allStreams: allStreams)
                 }
             )
         case .player:
