@@ -1,4 +1,7 @@
 import SwiftUI
+import os
+
+private let logger = Logger(subsystem: "com.debridflix", category: "DetailViewModel")
 
 @Observable @MainActor
 final class DetailViewModel {
@@ -12,6 +15,7 @@ final class DetailViewModel {
     var selectedSeason: Int = 0
     var isFavorite = false
     var streams: [StreamOption] = []
+    var selectedQuality: String? = nil
     var isLoadingStreams = false
     var isLoading = true
     var errorMessage: String?
@@ -61,17 +65,37 @@ final class DetailViewModel {
 
     func loadStreams(season: Int? = nil, episode: Int? = nil) async {
         isLoadingStreams = true
+        errorMessage = nil
         do {
+            let imdbId = detailedItem?.id ?? mediaItem.id
+            logger.info("🎬 loadStreams: mediaItem.id=\(self.mediaItem.id) detailedItem.id=\(self.detailedItem?.id ?? "nil") → using imdbId=\(imdbId)")
             streams = try await streamRepository.availableStreams(
-                imdbId: mediaItem.id,
+                imdbId: imdbId,
                 type: mediaItem.mediaType,
                 season: season,
                 episode: episode
             )
+            logger.info("🎬 loadStreams: got \(self.streams.count) streams")
+            if streams.isEmpty {
+                errorMessage = "No streams found for this title (imdbId: \(imdbId))"
+            }
         } catch {
             streams = []
+            logger.error("🎬 loadStreams FAILED: \(error.localizedDescription)")
+            errorMessage = "Failed to load streams: \(error.localizedDescription)"
         }
         isLoadingStreams = false
+    }
+
+    var availableQualities: [String] {
+        let qualities = Set(streams.map(\.quality))
+        let order = ["1080p", "720p", "480p", "Unknown"]
+        return order.filter { qualities.contains($0) }
+    }
+
+    var filteredStreams: [StreamOption] {
+        guard let selected = selectedQuality else { return streams }
+        return streams.filter { $0.quality == selected }
     }
 
     var currentEpisodes: [Episode] {

@@ -6,6 +6,7 @@ struct HeroBannerView: View {
     var onMoreInfo: (() -> Void)?
 
     var body: some View {
+        GeometryReader { geo in
         ZStack(alignment: .bottomLeading) {
             AsyncImage(url: item.backdropURL) { phase in
                 switch phase {
@@ -21,7 +22,7 @@ struct HeroBannerView: View {
                         .fill(DebridflixTheme.Colors.cardBackground)
                 }
             }
-            .frame(height: DebridflixTheme.Hero.height)
+            .frame(width: geo.size.width, height: DebridflixTheme.Hero.height)
             .clipped()
 
             LinearGradient(
@@ -71,6 +72,7 @@ struct HeroBannerView: View {
                 }
             }
             .padding(DebridflixTheme.Spacing.lg)
+        }
         }
         .frame(height: DebridflixTheme.Hero.height)
     }

@@ -2,9 +2,9 @@ import SwiftUI
 
 struct DetailView: View {
     @State private var viewModel: DetailViewModel
-    var onPlay: ((StreamOption) -> Void)?
+    var onPlay: ((StreamOption, [StreamOption]) -> Void)?
 
-    init(viewModel: DetailViewModel, onPlay: ((StreamOption) -> Void)? = nil) {
+    init(viewModel: DetailViewModel, onPlay: ((StreamOption, [StreamOption]) -> Void)? = nil) {
         self._viewModel = State(initialValue: viewModel)
         self.onPlay = onPlay
     }
@@ -44,24 +44,27 @@ struct DetailView: View {
     }
 
     private var backdropHeader: some View {
-        ZStack(alignment: .bottomLeading) {
-            AsyncImage(url: viewModel.displayItem.backdropURL) { phase in
-                switch phase {
-                case .success(let image):
-                    image.resizable().aspectRatio(contentMode: .fill)
-                default:
-                    Rectangle().fill(DebridflixTheme.Colors.cardBackground)
+        GeometryReader { geo in
+            ZStack(alignment: .bottomLeading) {
+                AsyncImage(url: viewModel.displayItem.backdropURL) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image.resizable().aspectRatio(contentMode: .fill)
+                    default:
+                        Rectangle().fill(DebridflixTheme.Colors.cardBackground)
+                    }
                 }
-            }
-            .frame(height: 250)
-            .clipped()
+                .frame(width: geo.size.width, height: 250)
+                .clipped()
 
-            LinearGradient(
-                colors: [.clear, DebridflixTheme.Colors.background],
-                startPoint: .center,
-                endPoint: .bottom
-            )
+                LinearGradient(
+                    colors: [.clear, DebridflixTheme.Colors.background],
+                    startPoint: .center,
+                    endPoint: .bottom
+                )
+            }
         }
+        .frame(height: 250)
     }
 
     private var infoSection: some View {
@@ -97,35 +100,51 @@ struct DetailView: View {
     }
 
     private var actionButtons: some View {
-        HStack(spacing: DebridflixTheme.Spacing.md) {
-            if let firstStream = viewModel.streams.first {
-                Button {
-                    onPlay?(firstStream)
-                } label: {
-                    HStack(spacing: DebridflixTheme.Spacing.xs) {
-                        Image(systemName: "play.fill")
-                        Text("Play")
+        VStack(spacing: DebridflixTheme.Spacing.md) {
+            Button {
+                if let firstStream = viewModel.filteredStreams.first {
+                    onPlay?(firstStream, viewModel.filteredStreams)
+                } else {
+                    Task {
+                        await viewModel.loadStreams()
+                        if let firstStream = viewModel.filteredStreams.first {
+                            onPlay?(firstStream, viewModel.filteredStreams)
+                        }
                     }
-                    .font(DebridflixTheme.Fonts.body)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.black)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, DebridflixTheme.Spacing.md)
-                    .background(Color.white)
-                    .clipShape(RoundedRectangle(cornerRadius: DebridflixTheme.CornerRadius.small))
                 }
+            } label: {
+                HStack(spacing: DebridflixTheme.Spacing.xs) {
+                    if viewModel.isLoadingStreams {
+                        ProgressView()
+                            .tint(.black)
+                            .scaleEffect(0.8)
+                    } else {
+                        Image(systemName: "play.fill")
+                    }
+                    Text("Play")
+                }
+                .font(DebridflixTheme.Fonts.body)
+                .fontWeight(.semibold)
+                .foregroundStyle(.black)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, DebridflixTheme.Spacing.md)
+                .background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: DebridflixTheme.CornerRadius.small))
             }
 
             Button {
                 Task { await viewModel.toggleFavorite() }
             } label: {
-                VStack(spacing: DebridflixTheme.Spacing.xs) {
+                HStack(spacing: DebridflixTheme.Spacing.xs) {
                     Image(systemName: viewModel.isFavorite ? "checkmark" : "plus")
-                        .font(.title3)
-                    Text("My List")
-                        .font(DebridflixTheme.Fonts.caption)
+                    Text(viewModel.isFavorite ? "In My List" : "My List")
                 }
+                .font(DebridflixTheme.Fonts.body)
                 .foregroundStyle(DebridflixTheme.Colors.textPrimary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, DebridflixTheme.Spacing.md)
+                .background(DebridflixTheme.Colors.surfaceElevated)
+                .clipShape(RoundedRectangle(cornerRadius: DebridflixTheme.CornerRadius.small))
             }
         }
         .padding(.horizontal, DebridflixTheme.Spacing.lg)
@@ -150,36 +169,47 @@ struct DetailView: View {
                     .foregroundStyle(DebridflixTheme.Colors.textPrimary)
                     .padding(.horizontal, DebridflixTheme.Spacing.lg)
 
-                ForEach(viewModel.streams) { stream in
+                qualityFilter
+
+                ForEach(viewModel.filteredStreams) { stream in
                     Button {
-                        onPlay?(stream)
+                        onPlay?(stream, viewModel.filteredStreams)
                     } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(stream.quality)
-                                    .font(DebridflixTheme.Fonts.body)
-                                    .fontWeight(.medium)
-                                    .foregroundStyle(DebridflixTheme.Colors.textPrimary)
-                                Text(stream.title)
-                                    .font(DebridflixTheme.Fonts.caption)
-                                    .foregroundStyle(DebridflixTheme.Colors.textTertiary)
-                                    .lineLimit(1)
-                            }
-                            Spacer()
-                            Text(stream.size)
-                                .font(DebridflixTheme.Fonts.caption)
-                                .foregroundStyle(DebridflixTheme.Colors.textSecondary)
-                            Image(systemName: "play.circle.fill")
-                                .foregroundStyle(DebridflixTheme.Colors.accent)
-                        }
-                        .padding(DebridflixTheme.Spacing.md)
-                        .background(DebridflixTheme.Colors.surfaceElevated)
-                        .clipShape(RoundedRectangle(cornerRadius: DebridflixTheme.CornerRadius.medium))
+                        streamRow(stream)
                     }
                     .buttonStyle(.plain)
                     .padding(.horizontal, DebridflixTheme.Spacing.lg)
                 }
             }
+        }
+    }
+
+    private var qualityFilter: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: DebridflixTheme.Spacing.sm) {
+                qualityChip("All", isSelected: viewModel.selectedQuality == nil) {
+                    viewModel.selectedQuality = nil
+                }
+                ForEach(viewModel.availableQualities, id: \.self) { quality in
+                    qualityChip(quality, isSelected: viewModel.selectedQuality == quality) {
+                        viewModel.selectedQuality = quality
+                    }
+                }
+            }
+            .padding(.horizontal, DebridflixTheme.Spacing.lg)
+        }
+    }
+
+    private func qualityChip(_ label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label)
+                .font(DebridflixTheme.Fonts.caption)
+                .fontWeight(.medium)
+                .foregroundStyle(isSelected ? .black : DebridflixTheme.Colors.textPrimary)
+                .padding(.horizontal, DebridflixTheme.Spacing.md)
+                .padding(.vertical, DebridflixTheme.Spacing.sm)
+                .background(isSelected ? Color.white : DebridflixTheme.Colors.surfaceElevated)
+                .clipShape(Capsule())
         }
     }
 
@@ -254,6 +284,100 @@ struct DetailView: View {
                 }
                 .padding(.horizontal, DebridflixTheme.Spacing.lg)
             }
+        }
+    }
+
+    private func streamRow(_ stream: StreamOption) -> some View {
+        VStack(alignment: .leading, spacing: DebridflixTheme.Spacing.xs) {
+            HStack(spacing: DebridflixTheme.Spacing.sm) {
+                Text(stream.quality)
+                    .font(DebridflixTheme.Fonts.body)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(DebridflixTheme.Colors.textPrimary)
+
+                if let source = stream.metadata.source {
+                    streamBadge(source, color: sourceBadgeColor(source))
+                }
+                if let hdr = stream.metadata.hdr {
+                    streamBadge(hdr, color: .purple)
+                }
+                if let codec = stream.metadata.codec {
+                    streamBadge(codec, color: DebridflixTheme.Colors.textTertiary)
+                }
+
+                Spacer()
+
+                if stream.seeders > 0 {
+                    HStack(spacing: 2) {
+                        Image(systemName: "person.fill")
+                            .font(.caption2)
+                        Text("\(stream.seeders)")
+                            .font(DebridflixTheme.Fonts.caption)
+                            .fontWeight(.medium)
+                    }
+                    .foregroundStyle(stream.seeders > 100 ? .green : stream.seeders > 20 ? .yellow : DebridflixTheme.Colors.textTertiary)
+                }
+            }
+
+            HStack(spacing: DebridflixTheme.Spacing.sm) {
+                if !stream.metadata.languages.isEmpty {
+                    HStack(spacing: 2) {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.caption2)
+                        Text(stream.metadata.languageLabel)
+                            .font(DebridflixTheme.Fonts.caption)
+                    }
+                    .foregroundStyle(DebridflixTheme.Colors.textSecondary)
+                }
+
+                if !stream.metadata.subtitles.isEmpty {
+                    HStack(spacing: 2) {
+                        Image(systemName: "captions.bubble.fill")
+                            .font(.caption2)
+                        Text(stream.metadata.subtitleLabel)
+                            .font(DebridflixTheme.Fonts.caption)
+                    }
+                    .foregroundStyle(DebridflixTheme.Colors.textTertiary)
+                }
+
+                Spacer()
+
+                Text(stream.size)
+                    .font(DebridflixTheme.Fonts.caption)
+                    .foregroundStyle(DebridflixTheme.Colors.textSecondary)
+
+                Image(systemName: "play.circle.fill")
+                    .foregroundStyle(DebridflixTheme.Colors.accent)
+            }
+
+            Text(stream.title)
+                .font(.caption2)
+                .foregroundStyle(DebridflixTheme.Colors.textTertiary)
+                .lineLimit(1)
+        }
+        .padding(DebridflixTheme.Spacing.md)
+        .background(DebridflixTheme.Colors.surfaceElevated)
+        .clipShape(RoundedRectangle(cornerRadius: DebridflixTheme.CornerRadius.medium))
+    }
+
+    private func streamBadge(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.caption2)
+            .fontWeight(.medium)
+            .foregroundStyle(color)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 2)
+            .background(color.opacity(0.15))
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+    }
+
+    private func sourceBadgeColor(_ source: String) -> Color {
+        switch source {
+        case "WEB-DL": return .blue
+        case "BluRay": return .cyan
+        case "WEBRip": return .teal
+        case "TS", "CAM": return .orange
+        default: return DebridflixTheme.Colors.textTertiary
         }
     }
 
