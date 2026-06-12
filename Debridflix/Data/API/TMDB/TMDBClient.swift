@@ -10,37 +10,46 @@ final class TMDBClient: Sendable {
         self.httpClient = httpClient
     }
 
+    private var authHeaders: [String: String] {
+        ["Authorization": "Bearer \(apiKey)"]
+    }
+
     func trending() async throws -> [MediaItem] {
         let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
-            url: makeURL(path: "/trending/all/week")
+            url: makeURL(path: "/trending/all/week"),
+            headers: authHeaders
         )
         return response.results.map { $0.toMediaItem() }
     }
 
     func popularMovies() async throws -> [MediaItem] {
         let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
-            url: makeURL(path: "/movie/popular")
+            url: makeURL(path: "/movie/popular"),
+            headers: authHeaders
         )
         return response.results.map { $0.toMediaItem(forcedType: .movie) }
     }
 
     func popularSeries() async throws -> [MediaItem] {
         let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
-            url: makeURL(path: "/tv/popular")
+            url: makeURL(path: "/tv/popular"),
+            headers: authHeaders
         )
         return response.results.map { $0.toMediaItem(forcedType: .series) }
     }
 
     func topRatedMovies() async throws -> [MediaItem] {
         let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
-            url: makeURL(path: "/movie/top_rated")
+            url: makeURL(path: "/movie/top_rated"),
+            headers: authHeaders
         )
         return response.results.map { $0.toMediaItem(forcedType: .movie) }
     }
 
     func topRatedSeries() async throws -> [MediaItem] {
         let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
-            url: makeURL(path: "/tv/top_rated")
+            url: makeURL(path: "/tv/top_rated"),
+            headers: authHeaders
         )
         return response.results.map { $0.toMediaItem(forcedType: .series) }
     }
@@ -49,7 +58,8 @@ final class TMDBClient: Sendable {
         let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
             url: makeURL(path: "/search/multi", queryItems: [
                 URLQueryItem(name: "query", value: query)
-            ])
+            ]),
+            headers: authHeaders
         )
         return response.results
             .filter { $0.mediaType == "movie" || $0.mediaType == "tv" }
@@ -60,7 +70,8 @@ final class TMDBClient: Sendable {
         let response: TMDBMovieDetails = try await httpClient.get(
             url: makeURL(path: "/movie/\(id)", queryItems: [
                 URLQueryItem(name: "append_to_response", value: "external_ids")
-            ])
+            ]),
+            headers: authHeaders
         )
         return response.toMediaItem()
     }
@@ -69,7 +80,8 @@ final class TMDBClient: Sendable {
         let response: TMDBSeriesDetails = try await httpClient.get(
             url: makeURL(path: "/tv/\(id)", queryItems: [
                 URLQueryItem(name: "append_to_response", value: "external_ids")
-            ])
+            ]),
+            headers: authHeaders
         )
         return response.toMediaItem()
     }
@@ -78,23 +90,23 @@ final class TMDBClient: Sendable {
         let response: TMDBSeriesDetails = try await httpClient.get(
             url: makeURL(path: "/tv/\(seriesId)", queryItems: [
                 URLQueryItem(name: "append_to_response", value: "external_ids")
-            ])
+            ]),
+            headers: authHeaders
         )
         return response.numberOfSeasons ?? 1
     }
 
     func season(seriesId: String, seasonNumber: Int) async throws -> [Episode] {
         let response: TMDBSeasonResponse = try await httpClient.get(
-            url: makeURL(path: "/tv/\(seriesId)/season/\(seasonNumber)")
+            url: makeURL(path: "/tv/\(seriesId)/season/\(seasonNumber)"),
+            headers: authHeaders
         )
         return response.episodes.map { $0.toEpisode() }
     }
 
     private func makeURL(path: String, queryItems: [URLQueryItem] = []) -> URL {
         var components = URLComponents(string: "\(baseURL)\(path)")!
-        var items = queryItems
-        items.append(URLQueryItem(name: "api_key", value: apiKey))
-        components.queryItems = items
+        components.queryItems = queryItems.isEmpty ? nil : queryItems
         return components.url!
     }
 }
