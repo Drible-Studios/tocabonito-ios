@@ -10,6 +10,15 @@ struct RDTorrentInfo: Decodable, Sendable {
     let filename: String
     let status: String
     let links: [String]
+    let progress: Double?
+    let files: [RDFile]?
+
+    struct RDFile: Decodable, Sendable {
+        let id: Int
+        let path: String
+        let bytes: Int
+        let selected: Int
+    }
 
     var isCached: Bool {
         status == "downloaded"
@@ -27,32 +36,13 @@ struct RDUnrestrictResponse: Decodable, Sendable {
     }
 }
 
-struct RDTranscodeResponse: Decodable, Sendable {
-    struct TranscodeQuality: Decodable, Sendable {
-        let full: TranscodeLink?
-        let h264WebDl: TranscodeLink?
-        let h264Mobile: TranscodeLink?
-        let divx: TranscodeLink?
+struct RDTranscodeResponse: Sendable {
+    let hlsURL: URL?
+    let rawJSON: String
 
-        enum CodingKeys: String, CodingKey {
-            case full
-            case h264WebDl = "h264WebDL"
-            case h264Mobile
-            case divx
-        }
-    }
-
-    struct TranscodeLink: Decodable, Sendable {
-        let url: String?
-    }
-
-    // Flat structure: keys are "apple", "dash", quality names, etc.
-    // We only care about HLS (apple)
-    let apple: TranscodeLink?
-
-    var hlsURL: URL? {
-        guard let urlString = apple?.url else { return nil }
-        return URL(string: urlString)
+    init(hlsURL: URL?, rawJSON: String = "") {
+        self.hlsURL = hlsURL
+        self.rawJSON = rawJSON
     }
 }
 
