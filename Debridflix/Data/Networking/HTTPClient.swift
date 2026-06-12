@@ -1,4 +1,7 @@
 import Foundation
+import os
+
+private let logger = Logger(subsystem: "com.debridflix", category: "HTTP")
 
 final class HTTPClient: Sendable {
     private let session: URLSession
@@ -16,6 +19,35 @@ final class HTTPClient: Sendable {
         request.httpMethod = "GET"
         headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
         return try await perform(request)
+    }
+
+    func getRaw(url: URL, headers: [String: String] = [:]) async throws -> Data {
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
+        let urlStr = request.url?.absoluteString ?? "?"
+        logger.info("⚡ GET (raw) \(urlStr)")
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            logger.error("⚡ NETWORK ERROR (raw) \(urlStr): \(error.localizedDescription)")
+            throw HTTPError.networkError(error)
+        }
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw HTTPError.unknown(statusCode: 0)
+        }
+        logger.info("⚡ \(httpResponse.statusCode) (raw) \(urlStr) (\(data.count) bytes)")
+        if httpResponse.statusCode >= 400 {
+            if let body = String(data: data.prefix(500), encoding: .utf8) {
+                logger.error("⚡ ERROR BODY (raw): \(body)")
+            }
+        }
+        if let error = HTTPError.fromStatusCode(httpResponse.statusCode) {
+            throw error
+        }
+        return data
     }
 
     func post<Body: Encodable & Sendable, T: Decodable & Sendable>(
@@ -44,7 +76,12 @@ final class HTTPClient: Sendable {
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
 
-        let bodyString = formData.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
+        let allowedCharacters = CharacterSet.urlQueryAllowed.subtracting(.init(charactersIn: "+&="))
+        let bodyString = formData.map { key, value in
+            let encodedKey = key.addingPercentEncoding(withAllowedCharacters: allowedCharacters) ?? key
+            let encodedValue = value.addingPercentEncoding(withAllowedCharacters: allowedCharacters) ?? value
+            return "\(encodedKey)=\(encodedValue)"
+        }.joined(separator: "&")
         request.httpBody = bodyString.data(using: .utf8)
         return try await perform(request)
     }
@@ -60,30 +97,59 @@ final class HTTPClient: Sendable {
         headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
 
         if !formData.isEmpty {
-            let bodyString = formData.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
+            let allowedCharacters = CharacterSet.urlQueryAllowed.subtracting(.init(charactersIn: "+&="))
+            let bodyString = formData.map { key, value in
+                let encodedKey = key.addingPercentEncoding(withAllowedCharacters: allowedCharacters) ?? key
+                let encodedValue = value.addingPercentEncoding(withAllowedCharacters: allowedCharacters) ?? value
+                return "\(encodedKey)=\(encodedValue)"
+            }.joined(separator: "&")
             request.httpBody = bodyString.data(using: .utf8)
         }
 
-        let (_, response) = try await session.data(for: request)
+        let urlStr = url.absoluteString
+        logger.info("⚡ POST (noContent) \(urlStr) body=\(String(data: request.httpBody ?? Data(), encoding: .utf8) ?? "")")
+
+        let (data, response) = try await session.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse else {
             throw HTTPError.unknown(statusCode: 0)
         }
+
+        logger.info("⚡ \(httpResponse.statusCode) (noContent) \(urlStr)")
+
+        if httpResponse.statusCode >= 400 {
+            if let body = String(data: data.prefix(500), encoding: .utf8) {
+                logger.error("⚡ ERROR BODY (noContent): \(body)")
+            }
+        }
+
         if let error = HTTPError.fromStatusCode(httpResponse.statusCode) {
             throw error
         }
     }
 
     private func perform<T: Decodable & Sendable>(_ request: URLRequest) async throws -> T {
+        let url = request.url?.absoluteString ?? "?"
+        logger.info("⚡ \(request.httpMethod ?? "?") \(url)")
+
         let data: Data
         let response: URLResponse
         do {
             (data, response) = try await session.data(for: request)
         } catch {
+            logger.error("⚡ NETWORK ERROR \(url): \(error.localizedDescription)")
             throw HTTPError.networkError(error)
         }
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw HTTPError.unknown(statusCode: 0)
+        }
+
+        logger.info("⚡ \(httpResponse.statusCode) \(url) (\(data.count) bytes)")
+
+        if httpResponse.statusCode >= 400 {
+            if let body = String(data: data.prefix(500), encoding: .utf8) {
+                logger.error("⚡ ERROR BODY: \(body)")
+            }
         }
 
         if let error = HTTPError.fromStatusCode(httpResponse.statusCode) {
@@ -93,6 +159,9 @@ final class HTTPClient: Sendable {
         do {
             return try decoder.decode(T.self, from: data)
         } catch {
+            if let body = String(data: data.prefix(1000), encoding: .utf8) {
+                logger.error("⚡ DECODE FAILED for \(url). Body: \(body)")
+            }
             throw HTTPError.decodingFailed(error)
         }
     }

@@ -1,5 +1,8 @@
 import Foundation
 import SwiftData
+import os
+
+private let logger = Logger(subsystem: "com.debridflix", category: "DI")
 
 @MainActor
 protocol DependencyContaining {
@@ -33,6 +36,8 @@ final class DependencyContainer: DependencyContaining {
         realDebridApiKey: String,
         modelContainer: ModelContainer
     ) -> DependencyContainer {
+        logger.info("🏗️ DI: creating live container")
+        logger.info("🏗️ DI: TMDB key=\(tmdbApiKey.prefix(8))... RD key=\(realDebridApiKey.prefix(8))...")
         let httpClient = HTTPClient()
         let tmdbClient = TMDBClient(apiKey: tmdbApiKey, httpClient: httpClient)
         let torrentioClient = TorrentioClient(realDebridApiKey: realDebridApiKey, httpClient: httpClient)

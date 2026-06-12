@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftData
 import SwiftUI
 
@@ -8,6 +9,13 @@ struct DebridflixApp: App {
     @State private var coordinator = AppCoordinator()
 
     init() {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            print("⚠️ AVAudioSession setup failed: \(error)")
+        }
+
         let schema = Schema([FavoriteItem.self, WatchProgressRecord.self])
         let configuration = ModelConfiguration(isStoredInMemoryOnly: false)
         let container: ModelContainer
@@ -18,9 +26,6 @@ struct DebridflixApp: App {
         }
         self.modelContainer = container
 
-        #if DEBUG
-        self.dependencyContainer = DependencyContainer.mock(modelContainer: container)
-        #else
         let tmdbKey = UserDefaults.standard.string(forKey: SettingsViewModel.tmdbApiKeyKey) ?? ""
         let rdKey = UserDefaults.standard.string(forKey: SettingsViewModel.realDebridApiKeyKey) ?? ""
         if !tmdbKey.isEmpty && !rdKey.isEmpty {
@@ -32,7 +37,6 @@ struct DebridflixApp: App {
         } else {
             self.dependencyContainer = DependencyContainer.mock(modelContainer: container)
         }
-        #endif
     }
 
     var body: some Scene {
