@@ -93,8 +93,8 @@ struct TorrentioStream: Decodable, Sendable {
     var qualityGroup: Int {
         switch parsedQuality {
         case "1080p": return 0
-        case "720p": return 1
-        case "4K": return 2
+        case "4K": return 1
+        case "720p": return 2
         case "480p": return 3
         default: return 4
         }
@@ -123,6 +123,7 @@ struct TorrentioStream: Decodable, Sendable {
         }
         let fullText = [title, name].compactMap { $0 }.joined(separator: "\n")
         let metadata = StreamMetadataParser.parse(title: fullText)
+        let resolverURL: URL? = if let url { URL(string: url) } else { nil }
         return StreamOption(
             title: parsedTitle,
             quality: parsedQuality,
@@ -130,7 +131,8 @@ struct TorrentioStream: Decodable, Sendable {
             seeders: parsedSeeders,
             metadata: metadata,
             infoHash: hash,
-            fileIndex: resolvedFileIndex
+            fileIndex: resolvedFileIndex,
+            resolverURL: resolverURL
         )
     }
 }

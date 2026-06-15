@@ -89,7 +89,7 @@ final class DetailViewModel {
 
     var availableQualities: [String] {
         let qualities = Set(streams.map(\.quality))
-        let order = ["1080p", "720p", "480p", "Unknown"]
+        let order = ["1080p", "4K", "720p", "480p", "Unknown"]
         return order.filter { qualities.contains($0) }
     }
 

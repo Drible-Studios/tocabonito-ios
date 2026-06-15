@@ -39,9 +39,24 @@ struct PlayerView: View {
                         .foregroundStyle(.blue)
                 }
                 .padding()
-            } else if let player = viewModel.player {
-                VideoPlayer(player: player)
+            } else if viewModel.activePlayerType != nil {
+                playerVideoView
                     .ignoresSafeArea()
+                    .onTapGesture {
+                        viewModel.toggleControls()
+                    }
+                    .overlay {
+                        if viewModel.isBuffering {
+                            ProgressView()
+                                .tint(.white)
+                                .scaleEffect(1.5)
+                        }
+                    }
+                    .overlay {
+                        if viewModel.showControls {
+                            controlsOverlay
+                        }
+                    }
             }
         }
         .offset(y: max(0, dragOffset))
@@ -52,6 +67,15 @@ struct PlayerView: View {
         }
         .onDisappear {
             viewModel.onDisappear()
+        }
+    }
+
+    @ViewBuilder
+    private var playerVideoView: some View {
+        if let player = viewModel.player {
+            VideoPlayer(player: player)
+        } else if let vlc = viewModel.vlcPlayer {
+            VLCVideoView(player: vlc)
         }
     }
 

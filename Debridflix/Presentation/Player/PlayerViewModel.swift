@@ -1,8 +1,14 @@
 import AVKit
+import MobileVLCKit
 import SwiftUI
 import os
 
 private let logger = Logger(subsystem: "com.debridflix", category: "Player")
+
+enum ActivePlayer {
+    case av(AVPlayer)
+    case vlc(VLCMediaPlayer)
+}
 
 @Observable @MainActor
 final class PlayerViewModel: @unchecked Sendable {
@@ -14,6 +20,9 @@ final class PlayerViewModel: @unchecked Sendable {
     private let startIndex: Int
 
     var player: AVPlayer?
+    var vlcPlayer: VLCMediaPlayer?
+    var activePlayerType: ActivePlayer?
+    private var vlcDelegate: VLCDelegateAdapter?
     var isPlaying = false
     var isBuffering = false
     var showControls = true
@@ -53,26 +62,65 @@ final class PlayerViewModel: @unchecked Sendable {
         var dmcaCount = 0
 
         for i in 0..<maxAttempts {
+            guard !Task.isCancelled else {
+                logger.info("▶️ Task cancelled, stopping stream resolution")
+                break
+            }
+
             let option = candidates[i]
             logger.info("▶️ Attempt \(i+1)/\(maxAttempts): \(option.title) hash=\(option.infoHash.prefix(8))...")
             statusMessage = "Trying source \(i+1)/\(maxAttempts)..."
 
             if i > 0 {
-                try? await Task.sleep(for: .seconds(1.5))
+                do {
+                    try await Task.sleep(for: .seconds(1.5))
+                } catch {
+                    logger.info("▶️ Task cancelled during sleep, stopping")
+                    break
+                }
             }
 
             do {
                 let streamLink = try await streamRepository.resolveStream(option: option)
                 let url = streamLink.hlsURL ?? streamLink.directURL
-                logger.info("▶️ Playing URL: \(url.absoluteString)")
-                statusMessage = nil
-                let avPlayer = AVPlayer(url: url)
-                self.player = avPlayer
-                isLoading = false
-                avPlayer.play()
-                isPlaying = true
+                let fileName = streamLink.fileName
+                let ext = (fileName as NSString).pathExtension.lowercased()
+                let nativeFormats: Set<String> = ["mp4", "mov", "m4v", "m3u8"]
+                let useVLC = !nativeFormats.contains(ext) && streamLink.hlsURL == nil
 
-                addTimeObserver(to: avPlayer)
+                logger.info("▶️ Playing URL: \(url.absoluteString) engine=\(useVLC ? "VLC" : "AVPlayer")")
+                statusMessage = nil
+                configureAudioSession()
+
+                if useVLC {
+                    let vlc = VLCMediaPlayer()
+                    let delegate = VLCDelegateAdapter(viewModel: self)
+                    self.vlcDelegate = delegate
+                    vlc.delegate = delegate
+                    let media = VLCMedia(url: streamLink.directURL)
+                    media.addOption("--network-caching=3000")
+                    media.addOption("--http-user-agent=Mozilla/5.0")
+                    vlc.media = media
+                    self.vlcPlayer = vlc
+                    self.activePlayerType = .vlc(vlc)
+                    isLoading = false
+                    vlc.play()
+                } else {
+                    let asset = AVURLAsset(url: url, options: [
+                        "AVURLAssetHTTPHeaderFieldsKey": ["User-Agent": "Mozilla/5.0"]
+                    ])
+                    let playerItem = AVPlayerItem(asset: asset)
+                    playerItem.preferredForwardBufferDuration = 30
+                    let avPlayer = AVPlayer(playerItem: playerItem)
+                    avPlayer.automaticallyWaitsToMinimizeStalling = true
+                    self.player = avPlayer
+                    self.activePlayerType = .av(avPlayer)
+                    isLoading = false
+                    avPlayer.play()
+                    isPlaying = true
+                    addTimeObserver(to: avPlayer)
+                }
+
                 startPeriodicSave()
                 scheduleHideControls()
                 return
@@ -83,7 +131,12 @@ final class PlayerViewModel: @unchecked Sendable {
             } catch let error as HTTPError where error.isRateLimited {
                 logger.warning("▶️ Rate limited! Waiting 5s before next attempt...")
                 statusMessage = "Rate limited, waiting..."
-                try? await Task.sleep(for: .seconds(5))
+                do {
+                    try await Task.sleep(for: .seconds(5))
+                } catch {
+                    logger.info("▶️ Task cancelled during rate-limit sleep, stopping")
+                    break
+                }
                 continue
             } catch {
                 logger.error("▶️ setupPlayer FAILED: \(error)")
@@ -115,15 +168,28 @@ final class PlayerViewModel: @unchecked Sendable {
     }
 
     func togglePlayPause() {
-        guard let player else { return }
-        if isPlaying {
-            player.pause()
-            Task { await saveProgress() }
-        } else {
-            player.play()
-            scheduleHideControls()
+        switch activePlayerType {
+        case .av(let player):
+            if isPlaying {
+                player.pause()
+                Task { await saveProgress() }
+            } else {
+                player.play()
+                scheduleHideControls()
+            }
+            isPlaying.toggle()
+        case .vlc(let vlc):
+            if isPlaying {
+                vlc.pause()
+                Task { await saveProgress() }
+            } else {
+                vlc.play()
+                scheduleHideControls()
+            }
+            isPlaying.toggle()
+        case nil:
+            break
         }
-        isPlaying.toggle()
     }
 
     func seekForward() {
@@ -135,10 +201,19 @@ final class PlayerViewModel: @unchecked Sendable {
     }
 
     func seek(to fraction: Double) {
-        guard let player, duration > 0 else { return }
-        let targetTime = CMTime(seconds: fraction * duration, preferredTimescale: 600)
-        player.seek(to: targetTime)
-        currentTime = fraction * duration
+        guard duration > 0 else { return }
+        let targetTime = fraction * duration
+
+        switch activePlayerType {
+        case .av(let player):
+            let time = CMTime(seconds: targetTime, preferredTimescale: 600)
+            player.seek(to: time)
+        case .vlc(let vlc):
+            vlc.position = Float(fraction)
+        case nil:
+            break
+        }
+        currentTime = targetTime
     }
 
     func toggleControls() {
@@ -159,12 +234,31 @@ final class PlayerViewModel: @unchecked Sendable {
 
     // MARK: - Private
 
+    private func configureAudioSession() {
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .moviePlayback)
+            try session.setActive(true)
+        } catch {
+            logger.error("▶️ Audio session setup failed: \(error)")
+        }
+    }
+
     private func seek(by seconds: Double) {
-        guard let player else { return }
         let target = currentTime + seconds
         let clamped = max(0, min(target, duration))
-        let time = CMTime(seconds: clamped, preferredTimescale: 600)
-        player.seek(to: time)
+
+        switch activePlayerType {
+        case .av(let player):
+            let time = CMTime(seconds: clamped, preferredTimescale: 600)
+            player.seek(to: time)
+        case .vlc(let vlc):
+            if duration > 0 {
+                vlc.position = Float(clamped / duration)
+            }
+        case nil:
+            break
+        }
         currentTime = clamped
     }
 
@@ -279,12 +373,26 @@ final class PlayerViewModel: @unchecked Sendable {
         statusObserver = nil
         itemStatusObserver?.invalidate()
         itemStatusObserver = nil
-        if let timeObserver, let player {
-            player.removeTimeObserver(timeObserver)
+
+        switch activePlayerType {
+        case .av(let player):
+            if let timeObserver {
+                player.removeTimeObserver(timeObserver)
+            }
+            player.pause()
+        case .vlc(let vlc):
+            vlc.stop()
+            vlc.delegate = nil
+            vlc.drawable = nil
+        case nil:
+            break
         }
+
         timeObserver = nil
-        player?.pause()
         player = nil
+        vlcPlayer = nil
+        vlcDelegate = nil
+        activePlayerType = nil
     }
 
     var progressFraction: Double {
@@ -308,5 +416,58 @@ final class PlayerViewModel: @unchecked Sendable {
             return String(format: "%d:%02d:%02d", hours, minutes, secs)
         }
         return String(format: "%d:%02d", minutes, secs)
+    }
+}
+
+final class VLCDelegateAdapter: NSObject, VLCMediaPlayerDelegate, @unchecked Sendable {
+    private weak var viewModel: PlayerViewModel?
+
+    init(viewModel: PlayerViewModel) {
+        self.viewModel = viewModel
+    }
+
+    func mediaPlayerStateChanged(_ aNotification: Notification) {
+        let vm = viewModel
+        Task { @MainActor in
+            guard let vm, let vlc = vm.vlcPlayer else { return }
+            switch vlc.state {
+            case .playing:
+                vm.isBuffering = false
+                vm.isPlaying = true
+                vm.isLoading = false
+            case .buffering:
+                if !vm.isPlaying {
+                    vm.isBuffering = true
+                }
+            case .paused:
+                vm.isPlaying = false
+                vm.isBuffering = false
+            case .ended:
+                vm.isPlaying = false
+            case .error:
+                vm.errorMessage = "VLC playback error"
+            case .stopped, .opening:
+                break
+            @unknown default:
+                break
+            }
+        }
+    }
+
+    func mediaPlayerTimeChanged(_ aNotification: Notification) {
+        let vm = viewModel
+        Task { @MainActor in
+            guard let vm, let vlc = vm.vlcPlayer else { return }
+            let timeMs = Double(vlc.time.intValue)
+            vm.currentTime = timeMs / 1000.0
+            if let lengthMs = vlc.media?.length.intValue, lengthMs > 0 {
+                vm.duration = Double(lengthMs) / 1000.0
+            }
+            if !vm.isPlaying {
+                vm.isPlaying = true
+                vm.isBuffering = false
+                vm.isLoading = false
+            }
+        }
     }
 }

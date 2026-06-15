@@ -64,7 +64,7 @@ final class RealDebridClient: Sendable {
         // Step 6: Try to get transcode (HLS) URL
         var hlsURL: URL?
         do {
-            hlsURL = try await getTranscodeURL(fileId: unrestrictResponse.id)
+            hlsURL = try await transcodeURL(fileId: unrestrictResponse.id)
         } catch {
             logger.warning("🔓 Step 6 transcode failed (non-fatal): \(error)")
         }
@@ -144,7 +144,7 @@ final class RealDebridClient: Sendable {
         )
     }
 
-    private func getTranscodeURL(fileId: String) async throws -> URL? {
+    func transcodeURL(fileId: String) async throws -> URL? {
         guard let url = URL(string: "\(baseURL)/streaming/transcode/\(fileId)") else {
             throw HTTPError.invalidURL
         }

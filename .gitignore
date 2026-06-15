@@ -4,3 +4,5 @@
 DerivedData/
 build/
 .build/
+Pods/
+Debridflix.xcworkspace/xcuserdata/

@@ -127,6 +127,41 @@ final class HTTPClient: Sendable {
         }
     }
 
+    func resolveRedirect(url: URL) async throws -> URL {
+        let noRedirectConfig = URLSessionConfiguration.default
+        let noRedirectSession = URLSession(configuration: noRedirectConfig, delegate: RedirectBlocker.shared, delegateQueue: nil)
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+
+        logger.info("⚡ RESOLVE \(url.absoluteString)")
+
+        let (_, response) = try await noRedirectSession.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw HTTPError.unknown(statusCode: 0)
+        }
+
+        if (300...399).contains(httpResponse.statusCode),
+           let location = httpResponse.value(forHTTPHeaderField: "Location"),
+           let redirectURL = URL(string: location) {
+            logger.info("⚡ RESOLVED → \(redirectURL.absoluteString)")
+            return redirectURL
+        }
+
+        if httpResponse.statusCode == 200,
+           let finalURL = httpResponse.url {
+            logger.info("⚡ RESOLVED (200, no redirect) → \(finalURL.absoluteString)")
+            return finalURL
+        }
+
+        logger.error("⚡ RESOLVE FAILED: status=\(httpResponse.statusCode)")
+        if let error = HTTPError.fromStatusCode(httpResponse.statusCode) {
+            throw error
+        }
+        throw HTTPError.unknown(statusCode: httpResponse.statusCode)
+    }
+
     private func perform<T: Decodable & Sendable>(_ request: URLRequest) async throws -> T {
         let url = request.url?.absoluteString ?? "?"
         logger.info("⚡ \(request.httpMethod ?? "?") \(url)")
@@ -164,5 +199,13 @@ final class HTTPClient: Sendable {
             }
             throw HTTPError.decodingFailed(error)
         }
+    }
+}
+
+private final class RedirectBlocker: NSObject, URLSessionTaskDelegate, Sendable {
+    static let shared = RedirectBlocker()
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest) async -> URLRequest? {
+        nil
     }
 }

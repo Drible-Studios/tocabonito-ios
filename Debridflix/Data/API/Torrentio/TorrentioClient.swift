@@ -47,8 +47,7 @@ final class TorrentioClient: Sendable {
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         let response = try decoder.decode(TorrentioResponse.self, from: data)
         let streams = response.streams ?? []
-        let filtered = streams.filter { !$0.is4K }
-        let sorted = filtered.sorted { a, b in
+        let sorted = streams.sorted { a, b in
             if a.qualityGroup != b.qualityGroup {
                 return a.qualityGroup < b.qualityGroup
             }
@@ -58,9 +57,12 @@ final class TorrentioClient: Sendable {
             return a.parsedSeeders > b.parsedSeeders
         }
         let options = sorted.compactMap { $0.toStreamOption() }
-        logger.info("📡 Torrentio response: \(streams.count) raw → \(filtered.count) after 4K filter → \(options.count) valid")
+        logger.info("📡 Torrentio response: \(streams.count) raw → \(options.count) valid (4K included)")
         if let first = sorted.first {
             logger.info("📡 Top stream: \(first.parsedQuality) 👤\(first.parsedSeeders) \(first.isH264 ? "h264" : "other") \(first.parsedTitle)")
+        }
+        if let firstWithURL = options.first(where: { $0.resolverURL != nil }) {
+            logger.info("📡 First resolver URL: \(firstWithURL.resolverURL!.absoluteString)")
         }
         return (data, options)
     }
