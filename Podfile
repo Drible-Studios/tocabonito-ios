@@ -7,6 +7,10 @@ target 'Debridflix' do
   target 'DebridflixTests' do
     inherit! :search_paths
   end
+
+  target 'DebridflixUITests' do
+    inherit! :search_paths
+  end
 end
 
 post_install do |installer|
