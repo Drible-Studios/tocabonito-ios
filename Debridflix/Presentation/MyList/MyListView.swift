@@ -70,5 +70,6 @@ struct MyListView: View {
             Spacer()
         }
         .padding(DebridflixTheme.Spacing.xxl)
+        .accessibilityIdentifier(AccessibilityID.MyList.emptyState)
     }
 }

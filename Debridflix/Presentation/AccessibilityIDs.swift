@@ -1,0 +1,52 @@
+import Foundation
+
+enum AccessibilityID {
+    enum Tab {
+        static let home = "tab.home"
+        static let search = "tab.search"
+        static let myList = "tab.myList"
+    }
+
+    enum Home {
+        static let heroBanner = "home.heroBanner"
+        static let heroPlayButton = "home.heroPlay"
+        static let heroMoreInfoButton = "home.heroMoreInfo"
+        static let continueWatchingSection = "home.continueWatching"
+        static let trendingSection = "home.trending"
+        static let popularMoviesSection = "home.popularMovies"
+        static let popularSeriesSection = "home.popularSeries"
+    }
+
+    enum Detail {
+        static let playButton = "detail.play"
+        static let myListButton = "detail.myList"
+        static let title = "detail.title"
+        static let qualityFilterAll = "detail.filter.all"
+        static func qualityFilter(_ quality: String) -> String { "detail.filter.\(quality)" }
+        static func streamRow(_ index: Int) -> String { "detail.stream.\(index)" }
+    }
+
+    enum Player {
+        static let view = "player.view"
+        static let playPauseButton = "player.playPause"
+        static let seekForwardButton = "player.seekForward"
+        static let seekBackwardButton = "player.seekBackward"
+        static let progressSlider = "player.progressSlider"
+        static let currentTimeLabel = "player.currentTime"
+        static let durationLabel = "player.duration"
+        static let loadingIndicator = "player.loading"
+        static let errorMessage = "player.error"
+        static let statusMessage = "player.status"
+    }
+
+    enum Search {
+        static let searchField = "search.field"
+        static let resultsGrid = "search.results"
+        static let emptyState = "search.empty"
+    }
+
+    enum MyList {
+        static let grid = "myList.grid"
+        static let emptyState = "myList.empty"
+    }
+}

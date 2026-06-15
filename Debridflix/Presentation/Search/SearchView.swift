@@ -41,6 +41,7 @@ struct SearchView: View {
                 .foregroundStyle(DebridflixTheme.Colors.textPrimary)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .accessibilityIdentifier(AccessibilityID.Search.searchField)
                 .onChange(of: viewModel.query) {
                     viewModel.searchQueryChanged()
                 }

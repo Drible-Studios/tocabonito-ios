@@ -55,6 +55,7 @@ struct HeroBannerView: View {
                         .background(Color.white)
                         .clipShape(RoundedRectangle(cornerRadius: DebridflixTheme.CornerRadius.small))
                     }
+                    .accessibilityIdentifier(AccessibilityID.Home.heroPlayButton)
 
                     Button(action: { onMoreInfo?() }) {
                         HStack(spacing: DebridflixTheme.Spacing.xs) {
@@ -69,6 +70,7 @@ struct HeroBannerView: View {
                         .background(DebridflixTheme.Colors.surfaceElevated.opacity(0.7))
                         .clipShape(RoundedRectangle(cornerRadius: DebridflixTheme.CornerRadius.small))
                     }
+                    .accessibilityIdentifier(AccessibilityID.Home.heroMoreInfoButton)
                 }
             }
             .padding(DebridflixTheme.Spacing.lg)

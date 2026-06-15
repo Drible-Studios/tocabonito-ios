@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A1B2C3D4E5F6A7B8C9D0E1F /* AccessibilityIDs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A2B3C4D5E6F7A8B9C0D1E2F /* AccessibilityIDs.swift */; };
 		052C52EBDBB1BA7EB9C5C549 /* MediaItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F4CA3B1AD8D6DD7AC3554A /* MediaItemTests.swift */; };
 		0D03949F5CEE68276AF08523 /* DebridflixApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD26D2E3FFABB58E4C38A83 /* DebridflixApp.swift */; };
 		197F00C8948E5E146DD5B1C1 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538BB6C90777F4EA31E9422F /* AppCoordinator.swift */; };
@@ -74,6 +75,7 @@
 
 /* Begin PBXFileReference section */
 		00D365A5041BB409FDF497AC /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
+		0A2B3C4D5E6F7A8B9C0D1E2F /* AccessibilityIDs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityIDs.swift; sourceTree = "<group>"; };
 		0725BE05BAB0D167844C1E5E /* PlayerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerViewModel.swift; sourceTree = "<group>"; };
 		084A0A52871F10D84579F1E0 /* StreamMetadataParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamMetadataParserTests.swift; sourceTree = "<group>"; };
 		0857533F9C88A92DD744E54B /* DetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViewModel.swift; sourceTree = "<group>"; };
@@ -254,6 +256,7 @@
 		3A6163397D29FFCE2336FC8B /* Presentation */ = {
 			isa = PBXGroup;
 			children = (
+				0A2B3C4D5E6F7A8B9C0D1E2F /* AccessibilityIDs.swift */,
 				D87AEF4A5B1CAD5BD85849BE /* Components */,
 				0D6598696718A397F5437248 /* Detail */,
 				14891EF796C799704B2959A2 /* Home */,
@@ -623,6 +626,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A1B2C3D4E5F6A7B8C9D0E1F /* AccessibilityIDs.swift in Sources */,
 				48B86B593608ABC2EEE4E8EA /* AVPlayerLayerView.swift in Sources */,
 				197F00C8948E5E146DD5B1C1 /* AppCoordinator.swift in Sources */,
 				272D0AD2B5CC04E9A00AF656 /* CatalogRepository.swift in Sources */,

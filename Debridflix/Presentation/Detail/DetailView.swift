@@ -72,6 +72,7 @@ struct DetailView: View {
             Text(viewModel.displayItem.title)
                 .font(DebridflixTheme.Fonts.heroTitle)
                 .foregroundStyle(DebridflixTheme.Colors.textPrimary)
+                .accessibilityIdentifier(AccessibilityID.Detail.title)
 
             HStack(spacing: DebridflixTheme.Spacing.md) {
                 Text(String(viewModel.displayItem.releaseYear))
@@ -131,6 +132,7 @@ struct DetailView: View {
                 .background(Color.white)
                 .clipShape(RoundedRectangle(cornerRadius: DebridflixTheme.CornerRadius.small))
             }
+            .accessibilityIdentifier(AccessibilityID.Detail.playButton)
 
             Button {
                 Task { await viewModel.toggleFavorite() }
@@ -146,6 +148,7 @@ struct DetailView: View {
                 .background(DebridflixTheme.Colors.surfaceElevated)
                 .clipShape(RoundedRectangle(cornerRadius: DebridflixTheme.CornerRadius.small))
             }
+            .accessibilityIdentifier(AccessibilityID.Detail.myListButton)
         }
         .padding(.horizontal, DebridflixTheme.Spacing.lg)
     }
@@ -171,7 +174,7 @@ struct DetailView: View {
 
                 qualityFilter
 
-                ForEach(viewModel.filteredStreams) { stream in
+                ForEach(Array(viewModel.filteredStreams.enumerated()), id: \.element.id) { index, stream in
                     Button {
                         onPlay?(stream, viewModel.filteredStreams)
                     } label: {
@@ -179,6 +182,7 @@ struct DetailView: View {
                     }
                     .buttonStyle(.plain)
                     .padding(.horizontal, DebridflixTheme.Spacing.lg)
+                    .accessibilityIdentifier(AccessibilityID.Detail.streamRow(index))
                 }
             }
         }
@@ -190,10 +194,12 @@ struct DetailView: View {
                 qualityChip("All", isSelected: viewModel.selectedQuality == nil) {
                     viewModel.selectedQuality = nil
                 }
+                .accessibilityIdentifier(AccessibilityID.Detail.qualityFilterAll)
                 ForEach(viewModel.availableQualities, id: \.self) { quality in
                     qualityChip(quality, isSelected: viewModel.selectedQuality == quality) {
                         viewModel.selectedQuality = quality
                     }
+                    .accessibilityIdentifier(AccessibilityID.Detail.qualityFilter(quality))
                 }
             }
             .padding(.horizontal, DebridflixTheme.Spacing.lg)

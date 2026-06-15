@@ -20,10 +20,12 @@ struct PlayerView: View {
                     ProgressView()
                         .tint(.white)
                         .scaleEffect(1.5)
+                        .accessibilityIdentifier(AccessibilityID.Player.loadingIndicator)
                     if let status = viewModel.statusMessage {
                         Text(status)
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.7))
+                            .accessibilityIdentifier(AccessibilityID.Player.statusMessage)
                     }
                 }
             } else if let error = viewModel.errorMessage {
@@ -35,6 +37,7 @@ struct PlayerView: View {
                         .font(.body)
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
+                        .accessibilityIdentifier(AccessibilityID.Player.errorMessage)
                     Button("Dismiss") { onDismiss?() }
                         .foregroundStyle(.blue)
                 }
@@ -59,6 +62,7 @@ struct PlayerView: View {
                     }
             }
         }
+        .accessibilityIdentifier(AccessibilityID.Player.view)
         .offset(y: max(0, dragOffset))
         .scaleEffect(dragOffset > 0 ? 1 - (dragOffset / 2000) : 1)
         .gesture(dismissDragGesture)
@@ -161,6 +165,7 @@ struct PlayerView: View {
                     .font(.system(size: 32))
                     .foregroundStyle(.white)
             }
+            .accessibilityIdentifier(AccessibilityID.Player.seekBackwardButton)
 
             Button {
                 viewModel.togglePlayPause()
@@ -169,6 +174,7 @@ struct PlayerView: View {
                     .font(.system(size: 44))
                     .foregroundStyle(.white)
             }
+            .accessibilityIdentifier(AccessibilityID.Player.playPauseButton)
 
             Button {
                 viewModel.seekForward()
@@ -177,6 +183,7 @@ struct PlayerView: View {
                     .font(.system(size: 32))
                     .foregroundStyle(.white)
             }
+            .accessibilityIdentifier(AccessibilityID.Player.seekForwardButton)
         }
     }
 
@@ -190,15 +197,18 @@ struct PlayerView: View {
                 in: 0...1
             )
             .tint(DebridflixTheme.Colors.accent)
+            .accessibilityIdentifier(AccessibilityID.Player.progressSlider)
 
             HStack {
                 Text(viewModel.currentTimeFormatted)
                     .font(DebridflixTheme.Fonts.caption)
                     .foregroundStyle(.white)
+                    .accessibilityIdentifier(AccessibilityID.Player.currentTimeLabel)
                 Spacer()
                 Text(viewModel.durationFormatted)
                     .font(DebridflixTheme.Fonts.caption)
                     .foregroundStyle(.white)
+                    .accessibilityIdentifier(AccessibilityID.Player.durationLabel)
             }
         }
     }
