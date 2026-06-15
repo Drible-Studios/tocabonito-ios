@@ -45,6 +45,7 @@
 		A1B2C3D4E5F6A7B8C9D0E1F2 /* VLCVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6F7E8D9C0B1A2 /* VLCVideoView.swift */; };
 		A1C2D3E4F5061728394A5B6C /* DebridflixUITestBase.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D3E4F5061728394A5B6C7D /* DebridflixUITestBase.swift */; };
 		C3D4E5F6071829304A5B6C7D /* FilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F6071829304A5B6C7D8E /* FilterTests.swift */; };
+		BBCCDDEE11223344556677AA /* PlaybackExtendedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F607182930AABB /* PlaybackExtendedTests.swift */; };
 		E5F6071829304A5B6C7D8E9F /* PlaybackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6071829304A5B6C7D8E9FA0 /* PlaybackTests.swift */; };
 		07182930415B6C7D8E9FA0B1 /* PlayerGestureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18293041526C7D8E9FA0B1C2 /* PlayerGestureTests.swift */; };
 		29304152637D8E9FA0B1C2D3 /* PersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3041526374E89FA0B1C2D3E4 /* PersistenceTests.swift */; };
@@ -136,6 +137,7 @@
 		AC95E415BBC40F7E97722815 /* DebridflixTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebridflixTheme.swift; sourceTree = "<group>"; };
 		B2D3E4F5061728394A5B6C7D /* DebridflixUITestBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebridflixUITestBase.swift; sourceTree = "<group>"; };
 		D4E5F6071829304A5B6C7D8E /* FilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F607182930AABB /* PlaybackExtendedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackExtendedTests.swift; sourceTree = "<group>"; };
 		F6071829304A5B6C7D8E9FA0 /* PlaybackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackTests.swift; sourceTree = "<group>"; };
 		18293041526C7D8E9FA0B1C2 /* PlayerGestureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerGestureTests.swift; sourceTree = "<group>"; };
 		3041526374E89FA0B1C2D3E4 /* PersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceTests.swift; sourceTree = "<group>"; };
@@ -506,6 +508,7 @@
 				D4E5F6071829304A5B6C7D8E /* FilterTests.swift */,
 				3041526374E89FA0B1C2D3E4 /* PersistenceTests.swift */,
 				F6071829304A5B6C7D8E9FA0 /* PlaybackTests.swift */,
+				A1B2C3D4E5F607182930AABB /* PlaybackExtendedTests.swift */,
 				18293041526C7D8E9FA0B1C2 /* PlayerGestureTests.swift */,
 			);
 			path = DebridflixUITests;
@@ -722,6 +725,7 @@
 				A1C2D3E4F5061728394A5B6C /* DebridflixUITestBase.swift in Sources */,
 				C3D4E5F6071829304A5B6C7D /* FilterTests.swift in Sources */,
 				E5F6071829304A5B6C7D8E9F /* PlaybackTests.swift in Sources */,
+ttttBBCCDDEE11223344556677AA /* PlaybackExtendedTests.swift in Sources */,
 				07182930415B6C7D8E9FA0B1 /* PlayerGestureTests.swift in Sources */,
 				29304152637D8E9FA0B1C2D3 /* PersistenceTests.swift in Sources */,
 			);
