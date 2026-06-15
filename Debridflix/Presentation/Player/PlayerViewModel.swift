@@ -94,11 +94,12 @@ final class PlayerViewModel: @unchecked Sendable {
 
                 if useVLC {
                     let vlc = VLCMediaPlayer()
+                    vlc.scaleFactor = 0
                     let delegate = VLCDelegateAdapter(viewModel: self)
                     self.vlcDelegate = delegate
                     vlc.delegate = delegate
                     let media = VLCMedia(url: streamLink.directURL)
-                    media.addOption("--network-caching=3000")
+                    media.addOption("--network-caching=10000")
                     media.addOption("--http-user-agent=Mozilla/5.0")
                     vlc.media = media
                     self.vlcPlayer = vlc
