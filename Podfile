@@ -9,7 +9,7 @@ target 'Debridflix' do
   end
 
   target 'DebridflixUITests' do
-    inherit! :search_paths
+    inherit! :none
   end
 end
 

@@ -6,6 +6,15 @@ class DebridflixUITestBase: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+
+        // Inject API keys via launch arguments (sets UserDefaults on launch)
+        if let tmdbKey = ProcessInfo.processInfo.environment["TMDB_API_KEY"] {
+            app.launchArguments += ["-debridflix_tmdb_api_key", tmdbKey]
+        }
+        if let rdKey = ProcessInfo.processInfo.environment["RD_API_KEY"] {
+            app.launchArguments += ["-debridflix_realdebrid_api_key", rdKey]
+        }
+
         app.launch()
     }
 
@@ -45,13 +54,18 @@ class DebridflixUITestBase: XCTestCase {
 
     func navigateToMovieDetail(searchQuery: String) {
         tapTab("Search")
-        let searchField = app.searchFields.firstMatch
-        XCTAssertTrue(waitForElement(searchField))
+        let searchField = app.textFields.firstMatch
+        XCTAssertTrue(waitForElement(searchField, timeout: 5), "Search text field not found")
         searchField.tap()
         searchField.typeText(searchQuery)
-        sleep(2)
-        let firstResult = app.scrollViews.buttons.firstMatch
-        XCTAssertTrue(waitForElement(firstResult, timeout: 10))
-        firstResult.tap()
+        sleep(3)
+        let firstResult = app.buttons.matching(NSPredicate(format: "identifier CONTAINS 'poster' OR label CONTAINS[c] %@", searchQuery)).firstMatch
+        if !waitForElement(firstResult, timeout: 10) {
+            let anyButton = app.scrollViews.buttons.firstMatch
+            XCTAssertTrue(waitForElement(anyButton, timeout: 10), "No search results found")
+            anyButton.tap()
+        } else {
+            firstResult.tap()
+        }
     }
 }
