@@ -43,23 +43,27 @@ struct PlayerView: View {
                 }
                 .padding()
             } else if viewModel.activePlayerType != nil {
-                playerVideoView
-                    .ignoresSafeArea()
-                    .onTapGesture {
-                        viewModel.toggleControls()
-                    }
-                    .overlay {
-                        if viewModel.isBuffering {
-                            ProgressView()
-                                .tint(.white)
-                                .scaleEffect(1.5)
+                ZStack {
+                    playerVideoView
+                        .ignoresSafeArea()
+
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            viewModel.toggleControls()
                         }
+
+                    if viewModel.isBuffering {
+                        ProgressView()
+                            .tint(.white)
+                            .scaleEffect(1.5)
                     }
-                    .overlay {
-                        if viewModel.showControls {
-                            controlsOverlay
-                        }
+
+                    if viewModel.showControls {
+                        controlsOverlay
                     }
+                }
+                .ignoresSafeArea()
             }
         }
         .accessibilityIdentifier(AccessibilityID.Player.view)
