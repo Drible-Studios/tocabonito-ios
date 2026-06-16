@@ -104,6 +104,54 @@ final class TMDBClient: Sendable {
         return response.episodes.map { $0.toEpisode() }
     }
 
+    func genresForMovies() async throws -> [Genre] {
+        let response: TMDBGenreListResponse = try await httpClient.get(
+            url: makeURL(path: "/genre/movie/list"),
+            headers: authHeaders
+        )
+        return response.genres.map { $0.toGenre() }
+    }
+
+    func genresForSeries() async throws -> [Genre] {
+        let response: TMDBGenreListResponse = try await httpClient.get(
+            url: makeURL(path: "/genre/tv/list"),
+            headers: authHeaders
+        )
+        return response.genres.map { $0.toGenre() }
+    }
+
+    func discoverMovies(genreId: Int, yearFilter: YearFilter?, page: Int = 1) async throws -> [MediaItem] {
+        var queryItems = [
+            URLQueryItem(name: "with_genres", value: "\(genreId)"),
+            URLQueryItem(name: "sort_by", value: "popularity.desc"),
+            URLQueryItem(name: "page", value: "\(page)"),
+        ]
+        if let yearFilter {
+            queryItems.append(contentsOf: yearFilter.movieQueryItems)
+        }
+        let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
+            url: makeURL(path: "/discover/movie", queryItems: queryItems),
+            headers: authHeaders
+        )
+        return response.results.map { $0.toMediaItem(forcedType: .movie) }
+    }
+
+    func discoverSeries(genreId: Int, yearFilter: YearFilter?, page: Int = 1) async throws -> [MediaItem] {
+        var queryItems = [
+            URLQueryItem(name: "with_genres", value: "\(genreId)"),
+            URLQueryItem(name: "sort_by", value: "popularity.desc"),
+            URLQueryItem(name: "page", value: "\(page)"),
+        ]
+        if let yearFilter {
+            queryItems.append(contentsOf: yearFilter.seriesQueryItems)
+        }
+        let response: TMDBPagedResponse<TMDBMediaResult> = try await httpClient.get(
+            url: makeURL(path: "/discover/tv", queryItems: queryItems),
+            headers: authHeaders
+        )
+        return response.results.map { $0.toMediaItem(forcedType: .series) }
+    }
+
     private func makeURL(path: String, queryItems: [URLQueryItem] = []) -> URL {
         var components = URLComponents(string: "\(baseURL)\(path)")!
         components.queryItems = queryItems.isEmpty ? nil : queryItems

@@ -15,6 +15,18 @@ struct MainTabView: View {
                 }
             }
 
+            Tab("Explore", systemImage: "rectangle.grid.2x2", value: AppTab.explore) {
+                NavigationStack(path: $coordinator.explorePath) {
+                    ExploreView(
+                        viewModel: ExploreViewModel(catalogRepository: container.catalogRepository),
+                        onSelectItem: { coordinator.navigateToDetail($0) }
+                    )
+                    .navigationDestination(for: AppRoute.self) { route in
+                        destinationView(for: route)
+                    }
+                }
+            }
+
             Tab("Search", systemImage: "magnifyingglass", value: AppTab.search) {
                 NavigationStack(path: $coordinator.searchPath) {
                     searchContent

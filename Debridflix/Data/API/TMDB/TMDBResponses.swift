@@ -130,3 +130,16 @@ struct TMDBEpisode: Decodable, Sendable {
         )
     }
 }
+
+struct TMDBGenreListResponse: Decodable, Sendable {
+    let genres: [TMDBGenreItem]
+}
+
+struct TMDBGenreItem: Decodable, Sendable {
+    let id: Int
+    let name: String
+
+    func toGenre() -> Genre {
+        Genre(id: id, name: name)
+    }
+}

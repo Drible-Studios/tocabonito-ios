@@ -5,6 +5,7 @@ private let logger = Logger(subsystem: "com.debridflix", category: "Navigation")
 
 enum AppTab: Hashable {
     case home
+    case explore
     case search
     case myList
 }
@@ -51,6 +52,7 @@ enum AppRoute: Hashable, Identifiable {
 final class AppCoordinator {
     var selectedTab: AppTab = .home
     var homePath = NavigationPath()
+    var explorePath = NavigationPath()
     var searchPath = NavigationPath()
     var myListPath = NavigationPath()
     var showingSettings: Bool
@@ -64,6 +66,8 @@ final class AppCoordinator {
         switch selectedTab {
         case .home:
             homePath.append(AppRoute.detail(item))
+        case .explore:
+            explorePath.append(AppRoute.detail(item))
         case .search:
             searchPath.append(AppRoute.detail(item))
         case .myList:

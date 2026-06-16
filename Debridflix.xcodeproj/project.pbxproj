@@ -68,6 +68,10 @@
 		ED9F0688565BEF3940ACDB0D /* TorrentioClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBB0014A2705FCABFDE3C5E /* TorrentioClient.swift */; };
 		F36C2FA48A0C6781F5C4C552 /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6C10CD78A74A8B71830609 /* HTTPClient.swift */; };
 		F386F981045329DE3E2F31C9 /* HeroBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3B30FBBD01D4B5CF47D1B3B /* HeroBannerView.swift */; };
+		AA11BB22CC33DD44EE55FF01 /* Genre.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF11 /* Genre.swift */; };
+		AA11BB22CC33DD44EE55FF02 /* ExploreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF12 /* ExploreView.swift */; };
+		AA11BB22CC33DD44EE55FF03 /* ExploreViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF13 /* ExploreViewModel.swift */; };
+		AA11BB22CC33DD44EE55FF04 /* ExploreFilterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF14 /* ExploreFilterView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -158,6 +162,10 @@
 		F19188230AD79357219194C7 /* StreamMetadataParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamMetadataParser.swift; sourceTree = "<group>"; };
 		F1E2D3C4B5A6F7E8D9C0B1A2 /* VLCVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLCVideoView.swift; sourceTree = "<group>"; };
 		FECDB50D625ACC421B81D22A /* StreamLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamLink.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF11 /* Genre.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Genre.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF12 /* ExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreView.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF13 /* ExploreViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreViewModel.swift; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF14 /* ExploreFilterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreFilterView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -201,6 +209,7 @@
 			isa = PBXGroup;
 			children = (
 				3FEFCC41594A568DC8F87AE8 /* Episode.swift */,
+				AA11BB22CC33DD44EE55FF11 /* Genre.swift */,
 				D4FD26B1D2F609DB19EF5318 /* MediaItem.swift */,
 				FECDB50D625ACC421B81D22A /* StreamLink.swift */,
 				377EEED8A67107B9D0F57891 /* StreamOption.swift */,
@@ -216,6 +225,16 @@
 				0857533F9C88A92DD744E54B /* DetailViewModel.swift */,
 			);
 			path = Detail;
+			sourceTree = "<group>";
+		};
+		AA11BB22CC33DD44EE55FF20 /* Explore */ = {
+			isa = PBXGroup;
+			children = (
+				AA11BB22CC33DD44EE55FF14 /* ExploreFilterView.swift */,
+				AA11BB22CC33DD44EE55FF12 /* ExploreView.swift */,
+				AA11BB22CC33DD44EE55FF13 /* ExploreViewModel.swift */,
+			);
+			path = Explore;
 			sourceTree = "<group>";
 		};
 		12E13994A8B287610605BCAA /* DI */ = {
@@ -291,6 +310,7 @@
 				0A2B3C4D5E6F7A8B9C0D1E2F /* AccessibilityIDs.swift */,
 				D87AEF4A5B1CAD5BD85849BE /* Components */,
 				0D6598696718A397F5437248 /* Detail */,
+				AA11BB22CC33DD44EE55FF20 /* Explore */,
 				14891EF796C799704B2959A2 /* Home */,
 				92C7C8AD49B29E4F8B7AFB64 /* MyList */,
 				21F2ACD3395960CF2D6F445D /* Player */,
@@ -747,8 +767,12 @@ ttttBBCCDDEE11223344556677AA /* PlaybackExtendedTests.swift in Sources */,
 				B14B4F35D02A7C520F851972 /* DetailView.swift in Sources */,
 				DDB3DED9A4B0C5FB10A58D54 /* DetailViewModel.swift in Sources */,
 				CDD1439717720986307B61DD /* Episode.swift in Sources */,
+				AA11BB22CC33DD44EE55FF02 /* ExploreView.swift in Sources */,
+				AA11BB22CC33DD44EE55FF03 /* ExploreViewModel.swift in Sources */,
+				AA11BB22CC33DD44EE55FF04 /* ExploreFilterView.swift in Sources */,
 				CC516B6E1DE15EAFE63E3D08 /* FavoriteItem.swift in Sources */,
 				6BD9980CF7522E40BA65744B /* FavoritesRepository.swift in Sources */,
+				AA11BB22CC33DD44EE55FF01 /* Genre.swift in Sources */,
 				F36C2FA48A0C6781F5C4C552 /* HTTPClient.swift in Sources */,
 				BB9A103D67A77E26CDDA19E6 /* HTTPError.swift in Sources */,
 				F386F981045329DE3E2F31C9 /* HeroBannerView.swift in Sources */,

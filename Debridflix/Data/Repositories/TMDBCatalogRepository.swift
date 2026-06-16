@@ -51,4 +51,22 @@ final class TMDBCatalogRepository: CatalogRepository, Sendable {
         }
         return seasons
     }
+
+    func genres(type: MediaType) async throws -> [Genre] {
+        switch type {
+        case .movie:
+            return try await client.genresForMovies()
+        case .series:
+            return try await client.genresForSeries()
+        }
+    }
+
+    func discover(genreId: Int, type: MediaType, yearFilter: YearFilter?, page: Int) async throws -> [MediaItem] {
+        switch type {
+        case .movie:
+            return try await client.discoverMovies(genreId: genreId, yearFilter: yearFilter, page: page)
+        case .series:
+            return try await client.discoverSeries(genreId: genreId, yearFilter: yearFilter, page: page)
+        }
+    }
 }

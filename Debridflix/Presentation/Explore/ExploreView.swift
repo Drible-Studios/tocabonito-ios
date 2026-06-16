@@ -1,0 +1,145 @@
+import SwiftUI
+
+struct ExploreView: View {
+    @State private var viewModel: ExploreViewModel
+    var onSelectItem: ((MediaItem) -> Void)?
+
+    init(viewModel: ExploreViewModel, onSelectItem: ((MediaItem) -> Void)? = nil) {
+        self._viewModel = State(initialValue: viewModel)
+        self.onSelectItem = onSelectItem
+    }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            mainContent
+            if viewModel.showingFilter {
+                filterOverlay
+            }
+        }
+        .background(DebridflixTheme.Colors.background)
+        .task {
+            await viewModel.loadGenres()
+        }
+        .onChange(of: viewModel.selectedType) { _, _ in
+            Task { await viewModel.onTypeChanged() }
+        }
+    }
+
+    private var mainContent: some View {
+        VStack(spacing: 0) {
+            controlBar
+            Group {
+                if viewModel.isLoadingGenres {
+                    LoadingView()
+                } else if let error = viewModel.errorMessage {
+                    errorView(error)
+                } else {
+                    genreScrollView
+                }
+            }
+        }
+    }
+
+    private var controlBar: some View {
+        VStack(spacing: DebridflixTheme.Spacing.sm) {
+            HStack {
+                Picker("Type", selection: $viewModel.selectedType) {
+                    Text("Movies").tag(MediaType.movie)
+                    Text("Series").tag(MediaType.series)
+                }
+                .pickerStyle(.segmented)
+
+                filterButton
+            }
+            .padding(.horizontal, DebridflixTheme.Spacing.lg)
+            .padding(.vertical, DebridflixTheme.Spacing.sm)
+        }
+    }
+
+    private var filterButton: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                viewModel.showingFilter.toggle()
+            }
+        } label: {
+            Image(systemName: viewModel.hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                .font(.title3)
+                .foregroundStyle(viewModel.hasActiveFilters ? DebridflixTheme.Colors.accent : DebridflixTheme.Colors.textPrimary)
+        }
+    }
+
+    private var genreScrollView: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            LazyVStack(spacing: DebridflixTheme.Spacing.xl) {
+                ForEach(viewModel.visibleGenres) { genre in
+                    GenreRowView(
+                        genre: genre,
+                        items: viewModel.genreRows[genre.id] ?? [],
+                        onSelectItem: { onSelectItem?($0) }
+                    )
+                    .task(id: viewModel.filterVersion) {
+                        await viewModel.loadRowIfNeeded(genre: genre)
+                    }
+                }
+            }
+            .padding(.vertical, DebridflixTheme.Spacing.lg)
+        }
+    }
+
+    private var filterOverlay: some View {
+        VStack {
+            ExploreFilterView(
+                selectedGenreIds: $viewModel.selectedGenreIds,
+                selectedYearFilter: $viewModel.selectedYearFilter,
+                genres: viewModel.genres,
+                onToggleGenre: { viewModel.toggleGenre($0) },
+                onSelectYear: { viewModel.selectYear($0) },
+                onClear: { viewModel.clearFilters() },
+                onDismiss: {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        viewModel.showingFilter = false
+                    }
+                }
+            )
+            .transition(.move(edge: .top).combined(with: .opacity))
+            Spacer()
+        }
+        .padding(.top, 60)
+        .background(Color.black.opacity(0.4).ignoresSafeArea().onTapGesture {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                viewModel.showingFilter = false
+            }
+        })
+    }
+
+    private func errorView(_ message: String) -> some View {
+        VStack(spacing: DebridflixTheme.Spacing.lg) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.largeTitle)
+                .foregroundStyle(DebridflixTheme.Colors.accent)
+            Text(message)
+                .font(DebridflixTheme.Fonts.body)
+                .foregroundStyle(DebridflixTheme.Colors.textSecondary)
+                .multilineTextAlignment(.center)
+            Button("Retry") {
+                Task { await viewModel.loadGenres() }
+            }
+            .foregroundStyle(DebridflixTheme.Colors.accent)
+        }
+        .padding(DebridflixTheme.Spacing.xxl)
+    }
+}
+
+private struct GenreRowView: View {
+    let genre: Genre
+    let items: [MediaItem]
+    var onSelectItem: ((MediaItem) -> Void)?
+
+    var body: some View {
+        ContentCarouselView(
+            title: genre.name,
+            items: items,
+            onSelectItem: { onSelectItem?($0) }
+        )
+    }
+}

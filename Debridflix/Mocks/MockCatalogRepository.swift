@@ -109,6 +109,14 @@ final class MockCatalogRepository: CatalogRepository, Sendable {
             ]
         ]
     }
+
+    func genres(type: MediaType) async throws -> [Genre] {
+        [Genre(id: 28, name: "Action"), Genre(id: 35, name: "Comedy")]
+    }
+
+    func discover(genreId: Int, type: MediaType, yearFilter: YearFilter?, page: Int) async throws -> [MediaItem] {
+        []
+    }
 }
 
 enum CatalogError: Error, Sendable {
