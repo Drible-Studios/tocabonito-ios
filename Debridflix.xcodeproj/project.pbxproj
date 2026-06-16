@@ -81,6 +81,10 @@
 		AA11BB22CC33DD44EE55FF02 /* ExploreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF12 /* ExploreView.swift */; };
 		AA11BB22CC33DD44EE55FF03 /* ExploreViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF13 /* ExploreViewModel.swift */; };
 		AA11BB22CC33DD44EE55FF04 /* ExploreFilterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF14 /* ExploreFilterView.swift */; };
+		BB11CC22DD33EE44FF55AA01 /* AudioTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA11 /* AudioTrack.swift */; };
+		BB11CC22DD33EE44FF55AA02 /* SubtitleTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA12 /* SubtitleTrack.swift */; };
+		BB11CC22DD33EE44FF55AA03 /* TrackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA13 /* TrackManager.swift */; };
+		BB11CC22DD33EE44FF55AA04 /* TrackManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA14 /* TrackManagerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -184,6 +188,10 @@
 		AA11BB22CC33DD44EE55FF12 /* ExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreView.swift; sourceTree = "<group>"; };
 		AA11BB22CC33DD44EE55FF13 /* ExploreViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreViewModel.swift; sourceTree = "<group>"; };
 		AA11BB22CC33DD44EE55FF14 /* ExploreFilterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreFilterView.swift; sourceTree = "<group>"; };
+		BB11CC22DD33EE44FF55AA11 /* AudioTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioTrack.swift; sourceTree = "<group>"; };
+		BB11CC22DD33EE44FF55AA12 /* SubtitleTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleTrack.swift; sourceTree = "<group>"; };
+		BB11CC22DD33EE44FF55AA13 /* TrackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackManager.swift; sourceTree = "<group>"; };
+		BB11CC22DD33EE44FF55AA14 /* TrackManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackManagerTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -228,11 +236,13 @@
 		0B32CAAF2CEAE31B50619DB3 /* Entities */ = {
 			isa = PBXGroup;
 			children = (
+				BB11CC22DD33EE44FF55AA11 /* AudioTrack.swift */,
 				3FEFCC41594A568DC8F87AE8 /* Episode.swift */,
 				AA11BB22CC33DD44EE55FF11 /* Genre.swift */,
 				D4FD26B1D2F609DB19EF5318 /* MediaItem.swift */,
 				FECDB50D625ACC421B81D22A /* StreamLink.swift */,
 				377EEED8A67107B9D0F57891 /* StreamOption.swift */,
+				BB11CC22DD33EE44FF55AA12 /* SubtitleTrack.swift */,
 				D23E5F9CDF82C68029975F96 /* WatchProgress.swift */,
 			);
 			path = Entities;
@@ -310,6 +320,7 @@
 				9B8692E86DA3243EA82A2D04 /* AVPlayerLayerView.swift */,
 				2FE9F7FB1D29FAB7F9DDBC69 /* PlayerView.swift */,
 				0725BE05BAB0D167844C1E5E /* PlayerViewModel.swift */,
+				BB11CC22DD33EE44FF55AA13 /* TrackManager.swift */,
 				F1E2D3C4B5A6F7E8D9C0B1A2 /* VLCVideoView.swift */,
 			);
 			path = Player;
@@ -395,8 +406,17 @@
 			children = (
 				072ABCFF50AEF5E84095AA30 /* Data */,
 				FF1091A71348D763795D170E /* Domain */,
+				BB11CC22DD33EE44FF55AA20 /* Presentation */,
 			);
 			path = DebridflixTests;
+			sourceTree = "<group>";
+		};
+		BB11CC22DD33EE44FF55AA20 /* Presentation */ = {
+			isa = PBXGroup;
+			children = (
+				BB11CC22DD33EE44FF55AA14 /* TrackManagerTests.swift */,
+			);
+			path = Presentation;
 			sourceTree = "<group>";
 		};
 		783C73A5A261EAAAC72F69F4 /* Debridflix */ = {
@@ -841,6 +861,9 @@
 				55995070BAF133DB7C7898F0 /* TorrentioResponses.swift in Sources */,
 				C3968EDA6E0053DC2C8050C3 /* WatchProgress.swift in Sources */,
 				83B5A17363FE6B3BA18EF489 /* WatchProgressRecord.swift in Sources */,
+				BB11CC22DD33EE44FF55AA01 /* AudioTrack.swift in Sources */,
+				BB11CC22DD33EE44FF55AA02 /* SubtitleTrack.swift in Sources */,
+				BB11CC22DD33EE44FF55AA03 /* TrackManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -854,6 +877,7 @@
 				AA22BB33CC44DD55EE66FF06 /* WatchProgressTests.swift in Sources */,
 				AA22BB33CC44DD55EE66FF07 /* QualitySortingTests.swift in Sources */,
 				AA22BB33CC44DD55EE66FF08 /* FilterLogicTests.swift in Sources */,
+				BB11CC22DD33EE44FF55AA04 /* TrackManagerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
