@@ -52,6 +52,7 @@ final class PlayerViewModel: @unchecked Sendable {
         mediaItem: MediaItem,
         episodeId: String? = nil,
         preferredLanguage: String? = nil,
+        preferredSubtitleLanguage: String? = nil,
         streamRepository: any StreamRepository,
         progressRepository: any ProgressRepository
     ) {
@@ -63,6 +64,9 @@ final class PlayerViewModel: @unchecked Sendable {
         self.progressRepository = progressRepository
         if let preferredLanguage {
             trackManager.preferredAudioLanguage = preferredLanguage.lowercased()
+        }
+        if let preferredSubtitleLanguage {
+            trackManager.preferredSubtitleLanguage = preferredSubtitleLanguage.lowercased()
         }
     }
 
