@@ -3,6 +3,7 @@ import Foundation
 enum AccessibilityID {
     enum Tab {
         static let home = "tab.home"
+        static let explore = "tab.explore"
         static let search = "tab.search"
         static let myList = "tab.myList"
     }
@@ -23,7 +24,17 @@ enum AccessibilityID {
         static let title = "detail.title"
         static let qualityFilterAll = "detail.filter.all"
         static func qualityFilter(_ quality: String) -> String { "detail.filter.\(quality)" }
+        static func sourceFilter(_ source: String) -> String { "detail.filter.source.\(source)" }
+        static func codecFilter(_ codec: String) -> String { "detail.filter.codec.\(codec)" }
+        static func languageFilter(_ language: String) -> String { "detail.filter.lang.\(language)" }
         static func streamRow(_ index: Int) -> String { "detail.stream.\(index)" }
+    }
+
+    enum Explore {
+        static let typePickerMovies = "explore.picker.movies"
+        static let typePickerSeries = "explore.picker.series"
+        static let filterButton = "explore.filter"
+        static func genreRow(_ id: Int) -> String { "explore.genre.\(id)" }
     }
 
     enum Player {

@@ -1,4 +1,3 @@
-import AVKit
 import SwiftUI
 
 struct PlayerView: View {
@@ -69,7 +68,7 @@ struct PlayerView: View {
         .accessibilityIdentifier(AccessibilityID.Player.view)
         .offset(y: max(0, dragOffset))
         .scaleEffect(dragOffset > 0 ? 1 - (dragOffset / 2000) : 1)
-        .gesture(dismissDragGesture)
+        .simultaneousGesture(dismissDragGesture)
         .task {
             await viewModel.setupPlayer()
         }
@@ -81,7 +80,7 @@ struct PlayerView: View {
     @ViewBuilder
     private var playerVideoView: some View {
         if let player = viewModel.player {
-            VideoPlayer(player: player)
+            AVPlayerControllerView(player: player)
         } else if let vlc = viewModel.vlcPlayer {
             VLCVideoView(player: vlc)
         }
@@ -109,30 +108,6 @@ struct PlayerView: View {
                     }
                 }
             }
-    }
-
-    private func playerContent(player: AVPlayer) -> some View {
-        ZStack {
-            AVPlayerControllerView(player: player)
-                .ignoresSafeArea()
-
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    viewModel.toggleControls()
-                }
-
-            if viewModel.isBuffering {
-                ProgressView()
-                    .tint(.white)
-                    .scaleEffect(1.5)
-                    .allowsHitTesting(false)
-            }
-
-            if viewModel.showControls {
-                controlsOverlay
-            }
-        }
     }
 
     private var controlsOverlay: some View {
@@ -217,18 +192,4 @@ struct PlayerView: View {
         }
     }
 
-    private func errorView(_ message: String) -> some View {
-        VStack(spacing: DebridflixTheme.Spacing.lg) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.largeTitle)
-                .foregroundStyle(DebridflixTheme.Colors.accent)
-            Text(message)
-                .font(DebridflixTheme.Fonts.body)
-                .foregroundStyle(.white)
-            Button("Dismiss") {
-                onDismiss?()
-            }
-            .foregroundStyle(DebridflixTheme.Colors.accent)
-        }
-    }
 }

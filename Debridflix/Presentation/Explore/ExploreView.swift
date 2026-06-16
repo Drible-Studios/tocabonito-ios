@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ExploreView: View {
     @State private var viewModel: ExploreViewModel
+    @State private var scrollPosition: Int?
     var onSelectItem: ((MediaItem) -> Void)?
 
     init(viewModel: ExploreViewModel, onSelectItem: ((MediaItem) -> Void)? = nil) {
@@ -77,6 +78,7 @@ struct ExploreView: View {
                         items: viewModel.genreRows[genre.id] ?? [],
                         onSelectItem: { onSelectItem?($0) }
                     )
+                    .id(genre.id)
                     .task(id: viewModel.filterVersion) {
                         await viewModel.loadRowIfNeeded(genre: genre)
                     }
@@ -84,6 +86,7 @@ struct ExploreView: View {
             }
             .padding(.vertical, DebridflixTheme.Spacing.lg)
         }
+        .scrollPosition(id: $scrollPosition, anchor: .top)
     }
 
     private var filterOverlay: some View {

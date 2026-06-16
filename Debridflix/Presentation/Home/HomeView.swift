@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @State private var viewModel: HomeViewModel
+    @State private var scrollPosition: String?
     var onSelectItem: ((MediaItem) -> Void)?
 
     init(viewModel: HomeViewModel, onSelectItem: ((MediaItem) -> Void)? = nil) {
@@ -34,6 +35,7 @@ struct HomeView: View {
                         onPlay: { onSelectItem?(heroItem) },
                         onMoreInfo: { onSelectItem?(heroItem) }
                     )
+                    .id("hero")
                 }
 
                 if !viewModel.continueWatchingItems.isEmpty {
@@ -43,6 +45,7 @@ struct HomeView: View {
                         progressMap: viewModel.continueWatchingProgressMap,
                         onSelectItem: { onSelectItem?($0) }
                     )
+                    .id("continueWatching")
                 }
 
                 ContentCarouselView(
@@ -50,20 +53,24 @@ struct HomeView: View {
                     items: viewModel.trending,
                     onSelectItem: { onSelectItem?($0) }
                 )
+                .id("trending")
 
                 ContentCarouselView(
                     title: "Popular Movies",
                     items: viewModel.popularMovies,
                     onSelectItem: { onSelectItem?($0) }
                 )
+                .id("popularMovies")
 
                 ContentCarouselView(
                     title: "Popular Series",
                     items: viewModel.popularSeries,
                     onSelectItem: { onSelectItem?($0) }
                 )
+                .id("popularSeries")
             }
         }
+        .scrollPosition(id: $scrollPosition, anchor: .top)
     }
 
     private func errorView(_ message: String) -> some View {

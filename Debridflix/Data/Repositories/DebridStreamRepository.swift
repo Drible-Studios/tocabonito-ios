@@ -27,6 +27,9 @@ final class DebridStreamRepository: StreamRepository, Sendable {
         guard !allStreams.isEmpty else { return [] }
 
         let sorted = allStreams.sorted { a, b in
+            let aQuality = qualityOrder(a.quality)
+            let bQuality = qualityOrder(b.quality)
+            if aQuality != bQuality { return aQuality < bQuality }
             let aTier = a.playabilityTier(fileExtension: "mkv")
             let bTier = b.playabilityTier(fileExtension: "mkv")
             if aTier != bTier { return aTier < bTier }
@@ -59,6 +62,16 @@ final class DebridStreamRepository: StreamRepository, Sendable {
         } catch {
             logger.error("📦 resolveStream FAILED: \(error)")
             throw error
+        }
+    }
+
+    private func qualityOrder(_ quality: String) -> Int {
+        switch quality {
+        case "4K": return 0
+        case "1080p": return 1
+        case "720p": return 2
+        case "480p": return 3
+        default: return 4
         }
     }
 

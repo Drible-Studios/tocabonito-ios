@@ -16,6 +16,9 @@ final class DetailViewModel {
     var isFavorite = false
     var streams: [StreamOption] = []
     var selectedQuality: String? = nil
+    var selectedSource: String? = nil
+    var selectedCodec: String? = nil
+    var selectedLanguage: String? = nil
     var isLoadingStreams = false
     var isLoading = true
     var errorMessage: String?
@@ -93,9 +96,50 @@ final class DetailViewModel {
         return order.filter { qualities.contains($0) }
     }
 
+    var availableSources: [String] {
+        let sources = Set(streams.compactMap(\.metadata.source))
+        let order = ["BluRay", "WEB-DL", "WEBRip", "TS", "CAM"]
+        return order.filter { sources.contains($0) }
+    }
+
+    var availableCodecs: [String] {
+        let codecs = Set(streams.compactMap(\.metadata.codec))
+        let order = ["H264", "H265", "AV1"]
+        return order.filter { codecs.contains($0) }
+    }
+
+    var availableLanguages: [String] {
+        var langs = Set<String>()
+        for stream in streams {
+            for lang in stream.metadata.languages {
+                langs.insert(lang)
+            }
+        }
+        return langs.sorted()
+    }
+
     var filteredStreams: [StreamOption] {
-        guard let selected = selectedQuality else { return streams }
-        return streams.filter { $0.quality == selected }
+        var result = streams
+        if let q = selectedQuality {
+            result = result.filter { $0.quality == q }
+        }
+        if let s = selectedSource {
+            result = result.filter { $0.metadata.source == s }
+        }
+        if let c = selectedCodec {
+            result = result.filter { $0.metadata.codec == c }
+        }
+        if let l = selectedLanguage {
+            result = result.filter { $0.metadata.languages.contains(l) }
+        }
+        return result
+    }
+
+    func clearFilters() {
+        selectedQuality = nil
+        selectedSource = nil
+        selectedCodec = nil
+        selectedLanguage = nil
     }
 
     var currentEpisodes: [Episode] {

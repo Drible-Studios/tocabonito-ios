@@ -122,6 +122,7 @@ final class PlayerViewModel: @unchecked Sendable {
                     addTimeObserver(to: avPlayer)
                 }
 
+                await restorePosition()
                 startPeriodicSave()
                 scheduleHideControls()
                 return
@@ -341,18 +342,27 @@ final class PlayerViewModel: @unchecked Sendable {
     }
 
     private func restorePosition() async {
-        if let progress = await progressRepository.get(mediaId: mediaItem.id, episodeId: episodeId) {
+        guard let progress = await progressRepository.get(mediaId: mediaItem.id, episodeId: episodeId) else { return }
+        currentTime = progress.currentTime
+
+        switch activePlayerType {
+        case .av(let player):
             let time = CMTime(seconds: progress.currentTime, preferredTimescale: 600)
-            await player?.seek(to: time)
-            currentTime = progress.currentTime
+            await player.seek(to: time)
+        case .vlc(let vlc):
+            if progress.duration > 0 {
+                vlc.position = Float(progress.currentTime / progress.duration)
+            }
+        case nil:
+            break
         }
     }
 
     private func saveProgress() async {
-        guard duration > 0 else { return }
+        guard duration > 0, currentTime > 0 else { return }
 
         let progress = WatchProgress(
-            id: "\(mediaItem.id)_\(episodeId ?? "movie")",
+            id: progressId,
             mediaItem: mediaItem,
             currentTime: currentTime,
             duration: duration,
@@ -365,6 +375,13 @@ final class PlayerViewModel: @unchecked Sendable {
         } else {
             await progressRepository.save(progress: progress)
         }
+    }
+
+    private var progressId: String {
+        if let episodeId {
+            return "\(mediaItem.id)_\(episodeId)"
+        }
+        return mediaItem.id
     }
 
     private func cleanup() {

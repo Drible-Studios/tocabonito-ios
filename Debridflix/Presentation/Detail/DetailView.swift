@@ -189,17 +189,66 @@ struct DetailView: View {
     }
 
     private var qualityFilter: some View {
+        VStack(alignment: .leading, spacing: DebridflixTheme.Spacing.sm) {
+            filterRow(
+                label: "Quality",
+                options: viewModel.availableQualities,
+                selected: viewModel.selectedQuality,
+                showAll: true,
+                onSelectAll: { viewModel.clearFilters() },
+                onSelect: { viewModel.selectedQuality = viewModel.selectedQuality == $0 ? nil : $0 }
+            )
+            .accessibilityIdentifier(AccessibilityID.Detail.qualityFilterAll)
+
+            if !viewModel.availableSources.isEmpty {
+                filterRow(
+                    label: "Source",
+                    options: viewModel.availableSources,
+                    selected: viewModel.selectedSource,
+                    onSelect: { viewModel.selectedSource = viewModel.selectedSource == $0 ? nil : $0 }
+                )
+            }
+
+            if !viewModel.availableCodecs.isEmpty {
+                filterRow(
+                    label: "Codec",
+                    options: viewModel.availableCodecs,
+                    selected: viewModel.selectedCodec,
+                    onSelect: { viewModel.selectedCodec = viewModel.selectedCodec == $0 ? nil : $0 }
+                )
+            }
+
+            if !viewModel.availableLanguages.isEmpty {
+                filterRow(
+                    label: "Audio",
+                    options: viewModel.availableLanguages,
+                    selected: viewModel.selectedLanguage,
+                    onSelect: { viewModel.selectedLanguage = viewModel.selectedLanguage == $0 ? nil : $0 }
+                )
+            }
+        }
+    }
+
+    private func filterRow(label: String, options: [String], selected: String?, showAll: Bool = false, onSelectAll: (() -> Void)? = nil, onSelect: @escaping (String) -> Void) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DebridflixTheme.Spacing.sm) {
-                qualityChip("All", isSelected: viewModel.selectedQuality == nil) {
-                    viewModel.selectedQuality = nil
-                }
-                .accessibilityIdentifier(AccessibilityID.Detail.qualityFilterAll)
-                ForEach(viewModel.availableQualities, id: \.self) { quality in
-                    qualityChip(quality, isSelected: viewModel.selectedQuality == quality) {
-                        viewModel.selectedQuality = quality
+                Text(label)
+                    .font(DebridflixTheme.Fonts.caption)
+                    .foregroundStyle(DebridflixTheme.Colors.textTertiary)
+                    .frame(width: 50, alignment: .leading)
+
+                if showAll {
+                    qualityChip("All", isSelected: selected == nil) {
+                        onSelectAll?()
                     }
-                    .accessibilityIdentifier(AccessibilityID.Detail.qualityFilter(quality))
+                    .accessibilityIdentifier(AccessibilityID.Detail.qualityFilterAll)
+                }
+
+                ForEach(options, id: \.self) { option in
+                    qualityChip(option, isSelected: selected == option) {
+                        onSelect(option)
+                    }
+                    .accessibilityIdentifier(AccessibilityID.Detail.qualityFilter(option))
                 }
             }
             .padding(.horizontal, DebridflixTheme.Spacing.lg)

@@ -21,6 +21,8 @@ struct MainTabView: View {
                         viewModel: ExploreViewModel(catalogRepository: container.catalogRepository),
                         onSelectItem: { coordinator.navigateToDetail($0) }
                     )
+                    .navigationTitle("Explore")
+                    .navigationBarTitleDisplayMode(.inline)
                     .navigationDestination(for: AppRoute.self) { route in
                         destinationView(for: route)
                     }

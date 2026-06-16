@@ -92,8 +92,8 @@ struct TorrentioStream: Decodable, Sendable {
 
     var qualityGroup: Int {
         switch parsedQuality {
-        case "1080p": return 0
-        case "4K": return 1
+        case "4K": return 0
+        case "1080p": return 1
         case "720p": return 2
         case "480p": return 3
         default: return 4
