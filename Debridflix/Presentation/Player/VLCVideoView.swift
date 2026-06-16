@@ -3,23 +3,23 @@ import MobileVLCKit
 
 struct VLCVideoView: UIViewRepresentable {
     let player: VLCMediaPlayer
+    var onDrawableReady: (() -> Void)?
 
     func makeUIView(context: Context) -> UIView {
         let view = VLCContainerView()
         view.backgroundColor = .black
         view.isUserInteractionEnabled = false
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.onMovedToWindow = { [player] in
-            player.drawable = view
+        view.onMovedToWindow = { [player, onDrawableReady] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                player.drawable = view
+                onDrawableReady?()
+            }
         }
         return view
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) {
-        if player.drawable as? UIView !== uiView {
-            player.drawable = uiView
-        }
-    }
+    func updateUIView(_ uiView: UIView, context: Context) {}
 }
 
 private class VLCContainerView: UIView {
@@ -30,6 +30,13 @@ private class VLCContainerView: UIView {
         if window != nil {
             onMovedToWindow?()
             onMovedToWindow = nil
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        for subview in subviews {
+            subview.frame = bounds
         }
     }
 }

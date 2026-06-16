@@ -93,7 +93,9 @@ struct PlayerView: View {
         if let player = viewModel.player {
             AVPlayerControllerView(player: player)
         } else if let vlc = viewModel.vlcPlayer {
-            VLCVideoView(player: vlc)
+            VLCVideoView(player: vlc) {
+                viewModel.onVLCDrawableReady()
+            }
         }
     }
 

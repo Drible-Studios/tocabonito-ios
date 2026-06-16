@@ -193,9 +193,11 @@ final class TrackManager {
 
     nonisolated static func extractLanguageCode(from name: String) -> String? {
         let baseName = name.components(separatedBy: CharacterSet(charactersIn: "([")).first?.trimmingCharacters(in: .whitespaces).lowercased() ?? name.lowercased()
+
         let languageMap: [String: String] = [
             "english": "en", "french": "fr", "francais": "fr", "français": "fr",
             "spanish": "es", "español": "es", "portuguese": "pt", "português": "pt",
+            "brazilian": "pt", "brazilian portuguese": "pt",
             "german": "de", "deutsch": "de", "italian": "it", "italiano": "it",
             "japanese": "ja", "korean": "ko", "chinese": "zh",
             "russian": "ru", "dutch": "nl", "polish": "pl", "turkish": "tr",
@@ -203,6 +205,22 @@ final class TrackManager {
             "danish": "da", "finnish": "fi", "greek": "el", "romanian": "ro",
             "hungarian": "hu", "czech": "cs", "thai": "th", "vietnamese": "vi",
         ]
-        return languageMap[baseName]
+
+        if let code = languageMap[baseName] { return code }
+
+        let knownCodes: Set<String> = [
+            "en", "fr", "es", "pt", "de", "it", "ja", "ko", "zh", "ru",
+            "nl", "pl", "tr", "ar", "hi", "sv", "no", "da", "fi", "el",
+            "ro", "hu", "cs", "th", "vi"
+        ]
+        if knownCodes.contains(baseName) { return baseName }
+
+        let words = name.lowercased().components(separatedBy: .alphanumerics.inverted).filter { !$0.isEmpty }
+        for word in words {
+            if let code = languageMap[word] { return code }
+            if knownCodes.contains(word) { return word }
+        }
+
+        return nil
     }
 }

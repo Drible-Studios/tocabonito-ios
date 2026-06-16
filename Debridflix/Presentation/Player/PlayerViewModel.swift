@@ -252,12 +252,29 @@ final class PlayerViewModel: @unchecked Sendable {
         Task { await saveProgress() }
     }
 
+    func onVLCDrawableReady() {
+        logger.info("▶️ VLC drawable ready")
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard let self, !self.tracksDetected else { return }
+            logger.info("▶️ Fallback: triggering track detection after 3s")
+            self.tracksDetected = true
+            self.detectTracks()
+        }
+    }
+
     func detectTracks() {
         switch activePlayerType {
         case .vlc(let vlc):
+            let rawAudioNames = (vlc.audioTrackNames as? [String]) ?? []
+            let rawAudioIndexes = (vlc.audioTrackIndexes as? [NSNumber])?.map(\.intValue) ?? []
+            logger.info("▶️ detectTracks VLC raw: audioNames=\(rawAudioNames) audioIndexes=\(rawAudioIndexes)")
             audioTracks = trackManager.availableAudioTracks(for: vlc)
             subtitleTracks = trackManager.availableSubtitleTracks(for: vlc)
             logger.info("▶️ detectTracks VLC: \(self.audioTracks.count) audio, \(self.subtitleTracks.count) subtitle")
+            for track in audioTracks {
+                logger.info("▶️   audio: idx=\(track.index) name=\(track.name) lang=\(track.languageCode ?? "nil")")
+            }
             if audioTracks.isEmpty && subtitleTracks.isEmpty {
                 scheduleTrackRetry()
                 return
@@ -292,15 +309,16 @@ final class PlayerViewModel: @unchecked Sendable {
     private var trackRetryTask: Task<Void, Never>?
 
     private func scheduleTrackRetry() {
-        guard trackRetryCount < 5 else {
-            logger.info("▶️ Track retry exhausted after 5 attempts")
+        guard trackRetryCount < 10 else {
+            logger.info("▶️ Track retry exhausted after 10 attempts")
             return
         }
         trackRetryCount += 1
         let attempt = trackRetryCount
-        logger.info("▶️ Scheduling track retry #\(attempt) in 2s")
+        let delay = attempt <= 3 ? 1.0 : 2.0
+        logger.info("▶️ Scheduling track retry #\(attempt) in \(delay)s")
         trackRetryTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(delay))
             guard let self, !Task.isCancelled else { return }
             self.tracksDetected = false
             self.detectTracks()
@@ -650,6 +668,10 @@ final class VLCDelegateAdapter: NSObject, VLCMediaPlayerDelegate, @unchecked Sen
                 vm.isPlaying = true
                 vm.isBuffering = false
                 vm.isLoading = false
+            }
+            if !vm.tracksDetected {
+                vm.tracksDetected = true
+                vm.detectTracks()
             }
         }
     }
