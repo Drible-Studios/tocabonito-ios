@@ -11,6 +11,29 @@ final class TrackManager {
     private static let delayStep = 500
     private static let maxDelay = 10000
 
+    private static let preferredAudioLanguageKey = "debridflix_preferred_audio_language"
+    private static let preferredSubtitleLanguageKey = "debridflix_preferred_subtitle_language"
+
+    var preferredAudioLanguage: String? {
+        get { UserDefaults.standard.string(forKey: Self.preferredAudioLanguageKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.preferredAudioLanguageKey) }
+    }
+
+    var preferredSubtitleLanguage: String? {
+        get { UserDefaults.standard.string(forKey: Self.preferredSubtitleLanguageKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.preferredSubtitleLanguageKey) }
+    }
+
+    func bestAudioTrack(from tracks: [AudioTrack]) -> AudioTrack? {
+        guard let preferred = preferredAudioLanguage else { return tracks.first }
+        return tracks.first(where: { $0.languageCode == preferred }) ?? tracks.first
+    }
+
+    func bestSubtitleTrack(from tracks: [SubtitleTrack]) -> SubtitleTrack? {
+        guard let preferred = preferredSubtitleLanguage else { return nil }
+        return tracks.first(where: { $0.languageCode == preferred })
+    }
+
     // MARK: - VLC Track Detection
 
     func availableAudioTracks(for vlcPlayer: VLCMediaPlayer?) -> [AudioTrack] {

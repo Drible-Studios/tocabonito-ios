@@ -32,6 +32,14 @@ final class PlayerViewModel: @unchecked Sendable {
     var errorMessage: String?
     var statusMessage: String?
 
+    var audioTracks: [AudioTrack] = []
+    var subtitleTracks: [SubtitleTrack] = []
+    var selectedAudioTrack: AudioTrack?
+    var selectedSubtitleTrack: SubtitleTrack?
+    var showTrackSelection = false
+    var tracksDetected = false
+    let trackManager = TrackManager()
+
     private var timeObserver: Any?
     private var statusObserver: NSKeyValueObservation?
     private var itemStatusObserver: NSKeyValueObservation?
@@ -120,6 +128,12 @@ final class PlayerViewModel: @unchecked Sendable {
                     avPlayer.play()
                     isPlaying = true
                     addTimeObserver(to: avPlayer)
+                    Task { @MainActor [weak self] in
+                        try? await Task.sleep(for: .seconds(1))
+                        guard let self, !self.tracksDetected else { return }
+                        self.tracksDetected = true
+                        self.detectTracks()
+                    }
                 }
 
                 await restorePosition()
@@ -232,6 +246,110 @@ final class PlayerViewModel: @unchecked Sendable {
 
     func onPause() {
         Task { await saveProgress() }
+    }
+
+    func detectTracks() {
+        switch activePlayerType {
+        case .vlc(let vlc):
+            audioTracks = trackManager.availableAudioTracks(for: vlc)
+            subtitleTracks = trackManager.availableSubtitleTracks(for: vlc)
+            if let currentAudio = audioTracks.first(where: { $0.index == Int(vlc.currentAudioTrackIndex) }) {
+                selectedAudioTrack = currentAudio
+            } else {
+                selectedAudioTrack = audioTracks.first
+            }
+            let currentSubIdx = Int(vlc.currentVideoSubTitleIndex)
+            if currentSubIdx < 0 {
+                selectedSubtitleTrack = nil
+            } else {
+                selectedSubtitleTrack = subtitleTracks.first(where: { $0.index == currentSubIdx })
+            }
+        case .av:
+            Task {
+                audioTracks = await trackManager.availableAudioTracks(for: player?.currentItem)
+                subtitleTracks = await trackManager.availableSubtitleTracks(for: player?.currentItem)
+                selectedAudioTrack = audioTracks.first
+                selectedSubtitleTrack = nil
+            }
+        case nil:
+            break
+        }
+    }
+
+    func selectAudioTrack(_ track: AudioTrack) {
+        selectedAudioTrack = track
+        if let code = track.languageCode {
+            trackManager.preferredAudioLanguage = code
+        }
+        switch activePlayerType {
+        case .vlc(let vlc):
+            trackManager.selectAudioTrack(track, on: vlc)
+        case .av:
+            guard let item = player?.currentItem else { return }
+            Task { await trackManager.selectAudioTrack(track, on: item) }
+        case nil:
+            break
+        }
+    }
+
+    func selectSubtitleTrack(_ track: SubtitleTrack?) {
+        selectedSubtitleTrack = track
+        if let track, let code = track.languageCode {
+            trackManager.preferredSubtitleLanguage = code
+        } else if track == nil {
+            trackManager.preferredSubtitleLanguage = nil
+        }
+        switch activePlayerType {
+        case .vlc(let vlc):
+            if let track {
+                trackManager.selectSubtitleTrack(track, on: vlc)
+            } else {
+                trackManager.disableSubtitles(on: vlc)
+            }
+        case .av:
+            guard let item = player?.currentItem else { return }
+            Task {
+                if let track {
+                    await trackManager.selectSubtitleTrack(track, on: item)
+                } else {
+                    await trackManager.disableSubtitles(on: item)
+                }
+            }
+        case nil:
+            break
+        }
+    }
+
+    func incrementSubtitleDelay() {
+        trackManager.incrementSubtitleDelay()
+        if case .vlc(let vlc) = activePlayerType {
+            trackManager.applySubtitleDelay(to: vlc)
+        }
+    }
+
+    func decrementSubtitleDelay() {
+        trackManager.decrementSubtitleDelay()
+        if case .vlc(let vlc) = activePlayerType {
+            trackManager.applySubtitleDelay(to: vlc)
+        }
+    }
+
+    func resetSubtitleDelay() {
+        trackManager.resetSubtitleDelay()
+        if case .vlc(let vlc) = activePlayerType {
+            trackManager.applySubtitleDelay(to: vlc)
+        }
+    }
+
+    var subtitleDelayFormatted: String {
+        let ms = trackManager.subtitleDelay
+        if ms == 0 { return "0s" }
+        let seconds = Double(ms) / 1000.0
+        return String(format: "%+.1fs", seconds)
+    }
+
+    var hasTrackOptions: Bool {
+        !audioTracks.isEmpty || !subtitleTracks.isEmpty
     }
 
     // MARK: - Private
@@ -453,6 +571,10 @@ final class VLCDelegateAdapter: NSObject, VLCMediaPlayerDelegate, @unchecked Sen
                 vm.isBuffering = false
                 vm.isPlaying = true
                 vm.isLoading = false
+                if !vm.tracksDetected {
+                    vm.tracksDetected = true
+                    vm.detectTracks()
+                }
             case .buffering:
                 if !vm.isPlaying {
                     vm.isBuffering = true
