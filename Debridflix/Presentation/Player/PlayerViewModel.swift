@@ -51,6 +51,7 @@ final class PlayerViewModel: @unchecked Sendable {
         allStreams: [StreamOption] = [],
         mediaItem: MediaItem,
         episodeId: String? = nil,
+        preferredLanguage: String? = nil,
         streamRepository: any StreamRepository,
         progressRepository: any ProgressRepository
     ) {
@@ -60,6 +61,9 @@ final class PlayerViewModel: @unchecked Sendable {
         self.episodeId = episodeId
         self.streamRepository = streamRepository
         self.progressRepository = progressRepository
+        if let preferredLanguage {
+            trackManager.preferredAudioLanguage = preferredLanguage.lowercased()
+        }
     }
 
     func setupPlayer() async {

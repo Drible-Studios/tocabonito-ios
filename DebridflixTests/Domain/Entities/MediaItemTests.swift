@@ -101,5 +101,5 @@ import Testing
         fileIndex: 0
     )
     #expect(option.magnetLink == "magnet:?xt=urn:btih:abc123def456")
-    #expect(option.id == "abc123def456:0")
+    #expect(option.id == "abc123def456:0:Movie.2024.1080p")
 }

@@ -12,7 +12,7 @@ struct StreamOption: Sendable, Identifiable, Hashable {
     let resolverURL: URL?
 
     init(title: String, quality: String, size: String, seeders: Int = 0, metadata: StreamMetadata = StreamMetadata(codec: nil, hdr: nil, source: nil, languages: [], subtitles: []), infoHash: String, fileIndex: Int, resolverURL: URL? = nil) {
-        self.id = "\(infoHash):\(fileIndex)"
+        self.id = "\(infoHash):\(fileIndex):\(resolverURL?.absoluteString ?? title)"
         self.title = title
         self.quality = quality
         self.size = size

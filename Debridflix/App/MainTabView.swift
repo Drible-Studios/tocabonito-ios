@@ -56,6 +56,7 @@ struct MainTabView: View {
                         allStreams: coordinator.currentStreams,
                         mediaItem: mediaItem,
                         episodeId: episodeId,
+                        preferredLanguage: coordinator.preferredLanguage,
                         streamRepository: container.streamRepository,
                         progressRepository: container.progressRepository
                     ),
@@ -127,8 +128,8 @@ struct MainTabView: View {
                     streamRepository: container.streamRepository,
                     favoritesRepository: container.favoritesRepository
                 ),
-                onPlay: { stream, allStreams in
-                    coordinator.presentPlayer(streamOption: stream, mediaItem: item, allStreams: allStreams)
+                onPlay: { stream, allStreams, language in
+                    coordinator.presentPlayer(streamOption: stream, mediaItem: item, allStreams: allStreams, preferredLanguage: language)
                 }
             )
         case .player:
