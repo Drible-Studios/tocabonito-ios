@@ -75,6 +75,17 @@ struct PlayerView: View {
         .onDisappear {
             viewModel.onDisappear()
         }
+        .sheet(isPresented: Binding(
+            get: { viewModel.showTrackSelection },
+            set: { viewModel.showTrackSelection = $0 }
+        )) {
+            TrackSelectionView(viewModel: viewModel) {
+                viewModel.showTrackSelection = false
+            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationBackground(DebridflixTheme.Colors.background)
+        }
     }
 
     @ViewBuilder
@@ -132,6 +143,18 @@ struct PlayerView: View {
     private var topBar: some View {
         HStack {
             Spacer()
+            if viewModel.hasTrackOptions {
+                Button {
+                    viewModel.showTrackSelection = true
+                } label: {
+                    Image(systemName: "textformat.subscript")
+                        .font(.system(size: 20))
+                        .foregroundStyle(.white)
+                        .padding(DebridflixTheme.Spacing.sm)
+                        .background(Circle().fill(Color.white.opacity(0.2)))
+                }
+                .accessibilityIdentifier(AccessibilityID.Player.trackButton)
+            }
         }
     }
 
