@@ -19,6 +19,7 @@ final class DetailViewModel {
     var selectedSource: String? = nil
     var selectedCodec: String? = nil
     var selectedLanguage: String? = nil
+    var selectedSubtitleLanguage: String? = nil
     var isLoadingStreams = false
     var isLoading = true
     var errorMessage: String?
@@ -118,6 +119,16 @@ final class DetailViewModel {
         return langs.sorted()
     }
 
+    var availableSubtitleLanguages: [String] {
+        var langs = Set<String>()
+        for stream in streams {
+            for lang in stream.metadata.subtitles {
+                langs.insert(lang)
+            }
+        }
+        return langs.sorted()
+    }
+
     var filteredStreams: [StreamOption] {
         var result = streams
         if let q = selectedQuality {
@@ -132,6 +143,9 @@ final class DetailViewModel {
         if let l = selectedLanguage {
             result = result.filter { $0.metadata.languages.contains(l) }
         }
+        if let sub = selectedSubtitleLanguage {
+            result = result.filter { $0.metadata.subtitles.isEmpty || $0.metadata.subtitles.contains(sub) }
+        }
         return result
     }
 
@@ -140,6 +154,7 @@ final class DetailViewModel {
         selectedSource = nil
         selectedCodec = nil
         selectedLanguage = nil
+        selectedSubtitleLanguage = nil
     }
 
     var currentEpisodes: [Episode] {

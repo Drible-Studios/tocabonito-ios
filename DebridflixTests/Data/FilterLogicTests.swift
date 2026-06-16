@@ -8,7 +8,8 @@ struct FilterLogicTests {
         quality: String = "1080p",
         source: String? = nil,
         codec: String? = nil,
-        languages: [String] = []
+        languages: [String] = [],
+        subtitles: [String] = []
     ) -> StreamOption {
         StreamOption(
             title: "Movie.\(quality)",
@@ -20,7 +21,7 @@ struct FilterLogicTests {
                 hdr: nil,
                 source: source,
                 languages: languages,
-                subtitles: []
+                subtitles: subtitles
             ),
             infoHash: String(repeating: "a", count: 40),
             fileIndex: 0
@@ -107,6 +108,37 @@ struct FilterLogicTests {
         #expect(result == ["H264", "H265", "AV1"])
     }
 
+    @Test func filteredStreams_subtitleFilter_filtersCorrectly() {
+        let streams = [
+            makeStream(subtitles: ["EN", "PT"]),
+            makeStream(subtitles: ["EN"]),
+            makeStream(subtitles: ["FR"]),
+        ]
+        let filtered = applyFilters(streams: streams, quality: nil, source: nil, codec: nil, language: nil, subtitle: "PT")
+        #expect(filtered.count == 1)
+        #expect(filtered.first?.metadata.subtitles.contains("PT") == true)
+    }
+
+    @Test func filteredStreams_subtitleFilter_passesStreamsWithNoSubtitleInfo() {
+        let streams = [
+            makeStream(subtitles: ["EN", "PT"]),
+            makeStream(subtitles: []),
+            makeStream(subtitles: ["FR"]),
+        ]
+        let filtered = applyFilters(streams: streams, quality: nil, source: nil, codec: nil, language: nil, subtitle: "PT")
+        #expect(filtered.count == 2)
+    }
+
+    @Test func filteredStreams_subtitleFilter_nil_returnsAll() {
+        let streams = [
+            makeStream(subtitles: ["EN"]),
+            makeStream(subtitles: []),
+            makeStream(subtitles: ["FR"]),
+        ]
+        let filtered = applyFilters(streams: streams, quality: nil, source: nil, codec: nil, language: nil, subtitle: nil)
+        #expect(filtered.count == 3)
+    }
+
     // MARK: - Helpers
 
     private func applyFilters(
@@ -114,7 +146,8 @@ struct FilterLogicTests {
         quality: String?,
         source: String?,
         codec: String?,
-        language: String?
+        language: String?,
+        subtitle: String? = nil
     ) -> [StreamOption] {
         var result = streams
         if let q = quality {
@@ -128,6 +161,9 @@ struct FilterLogicTests {
         }
         if let l = language {
             result = result.filter { $0.metadata.languages.contains(l) }
+        }
+        if let sub = subtitle {
+            result = result.filter { $0.metadata.subtitles.isEmpty || $0.metadata.subtitles.contains(sub) }
         }
         return result
     }
