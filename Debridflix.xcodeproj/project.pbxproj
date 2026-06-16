@@ -85,6 +85,7 @@
 		BB11CC22DD33EE44FF55AA02 /* SubtitleTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA12 /* SubtitleTrack.swift */; };
 		BB11CC22DD33EE44FF55AA03 /* TrackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA13 /* TrackManager.swift */; };
 		BB11CC22DD33EE44FF55AA04 /* TrackManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA14 /* TrackManagerTests.swift */; };
+		BB11CC22DD33EE44FF55AA05 /* TrackSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA15 /* TrackSelectionView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -192,6 +193,7 @@
 		BB11CC22DD33EE44FF55AA12 /* SubtitleTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleTrack.swift; sourceTree = "<group>"; };
 		BB11CC22DD33EE44FF55AA13 /* TrackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackManager.swift; sourceTree = "<group>"; };
 		BB11CC22DD33EE44FF55AA14 /* TrackManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackManagerTests.swift; sourceTree = "<group>"; };
+		BB11CC22DD33EE44FF55AA15 /* TrackSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackSelectionView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -321,6 +323,7 @@
 				2FE9F7FB1D29FAB7F9DDBC69 /* PlayerView.swift */,
 				0725BE05BAB0D167844C1E5E /* PlayerViewModel.swift */,
 				BB11CC22DD33EE44FF55AA13 /* TrackManager.swift */,
+				BB11CC22DD33EE44FF55AA15 /* TrackSelectionView.swift */,
 				F1E2D3C4B5A6F7E8D9C0B1A2 /* VLCVideoView.swift */,
 			);
 			path = Player;
@@ -864,6 +867,7 @@
 				BB11CC22DD33EE44FF55AA01 /* AudioTrack.swift in Sources */,
 				BB11CC22DD33EE44FF55AA02 /* SubtitleTrack.swift in Sources */,
 				BB11CC22DD33EE44FF55AA03 /* TrackManager.swift in Sources */,
+				BB11CC22DD33EE44FF55AA05 /* TrackSelectionView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
