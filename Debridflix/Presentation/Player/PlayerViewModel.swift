@@ -253,6 +253,11 @@ final class PlayerViewModel: @unchecked Sendable {
         case .vlc(let vlc):
             audioTracks = trackManager.availableAudioTracks(for: vlc)
             subtitleTracks = trackManager.availableSubtitleTracks(for: vlc)
+            logger.info("▶️ detectTracks VLC: \(self.audioTracks.count) audio, \(self.subtitleTracks.count) subtitle")
+            if audioTracks.isEmpty && subtitleTracks.isEmpty {
+                scheduleTrackRetry()
+                return
+            }
             if let currentAudio = audioTracks.first(where: { $0.index == Int(vlc.currentAudioTrackIndex) }) {
                 selectedAudioTrack = currentAudio
             } else {
@@ -264,15 +269,48 @@ final class PlayerViewModel: @unchecked Sendable {
             } else {
                 selectedSubtitleTrack = subtitleTracks.first(where: { $0.index == currentSubIdx })
             }
+            applyPreferredTracks()
         case .av:
             Task {
                 audioTracks = await trackManager.availableAudioTracks(for: player?.currentItem)
                 subtitleTracks = await trackManager.availableSubtitleTracks(for: player?.currentItem)
+                logger.info("▶️ detectTracks AV: \(self.audioTracks.count) audio, \(self.subtitleTracks.count) subtitle")
                 selectedAudioTrack = audioTracks.first
                 selectedSubtitleTrack = nil
+                applyPreferredTracks()
             }
         case nil:
             break
+        }
+    }
+
+    private var trackRetryCount = 0
+    private var trackRetryTask: Task<Void, Never>?
+
+    private func scheduleTrackRetry() {
+        guard trackRetryCount < 5 else {
+            logger.info("▶️ Track retry exhausted after 5 attempts")
+            return
+        }
+        trackRetryCount += 1
+        let attempt = trackRetryCount
+        logger.info("▶️ Scheduling track retry #\(attempt) in 2s")
+        trackRetryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard let self, !Task.isCancelled else { return }
+            self.tracksDetected = false
+            self.detectTracks()
+        }
+    }
+
+    private func applyPreferredTracks() {
+        if let preferred = trackManager.bestAudioTrack(from: audioTracks),
+           preferred != selectedAudioTrack {
+            selectAudioTrack(preferred)
+        }
+        if selectedSubtitleTrack == nil,
+           let preferred = trackManager.bestSubtitleTrack(from: subtitleTracks) {
+            selectSubtitleTrack(preferred)
         }
     }
 
@@ -505,6 +543,7 @@ final class PlayerViewModel: @unchecked Sendable {
     private func cleanup() {
         saveTask?.cancel()
         hideControlsTask?.cancel()
+        trackRetryTask?.cancel()
         statusObserver?.invalidate()
         statusObserver = nil
         itemStatusObserver?.invalidate()

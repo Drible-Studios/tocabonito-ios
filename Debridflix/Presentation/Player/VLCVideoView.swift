@@ -9,13 +9,17 @@ struct VLCVideoView: UIViewRepresentable {
         view.backgroundColor = .black
         view.isUserInteractionEnabled = false
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        player.drawable = view
+        DispatchQueue.main.async {
+            self.player.drawable = view
+        }
         return view
     }
 
     func updateUIView(_ uiView: UIView, context: Context) {
         if player.drawable as? UIView !== uiView {
-            player.drawable = uiView
+            DispatchQueue.main.async {
+                self.player.drawable = uiView
+            }
         }
     }
 }

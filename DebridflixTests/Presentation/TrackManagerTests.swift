@@ -157,4 +157,50 @@ struct TrackManagerTests {
         let best = manager.bestSubtitleTrack(from: tracks)
         #expect(best == nil)
     }
+
+    // MARK: - VLC Track Detection with Empty Initial State
+
+    @Test func parsesVLCAudioTracksReturnsEmptyForDisableOnly() {
+        let names: [String] = ["Disable"]
+        let indexes: [Int] = [-1]
+        let tracks = TrackManager.parseVLCAudioTracks(names: names, indexes: indexes)
+        #expect(tracks.isEmpty)
+    }
+
+    @Test func parsesVLCSubtitleTracksReturnsEmptyForDisableOnly() {
+        let names: [String] = ["Disable"]
+        let indexes: [Int] = [-1]
+        let tracks = TrackManager.parseVLCSubtitleTracks(names: names, indexes: indexes)
+        #expect(tracks.isEmpty)
+    }
+
+    @Test func parsesVLCAudioTracksWithMultiLanguageMKV() {
+        let names: [String] = ["Disable", "English", "Spanish", "Portuguese", "Italian", "French"]
+        let indexes: [Int] = [-1, 1, 2, 3, 4, 5]
+        let tracks = TrackManager.parseVLCAudioTracks(names: names, indexes: indexes)
+        #expect(tracks.count == 5)
+        #expect(tracks[0].name == "English")
+        #expect(tracks[0].languageCode == "en")
+        #expect(tracks[1].name == "Spanish")
+        #expect(tracks[1].languageCode == "es")
+        #expect(tracks[2].name == "Portuguese")
+        #expect(tracks[2].languageCode == "pt")
+        #expect(tracks[3].name == "Italian")
+        #expect(tracks[3].languageCode == "it")
+        #expect(tracks[4].name == "French")
+        #expect(tracks[4].languageCode == "fr")
+    }
+
+    @Test func parsesVLCSubtitleTracksWithMultiLanguageMKV() {
+        let names: [String] = ["Disable", "English [SRT]", "Portuguese (Forced)", "Spanish"]
+        let indexes: [Int] = [-1, 1, 2, 3]
+        let tracks = TrackManager.parseVLCSubtitleTracks(names: names, indexes: indexes)
+        #expect(tracks.count == 3)
+        #expect(tracks[0].name == "English [SRT]")
+        #expect(tracks[0].languageCode == "en")
+        #expect(tracks[1].name == "Portuguese (Forced)")
+        #expect(tracks[1].languageCode == "pt")
+        #expect(tracks[2].name == "Spanish")
+        #expect(tracks[2].languageCode == "es")
+    }
 }
