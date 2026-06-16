@@ -226,6 +226,15 @@ struct DetailView: View {
                     onSelect: { viewModel.selectedLanguage = viewModel.selectedLanguage == $0 ? nil : $0 }
                 )
             }
+
+            if !viewModel.availableSubtitleLanguages.isEmpty {
+                filterRow(
+                    label: "Sub",
+                    options: viewModel.availableSubtitleLanguages,
+                    selected: viewModel.selectedSubtitleLanguage,
+                    onSelect: { viewModel.selectedSubtitleLanguage = viewModel.selectedSubtitleLanguage == $0 ? nil : $0 }
+                )
+            }
         }
     }
 
