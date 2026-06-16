@@ -100,4 +100,61 @@ struct TrackManagerTests {
         #expect(TrackManager.extractLanguageCode(from: "English [SRT]") == "en")
         #expect(TrackManager.extractLanguageCode(from: "French (Forced)") == "fr")
     }
+
+    // MARK: - Preference Auto-Selection
+
+    @Test @MainActor func bestAudioTrackMatchesPreferredLanguage() {
+        let manager = TrackManager()
+        manager.preferredAudioLanguage = "fr"
+        let tracks = [
+            AudioTrack(index: 1, name: "English", languageCode: "en"),
+            AudioTrack(index: 2, name: "French", languageCode: "fr"),
+            AudioTrack(index: 3, name: "Spanish", languageCode: "es"),
+        ]
+        let best = manager.bestAudioTrack(from: tracks)
+        #expect(best?.languageCode == "fr")
+    }
+
+    @Test @MainActor func bestAudioTrackFallsBackToFirst() {
+        let manager = TrackManager()
+        manager.preferredAudioLanguage = "ja"
+        let tracks = [
+            AudioTrack(index: 1, name: "English", languageCode: "en"),
+            AudioTrack(index: 2, name: "French", languageCode: "fr"),
+        ]
+        let best = manager.bestAudioTrack(from: tracks)
+        #expect(best?.languageCode == "en")
+    }
+
+    @Test @MainActor func bestSubtitleTrackMatchesPreferredLanguage() {
+        let manager = TrackManager()
+        manager.preferredSubtitleLanguage = "pt"
+        let tracks = [
+            SubtitleTrack(index: 1, name: "English", languageCode: "en"),
+            SubtitleTrack(index: 2, name: "Portuguese", languageCode: "pt"),
+        ]
+        let best = manager.bestSubtitleTrack(from: tracks)
+        #expect(best?.languageCode == "pt")
+    }
+
+    @Test @MainActor func bestSubtitleTrackReturnsNilWhenNoPreference() {
+        let manager = TrackManager()
+        manager.preferredSubtitleLanguage = nil
+        let tracks = [
+            SubtitleTrack(index: 1, name: "English", languageCode: "en"),
+        ]
+        let best = manager.bestSubtitleTrack(from: tracks)
+        #expect(best == nil)
+    }
+
+    @Test @MainActor func bestSubtitleTrackReturnsNilWhenPreferenceNotFound() {
+        let manager = TrackManager()
+        manager.preferredSubtitleLanguage = "ja"
+        let tracks = [
+            SubtitleTrack(index: 1, name: "English", languageCode: "en"),
+            SubtitleTrack(index: 2, name: "French", languageCode: "fr"),
+        ]
+        let best = manager.bestSubtitleTrack(from: tracks)
+        #expect(best == nil)
+    }
 }
