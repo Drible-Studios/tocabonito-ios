@@ -2,7 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @State private var viewModel: HomeViewModel
-    @State private var scrollPosition: String?
+    @State private var lastVisibleSection: String?
     var onSelectItem: ((MediaItem) -> Void)?
 
     init(viewModel: HomeViewModel, onSelectItem: ((MediaItem) -> Void)? = nil) {
@@ -27,50 +27,61 @@ struct HomeView: View {
     }
 
     private var contentView: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            LazyVStack(spacing: DebridflixTheme.Spacing.xl) {
-                if let heroItem = viewModel.heroItem {
-                    HeroBannerView(
-                        item: heroItem,
-                        onPlay: { onSelectItem?(heroItem) },
-                        onMoreInfo: { onSelectItem?(heroItem) }
-                    )
-                    .id("hero")
-                }
+        ScrollViewReader { proxy in
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVStack(spacing: DebridflixTheme.Spacing.xl) {
+                    if let heroItem = viewModel.heroItem {
+                        HeroBannerView(
+                            item: heroItem,
+                            onPlay: { onSelectItem?(heroItem) },
+                            onMoreInfo: { onSelectItem?(heroItem) }
+                        )
+                        .id("hero")
+                        .onAppear { lastVisibleSection = "hero" }
+                    }
 
-                if !viewModel.continueWatchingItems.isEmpty {
+                    if !viewModel.continueWatchingItems.isEmpty {
+                        ContentCarouselView(
+                            title: "Continue Watching",
+                            items: viewModel.continueWatchingItems,
+                            progressMap: viewModel.continueWatchingProgressMap,
+                            onSelectItem: { onSelectItem?($0) }
+                        )
+                        .id("continueWatching")
+                        .onAppear { lastVisibleSection = "continueWatching" }
+                    }
+
                     ContentCarouselView(
-                        title: "Continue Watching",
-                        items: viewModel.continueWatchingItems,
-                        progressMap: viewModel.continueWatchingProgressMap,
+                        title: "Trending",
+                        items: viewModel.trending,
                         onSelectItem: { onSelectItem?($0) }
                     )
-                    .id("continueWatching")
+                    .id("trending")
+                    .onAppear { lastVisibleSection = "trending" }
+
+                    ContentCarouselView(
+                        title: "Popular Movies",
+                        items: viewModel.popularMovies,
+                        onSelectItem: { onSelectItem?($0) }
+                    )
+                    .id("popularMovies")
+                    .onAppear { lastVisibleSection = "popularMovies" }
+
+                    ContentCarouselView(
+                        title: "Popular Series",
+                        items: viewModel.popularSeries,
+                        onSelectItem: { onSelectItem?($0) }
+                    )
+                    .id("popularSeries")
+                    .onAppear { lastVisibleSection = "popularSeries" }
                 }
-
-                ContentCarouselView(
-                    title: "Trending",
-                    items: viewModel.trending,
-                    onSelectItem: { onSelectItem?($0) }
-                )
-                .id("trending")
-
-                ContentCarouselView(
-                    title: "Popular Movies",
-                    items: viewModel.popularMovies,
-                    onSelectItem: { onSelectItem?($0) }
-                )
-                .id("popularMovies")
-
-                ContentCarouselView(
-                    title: "Popular Series",
-                    items: viewModel.popularSeries,
-                    onSelectItem: { onSelectItem?($0) }
-                )
-                .id("popularSeries")
+            }
+            .onAppear {
+                if let section = lastVisibleSection, section != "hero" {
+                    proxy.scrollTo(section, anchor: .top)
+                }
             }
         }
-        .scrollPosition(id: $scrollPosition, anchor: .top)
     }
 
     private func errorView(_ message: String) -> some View {

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ExploreView: View {
     @State private var viewModel: ExploreViewModel
-    @State private var scrollPosition: Int?
+    @State private var lastVisibleGenreId: Int?
     var onSelectItem: ((MediaItem) -> Void)?
 
     init(viewModel: ExploreViewModel, onSelectItem: ((MediaItem) -> Void)? = nil) {
@@ -70,23 +70,30 @@ struct ExploreView: View {
     }
 
     private var genreScrollView: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            LazyVStack(spacing: DebridflixTheme.Spacing.xl) {
-                ForEach(viewModel.visibleGenres) { genre in
-                    GenreRowView(
-                        genre: genre,
-                        items: viewModel.genreRows[genre.id] ?? [],
-                        onSelectItem: { onSelectItem?($0) }
-                    )
-                    .id(genre.id)
-                    .task(id: viewModel.filterVersion) {
-                        await viewModel.loadRowIfNeeded(genre: genre)
+        ScrollViewReader { proxy in
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVStack(spacing: DebridflixTheme.Spacing.xl) {
+                    ForEach(viewModel.visibleGenres) { genre in
+                        GenreRowView(
+                            genre: genre,
+                            items: viewModel.genreRows[genre.id] ?? [],
+                            onSelectItem: { onSelectItem?($0) }
+                        )
+                        .id(genre.id)
+                        .onAppear { lastVisibleGenreId = genre.id }
+                        .task(id: viewModel.filterVersion) {
+                            await viewModel.loadRowIfNeeded(genre: genre)
+                        }
                     }
                 }
+                .padding(.vertical, DebridflixTheme.Spacing.lg)
             }
-            .padding(.vertical, DebridflixTheme.Spacing.lg)
+            .onAppear {
+                if let genreId = lastVisibleGenreId {
+                    proxy.scrollTo(genreId, anchor: .top)
+                }
+            }
         }
-        .scrollPosition(id: $scrollPosition, anchor: .top)
     }
 
     private var filterOverlay: some View {
