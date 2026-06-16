@@ -145,18 +145,6 @@ struct PlayerView: View {
     private var topBar: some View {
         HStack {
             Spacer()
-            if viewModel.hasTrackOptions {
-                Button {
-                    viewModel.showTrackSelection = true
-                } label: {
-                    Image(systemName: "textformat.subscript")
-                        .font(.system(size: 20))
-                        .foregroundStyle(.white)
-                        .padding(DebridflixTheme.Spacing.sm)
-                        .background(Circle().fill(Color.white.opacity(0.2)))
-                }
-                .accessibilityIdentifier(AccessibilityID.Player.trackButton)
-            }
         }
     }
 
@@ -213,6 +201,31 @@ struct PlayerView: View {
                     .font(DebridflixTheme.Fonts.caption)
                     .foregroundStyle(.white)
                     .accessibilityIdentifier(AccessibilityID.Player.durationLabel)
+            }
+
+            if viewModel.hasTrackOptions {
+                HStack {
+                    Spacer()
+                    Button {
+                        viewModel.showTrackSelection = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "captions.bubble")
+                                .font(.system(size: 16))
+                            Text("Audio & Subtitles")
+                                .font(.system(size: 13, weight: .medium))
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(
+                            Capsule().fill(Color.white.opacity(0.2))
+                        )
+                    }
+                    .accessibilityIdentifier(AccessibilityID.Player.trackButton)
+                    Spacer()
+                }
+                .padding(.top, DebridflixTheme.Spacing.xs)
             }
         }
     }

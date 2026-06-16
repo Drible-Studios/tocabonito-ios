@@ -58,6 +58,8 @@
 		AA22BB33CC44DD55EE66FF07 /* QualitySortingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA22BB33CC44DD55EE66FF17 /* QualitySortingTests.swift */; };
 		AA22BB33CC44DD55EE66FF08 /* FilterLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA22BB33CC44DD55EE66FF18 /* FilterLogicTests.swift */; };
 		AA22BB33CC44DD55EE66FF09 /* HorizontalScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA22BB33CC44DD55EE66FF19 /* HorizontalScrollTests.swift */; };
+		CC11DD22EE33FF44AA55BB01 /* TrackSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC11DD22EE33FF44AA55BB11 /* TrackSelectionTests.swift */; };
+		CC11DD22EE33FF44AA55BB02 /* TrackSelectionBottomBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC11DD22EE33FF44AA55BB12 /* TrackSelectionBottomBarTests.swift */; };
 		A399E2A29244F5AB920D2719 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D365A5041BB409FDF497AC /* LoadingView.swift */; };
 		A95E6D9DBD4656F6253332F8 /* StreamMetadataParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19188230AD79357219194C7 /* StreamMetadataParser.swift */; };
 		B14B4F35D02A7C520F851972 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32734C6B0426BC98C9FEA4B6 /* DetailView.swift */; };
@@ -85,6 +87,7 @@
 		BB11CC22DD33EE44FF55AA02 /* SubtitleTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA12 /* SubtitleTrack.swift */; };
 		BB11CC22DD33EE44FF55AA03 /* TrackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA13 /* TrackManager.swift */; };
 		BB11CC22DD33EE44FF55AA04 /* TrackManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA14 /* TrackManagerTests.swift */; };
+		DD11EE22FF33AA44BB55CC01 /* SubtitleCodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD11EE22FF33AA44BB55CC11 /* SubtitleCodecTests.swift */; };
 		BB11CC22DD33EE44FF55AA05 /* TrackSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB11CC22DD33EE44FF55AA15 /* TrackSelectionView.swift */; };
 /* End PBXBuildFile section */
 
@@ -167,6 +170,8 @@
 		AA22BB33CC44DD55EE66FF17 /* QualitySortingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QualitySortingTests.swift; sourceTree = "<group>"; };
 		AA22BB33CC44DD55EE66FF18 /* FilterLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterLogicTests.swift; sourceTree = "<group>"; };
 		AA22BB33CC44DD55EE66FF19 /* HorizontalScrollTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorizontalScrollTests.swift; sourceTree = "<group>"; };
+		CC11DD22EE33FF44AA55BB11 /* TrackSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackSelectionTests.swift; sourceTree = "<group>"; };
+		CC11DD22EE33FF44AA55BB12 /* TrackSelectionBottomBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackSelectionBottomBarTests.swift; sourceTree = "<group>"; };
 		3041526374E89FA0B1C2D3E4 /* PersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceTests.swift; sourceTree = "<group>"; };
 		B410F1C81A765CAFD70ADAEA /* SwiftDataProgressRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataProgressRepository.swift; sourceTree = "<group>"; };
 		BC6C10CD78A74A8B71830609 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
@@ -193,6 +198,7 @@
 		BB11CC22DD33EE44FF55AA12 /* SubtitleTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleTrack.swift; sourceTree = "<group>"; };
 		BB11CC22DD33EE44FF55AA13 /* TrackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackManager.swift; sourceTree = "<group>"; };
 		BB11CC22DD33EE44FF55AA14 /* TrackManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackManagerTests.swift; sourceTree = "<group>"; };
+		DD11EE22FF33AA44BB55CC11 /* SubtitleCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleCodecTests.swift; sourceTree = "<group>"; };
 		BB11CC22DD33EE44FF55AA15 /* TrackSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackSelectionView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -418,6 +424,7 @@
 			isa = PBXGroup;
 			children = (
 				BB11CC22DD33EE44FF55AA14 /* TrackManagerTests.swift */,
+				DD11EE22FF33AA44BB55CC11 /* SubtitleCodecTests.swift */,
 			);
 			path = Presentation;
 			sourceTree = "<group>";
@@ -580,6 +587,8 @@
 				18293041526C7D8E9FA0B1C2 /* PlayerGestureTests.swift */,
 				AA22BB33CC44DD55EE66FF19 /* HorizontalScrollTests.swift */,
 				AA22BB33CC44DD55EE66FF14 /* ScrollPositionTests.swift */,
+				CC11DD22EE33FF44AA55BB11 /* TrackSelectionTests.swift */,
+				CC11DD22EE33FF44AA55BB12 /* TrackSelectionBottomBarTests.swift */,
 			);
 			path = DebridflixUITests;
 			sourceTree = "<group>";
@@ -804,6 +813,8 @@
 				07182930415B6C7D8E9FA0B1 /* PlayerGestureTests.swift in Sources */,
 				AA22BB33CC44DD55EE66FF09 /* HorizontalScrollTests.swift in Sources */,
 				AA22BB33CC44DD55EE66FF04 /* ScrollPositionTests.swift in Sources */,
+				CC11DD22EE33FF44AA55BB01 /* TrackSelectionTests.swift in Sources */,
+				CC11DD22EE33FF44AA55BB02 /* TrackSelectionBottomBarTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -882,6 +893,7 @@
 				AA22BB33CC44DD55EE66FF07 /* QualitySortingTests.swift in Sources */,
 				AA22BB33CC44DD55EE66FF08 /* FilterLogicTests.swift in Sources */,
 				BB11CC22DD33EE44FF55AA04 /* TrackManagerTests.swift in Sources */,
+				DD11EE22FF33AA44BB55CC01 /* SubtitleCodecTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

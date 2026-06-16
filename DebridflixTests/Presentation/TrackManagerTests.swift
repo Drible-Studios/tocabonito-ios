@@ -203,4 +203,91 @@ struct TrackManagerTests {
         #expect(tracks[2].name == "Spanish")
         #expect(tracks[2].languageCode == "es")
     }
+
+    // MARK: - Track Selection Logic (hasTrackOptions behavior)
+
+    @Test func audioTracksOnlyMeansHasOptions() {
+        let names: [String] = ["Disable", "English", "French"]
+        let indexes: [Int] = [-1, 1, 2]
+        let audio = TrackManager.parseVLCAudioTracks(names: names, indexes: indexes)
+        let subtitle = TrackManager.parseVLCSubtitleTracks(names: ["Disable"], indexes: [-1])
+        #expect(!audio.isEmpty || !subtitle.isEmpty)
+    }
+
+    @Test func subtitleTracksOnlyMeansHasOptions() {
+        let audio = TrackManager.parseVLCAudioTracks(names: ["Disable"], indexes: [-1])
+        let names: [String] = ["Disable", "English", "Portuguese"]
+        let indexes: [Int] = [-1, 1, 2]
+        let subtitle = TrackManager.parseVLCSubtitleTracks(names: names, indexes: indexes)
+        #expect(!audio.isEmpty || !subtitle.isEmpty)
+    }
+
+    @Test func noTracksDetectedMeansNoOptions() {
+        let audio = TrackManager.parseVLCAudioTracks(names: ["Disable"], indexes: [-1])
+        let subtitle = TrackManager.parseVLCSubtitleTracks(names: ["Disable"], indexes: [-1])
+        #expect(audio.isEmpty && subtitle.isEmpty)
+    }
+
+    // MARK: - Language Preference Persistence
+
+    @Test @MainActor func selectingAudioTrackSavesLanguagePreference() {
+        let manager = TrackManager()
+        let originalPref = manager.preferredAudioLanguage
+        defer { manager.preferredAudioLanguage = originalPref }
+
+        manager.preferredAudioLanguage = "fr"
+        #expect(manager.preferredAudioLanguage == "fr")
+
+        manager.preferredAudioLanguage = "pt"
+        #expect(manager.preferredAudioLanguage == "pt")
+    }
+
+    @Test @MainActor func selectingSubtitleTrackSavesLanguagePreference() {
+        let manager = TrackManager()
+        let originalPref = manager.preferredSubtitleLanguage
+        defer { manager.preferredSubtitleLanguage = originalPref }
+
+        manager.preferredSubtitleLanguage = "en"
+        #expect(manager.preferredSubtitleLanguage == "en")
+
+        manager.preferredSubtitleLanguage = nil
+        #expect(manager.preferredSubtitleLanguage == nil)
+    }
+
+    // MARK: - Track Display Names
+
+    @Test func audioTrackDisplayNameShowsLanguage() {
+        let track = AudioTrack(index: 1, name: "Track 1 - [English]", languageCode: "en")
+        #expect(track.displayName == "Track 1 - [English]")
+    }
+
+    @Test func subtitleTrackDisplayNameShowsLanguage() {
+        let track = SubtitleTrack(index: 1, name: "Portuguese (Forced)", languageCode: "pt")
+        #expect(track.displayName == "Portuguese (Forced)")
+    }
+
+    // MARK: - Language Code Edge Cases
+
+    @Test func extractsLanguageCodeFromISOCodeDirectly() {
+        #expect(TrackManager.extractLanguageCode(from: "pt") == "pt")
+        #expect(TrackManager.extractLanguageCode(from: "en") == "en")
+        #expect(TrackManager.extractLanguageCode(from: "es") == "es")
+    }
+
+    @Test func extractsLanguageCodeFromBrazilianVariants() {
+        #expect(TrackManager.extractLanguageCode(from: "Brazilian") == "pt")
+        #expect(TrackManager.extractLanguageCode(from: "Brazilian Portuguese") == "pt")
+    }
+
+    @Test func extractsLanguageFromVLCBracketFormat() {
+        #expect(TrackManager.extractLanguageCode(from: "Track 1 - [English]") == "en")
+        #expect(TrackManager.extractLanguageCode(from: "Track 2 - [Spanish]") == "es")
+        #expect(TrackManager.extractLanguageCode(from: "Track 3 - [Portuguese]") == "pt")
+    }
+
+    @Test func returnsNilForUnknownTrackNames() {
+        #expect(TrackManager.extractLanguageCode(from: "Track 1") == nil)
+        #expect(TrackManager.extractLanguageCode(from: "Audio") == nil)
+        #expect(TrackManager.extractLanguageCode(from: "Unknown Language") == nil)
+    }
 }

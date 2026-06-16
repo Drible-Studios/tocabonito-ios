@@ -31,7 +31,10 @@ final class TrackManager {
 
     func bestSubtitleTrack(from tracks: [SubtitleTrack]) -> SubtitleTrack? {
         guard let preferred = preferredSubtitleLanguage else { return nil }
-        return tracks.first(where: { $0.languageCode == preferred })
+        let matching = tracks.filter { $0.languageCode == preferred }
+        guard !matching.isEmpty else { return nil }
+        // Prefer text-based subtitles over bitmap (PGS) for better iOS compatibility
+        return matching.first(where: { !$0.isBitmap }) ?? matching.first
     }
 
     // MARK: - VLC Track Detection
@@ -47,7 +50,8 @@ final class TrackManager {
         guard let vlc = vlcPlayer else { return [] }
         let names = (vlc.videoSubTitlesNames as? [String]) ?? []
         let indexes = (vlc.videoSubTitlesIndexes as? [NSNumber])?.map(\.intValue) ?? []
-        return Self.parseVLCSubtitleTracks(names: names, indexes: indexes)
+        let codecMap = Self.subtitleCodecMap(from: vlc)
+        return Self.parseVLCSubtitleTracks(names: names, indexes: indexes, codecMap: codecMap)
     }
 
     // MARK: - AVPlayer Track Detection
@@ -176,7 +180,7 @@ final class TrackManager {
         return tracks
     }
 
-    nonisolated static func parseVLCSubtitleTracks(names: [String], indexes: [Int]) -> [SubtitleTrack] {
+    nonisolated static func parseVLCSubtitleTracks(names: [String], indexes: [Int], codecMap: [Int: String] = [:]) -> [SubtitleTrack] {
         let count = min(names.count, indexes.count)
         guard count > 0 else { return [] }
         var tracks: [SubtitleTrack] = []
@@ -185,10 +189,24 @@ final class TrackManager {
             tracks.append(SubtitleTrack(
                 index: indexes[i],
                 name: names[i],
-                languageCode: extractLanguageCode(from: names[i])
+                languageCode: extractLanguageCode(from: names[i]),
+                codec: codecMap[indexes[i]]
             ))
         }
         return tracks
+    }
+
+    nonisolated static func subtitleCodecMap(from vlcPlayer: VLCMediaPlayer) -> [Int: String] {
+        guard let tracksInfo = vlcPlayer.media?.tracksInformation as? [[String: Any]] else { return [:] }
+        var map: [Int: String] = [:]
+        for info in tracksInfo {
+            guard let type = info["type"] as? String, type == "text" else { continue }
+            if let trackId = info["id"] as? Int, let codec = info["codec"] as? String {
+                map[trackId] = codec
+                logger.info("▶️ subtitle codec: id=\(trackId) codec=\(codec)")
+            }
+        }
+        return map
     }
 
     nonisolated static func extractLanguageCode(from name: String) -> String? {

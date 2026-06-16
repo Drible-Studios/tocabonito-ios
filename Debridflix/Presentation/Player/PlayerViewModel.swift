@@ -275,6 +275,9 @@ final class PlayerViewModel: @unchecked Sendable {
             for track in audioTracks {
                 logger.info("▶️   audio: idx=\(track.index) name=\(track.name) lang=\(track.languageCode ?? "nil")")
             }
+            for track in subtitleTracks {
+                logger.info("▶️   subtitle: idx=\(track.index) name=\(track.name) lang=\(track.languageCode ?? "nil") codec=\(track.codec ?? "unknown") bitmap=\(track.isBitmap)")
+            }
             if audioTracks.isEmpty && subtitleTracks.isEmpty {
                 scheduleTrackRetry()
                 return
