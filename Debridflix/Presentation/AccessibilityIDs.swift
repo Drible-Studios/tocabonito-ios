@@ -48,6 +48,17 @@ enum AccessibilityID {
         static let loadingIndicator = "player.loading"
         static let errorMessage = "player.error"
         static let statusMessage = "player.status"
+        static let trackButton = "player.trackButton"
+        static let trackSheet = "player.trackSheet"
+        static let audioSection = "player.trackSheet.audio"
+        static let subtitleSection = "player.trackSheet.subtitle"
+        static let subtitleDelaySection = "player.trackSheet.subtitleDelay"
+        static let subtitleDelayValue = "player.trackSheet.subtitleDelayValue"
+        static let subtitleDelayIncrement = "player.trackSheet.subtitleDelayIncrement"
+        static let subtitleDelayDecrement = "player.trackSheet.subtitleDelayDecrement"
+        static let subtitleDelayReset = "player.trackSheet.subtitleDelayReset"
+        static func audioTrackRow(_ index: Int) -> String { "player.trackSheet.audio.\(index)" }
+        static func subtitleTrackRow(_ index: Int) -> String { "player.trackSheet.subtitle.\(index)" }
     }
 
     enum Search {
