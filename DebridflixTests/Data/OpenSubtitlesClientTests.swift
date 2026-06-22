@@ -98,4 +98,22 @@ struct OpenSubtitlesModelsTests {
         #expect(response.link == "https://dl.opensubtitles.org/en/download/sub/12345")
         #expect(response.remaining == 15)
     }
+
+    @Test func searchURL_movie_constructedCorrectly() {
+        let client = OpenSubtitlesClient(apiKey: "test-key", httpClient: HTTPClient())
+        let url = client.searchURL(imdbId: "tt1234567", season: nil, episode: nil, languages: ["pt-br", "en"])
+
+        #expect(url.absoluteString.contains("imdb_id=1234567"))
+        #expect(url.absoluteString.contains("languages=pt-br%2Cen") || url.absoluteString.contains("languages=pt-br,en"))
+        #expect(!url.absoluteString.contains("season_number"))
+    }
+
+    @Test func searchURL_series_includesSeasonEpisode() {
+        let client = OpenSubtitlesClient(apiKey: "test-key", httpClient: HTTPClient())
+        let url = client.searchURL(imdbId: "tt0944947", season: 2, episode: 5, languages: ["en"])
+
+        #expect(url.absoluteString.contains("imdb_id=0944947"))
+        #expect(url.absoluteString.contains("season_number=2"))
+        #expect(url.absoluteString.contains("episode_number=5"))
+    }
 }
