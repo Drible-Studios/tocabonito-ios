@@ -58,6 +58,7 @@ struct MainTabView: View {
                         episodeId: episodeId,
                         preferredLanguage: coordinator.preferredLanguage,
                         preferredSubtitleLanguage: coordinator.preferredSubtitleLanguage,
+                        openSubtitlesClient: container.openSubtitlesClient,
                         streamRepository: container.streamRepository,
                         progressRepository: container.progressRepository
                     ),

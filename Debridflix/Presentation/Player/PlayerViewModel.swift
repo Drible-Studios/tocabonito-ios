@@ -14,6 +14,7 @@ enum ActivePlayer {
 final class PlayerViewModel: @unchecked Sendable {
     private let streamRepository: any StreamRepository
     private let progressRepository: any ProgressRepository
+    private let openSubtitlesClient: OpenSubtitlesClient
     private let mediaItem: MediaItem
     private let episodeId: String?
     private let allStreams: [StreamOption]
@@ -53,6 +54,7 @@ final class PlayerViewModel: @unchecked Sendable {
         episodeId: String? = nil,
         preferredLanguage: String? = nil,
         preferredSubtitleLanguage: String? = nil,
+        openSubtitlesClient: OpenSubtitlesClient = OpenSubtitlesClient(apiKey: "", httpClient: HTTPClient()),
         streamRepository: any StreamRepository,
         progressRepository: any ProgressRepository
     ) {
@@ -60,6 +62,7 @@ final class PlayerViewModel: @unchecked Sendable {
         self.startIndex = self.allStreams.firstIndex(where: { $0.id == streamOption.id }) ?? 0
         self.mediaItem = mediaItem
         self.episodeId = episodeId
+        self.openSubtitlesClient = openSubtitlesClient
         self.streamRepository = streamRepository
         self.progressRepository = progressRepository
         if let preferredLanguage {

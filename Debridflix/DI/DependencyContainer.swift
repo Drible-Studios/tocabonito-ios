@@ -18,17 +18,20 @@ final class DependencyContainer: DependencyContaining {
     let streamRepository: any StreamRepository
     let favoritesRepository: any FavoritesRepository
     let progressRepository: any ProgressRepository
+    let openSubtitlesClient: OpenSubtitlesClient
 
     init(
         catalogRepository: any CatalogRepository,
         streamRepository: any StreamRepository,
         favoritesRepository: any FavoritesRepository,
-        progressRepository: any ProgressRepository
+        progressRepository: any ProgressRepository,
+        openSubtitlesClient: OpenSubtitlesClient
     ) {
         self.catalogRepository = catalogRepository
         self.streamRepository = streamRepository
         self.favoritesRepository = favoritesRepository
         self.progressRepository = progressRepository
+        self.openSubtitlesClient = openSubtitlesClient
     }
 
     static func live(
@@ -43,6 +46,9 @@ final class DependencyContainer: DependencyContaining {
         let torrentioClient = TorrentioClient(realDebridApiKey: realDebridApiKey, httpClient: httpClient)
         let realDebridClient = RealDebridClient(apiKey: realDebridApiKey, httpClient: httpClient)
 
+        let osApiKey = UserDefaults.standard.string(forKey: SettingsViewModel.openSubtitlesApiKeyKey) ?? ""
+        let osClient = OpenSubtitlesClient(apiKey: osApiKey, httpClient: httpClient)
+
         let catalogRepo = TMDBCatalogRepository(client: tmdbClient)
         let streamRepo = DebridStreamRepository(torrentioClient: torrentioClient, realDebridClient: realDebridClient)
         let favoritesRepo = SwiftDataFavoritesRepository(modelContainer: modelContainer)
@@ -52,7 +58,8 @@ final class DependencyContainer: DependencyContaining {
             catalogRepository: catalogRepo,
             streamRepository: streamRepo,
             favoritesRepository: favoritesRepo,
-            progressRepository: progressRepo
+            progressRepository: progressRepo,
+            openSubtitlesClient: osClient
         )
     }
 
@@ -64,7 +71,8 @@ final class DependencyContainer: DependencyContaining {
             catalogRepository: MockCatalogRepository(),
             streamRepository: MockStreamRepository(),
             favoritesRepository: favoritesRepo,
-            progressRepository: progressRepo
+            progressRepository: progressRepo,
+            openSubtitlesClient: OpenSubtitlesClient(apiKey: "", httpClient: HTTPClient())
         )
     }
 }
