@@ -654,7 +654,7 @@ final class VLCDelegateAdapter: NSObject, VLCMediaPlayerDelegate, @unchecked Sen
                 vm.isPlaying = false
             case .error:
                 vm.errorMessage = "VLC playback error"
-            case .stopped, .opening:
+            case .stopped, .opening, .esAdded:
                 break
             @unknown default:
                 break
