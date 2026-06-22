@@ -392,31 +392,65 @@ final class PlayerViewModel: @unchecked Sendable {
                 return
             }
 
-            var loadedLangs = Set<String>()
+            let embeddedCount = subtitleTracks.count
+            var loadedLangs: [(code: String, name: String)] = []
             let preferredLang = trackManager.preferredSubtitleLanguage
             let preferredOsLang = preferredLang.map { mapToStremioLanguageCode($0) }
 
             if let preferredOsLang, let match = response.subtitles.first(where: { $0.lang == preferredOsLang }),
                let subtitleURL = URL(string: match.url) {
-                logger.info("🔤 Loading preferred [\(match.lang)]: \(subtitleURL.lastPathComponent)")
+                let name = stremioLanguageName(match.lang)
+                logger.info("🔤 Loading preferred [\(name)]: \(subtitleURL.lastPathComponent)")
                 vlc.addPlaybackSlave(subtitleURL, type: .subtitle, enforce: true)
-                loadedLangs.insert(match.lang)
+                loadedLangs.append((match.lang, name))
             }
 
             let commonLangs = ["pob", "eng", "spa", "fre", "ger", "ita", "por", "rus", "jpn", "kor", "tur", "ara", "nld", "pol"]
-            for lang in commonLangs where !loadedLangs.contains(lang) {
+            let loadedCodes = Set(loadedLangs.map(\.code))
+            for lang in commonLangs where !loadedCodes.contains(lang) {
                 if let match = response.subtitles.first(where: { $0.lang == lang }),
                    let subtitleURL = URL(string: match.url) {
-                    logger.info("🔤 Loading [\(match.lang)]: \(subtitleURL.lastPathComponent)")
+                    let name = stremioLanguageName(match.lang)
+                    logger.info("🔤 Loading [\(name)]")
                     vlc.addPlaybackSlave(subtitleURL, type: .subtitle, enforce: false)
-                    loadedLangs.insert(lang)
+                    loadedLangs.append((match.lang, name))
                 }
             }
 
-            logger.info("🔤 Loaded \(loadedLangs.count) external subtitle languages: \(loadedLangs.sorted().joined(separator: ", "))")
+            logger.info("🔤 Loaded \(loadedLangs.count) external subtitles")
 
             try? await Task.sleep(for: .seconds(2))
-            self.subtitleTracks = self.trackManager.availableSubtitleTracks(for: vlc)
+
+            let baseIndex = (subtitleTracks.last?.index ?? 99) + 1
+            var externalTracks: [SubtitleTrack] = []
+            for (i, lang) in loadedLangs.enumerated() {
+                let track = SubtitleTrack(
+                    index: baseIndex + i,
+                    name: "\(lang.name) (OpenSub)",
+                    languageCode: stremioToISO(lang.code),
+                    codec: "srt"
+                )
+                externalTracks.append(track)
+            }
+
+            let vlcTracks = self.trackManager.availableSubtitleTracks(for: vlc)
+            if vlcTracks.count > embeddedCount {
+                self.subtitleTracks = vlcTracks
+                for i in embeddedCount..<vlcTracks.count {
+                    if i - embeddedCount < loadedLangs.count {
+                        let lang = loadedLangs[i - embeddedCount]
+                        let renamed = SubtitleTrack(
+                            index: vlcTracks[i].index,
+                            name: "\(lang.name) (OpenSub)",
+                            languageCode: stremioToISO(lang.code),
+                            codec: "srt"
+                        )
+                        self.subtitleTracks[i] = renamed
+                    }
+                }
+            } else {
+                self.subtitleTracks.append(contentsOf: externalTracks)
+            }
             logger.info("🔤 Total subtitle tracks now: \(self.subtitleTracks.count)")
         } catch {
             logger.error("🔤 Failed to fetch external subtitles: \(error.localizedDescription)")
@@ -439,6 +473,59 @@ final class PlayerViewModel: @unchecked Sendable {
         case "pl", "pol": return "pol"
         case "tr", "tur": return "tur"
         default: return code.lowercased()
+        }
+    }
+
+    private func stremioLanguageName(_ code: String) -> String {
+        switch code {
+        case "pob": return "Português (BR)"
+        case "por": return "Português"
+        case "eng": return "English"
+        case "spa": return "Español"
+        case "fre": return "Français"
+        case "ger": return "Deutsch"
+        case "ita": return "Italiano"
+        case "rus": return "Русский"
+        case "jpn": return "日本語"
+        case "kor": return "한국어"
+        case "zho": return "中文"
+        case "nld": return "Nederlands"
+        case "pol": return "Polski"
+        case "tur": return "Türkçe"
+        case "ara": return "العربية"
+        case "dan": return "Dansk"
+        case "swe": return "Svenska"
+        case "nor": return "Norsk"
+        case "fin": return "Suomi"
+        case "ron": return "Română"
+        case "hrv": return "Hrvatski"
+        case "cze": return "Čeština"
+        case "ind": return "Indonesia"
+        case "vie": return "Tiếng Việt"
+        case "tha": return "ไทย"
+        case "heb": return "עברית"
+        default: return code.uppercased()
+        }
+    }
+
+    private func stremioToISO(_ code: String) -> String {
+        switch code {
+        case "pob": return "pt"
+        case "por": return "pt"
+        case "eng": return "en"
+        case "spa": return "es"
+        case "fre": return "fr"
+        case "ger": return "de"
+        case "ita": return "it"
+        case "rus": return "ru"
+        case "jpn": return "ja"
+        case "kor": return "ko"
+        case "zho": return "zh"
+        case "nld": return "nl"
+        case "pol": return "pl"
+        case "tur": return "tr"
+        case "ara": return "ar"
+        default: return code
         }
     }
 
