@@ -17,6 +17,7 @@ final class PlayerViewModel: @unchecked Sendable {
     private let openSubtitlesClient: OpenSubtitlesClient
     private let mediaItem: MediaItem
     private let episodeId: String?
+    private let resolvedImdbId: String?
     private let allStreams: [StreamOption]
     private let startIndex: Int
 
@@ -54,6 +55,7 @@ final class PlayerViewModel: @unchecked Sendable {
         episodeId: String? = nil,
         preferredLanguage: String? = nil,
         preferredSubtitleLanguage: String? = nil,
+        resolvedImdbId: String? = nil,
         openSubtitlesClient: OpenSubtitlesClient = OpenSubtitlesClient(apiKey: "", httpClient: HTTPClient()),
         streamRepository: any StreamRepository,
         progressRepository: any ProgressRepository
@@ -62,6 +64,7 @@ final class PlayerViewModel: @unchecked Sendable {
         self.startIndex = self.allStreams.firstIndex(where: { $0.id == streamOption.id }) ?? 0
         self.mediaItem = mediaItem
         self.episodeId = episodeId
+        self.resolvedImdbId = resolvedImdbId
         self.openSubtitlesClient = openSubtitlesClient
         self.streamRepository = streamRepository
         self.progressRepository = progressRepository
@@ -351,7 +354,11 @@ final class PlayerViewModel: @unchecked Sendable {
     }
 
     private func fetchExternalSubtitlesIfNeeded() async {
-        let imdbId = mediaItem.imdbId
+        let imdbId = resolvedImdbId ?? mediaItem.imdbId
+        guard imdbId.hasPrefix("tt") else {
+            logger.info("🔤 No IMDB ID available (got '\(imdbId)'), skipping external subtitle fetch")
+            return
+        }
         var subtitleId = imdbId
         if let episodeId {
             let pattern = /S(\d+)E(\d+)/

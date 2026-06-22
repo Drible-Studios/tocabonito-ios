@@ -78,12 +78,14 @@ final class AppCoordinator {
     var currentStreams: [StreamOption] = []
     var preferredLanguage: String?
     var preferredSubtitleLanguage: String?
+    var resolvedImdbId: String?
 
-    func presentPlayer(streamOption: StreamOption, mediaItem: MediaItem, episodeId: String? = nil, allStreams: [StreamOption] = [], preferredLanguage: String? = nil, preferredSubtitleLanguage: String? = nil) {
+    func presentPlayer(streamOption: StreamOption, mediaItem: MediaItem, episodeId: String? = nil, allStreams: [StreamOption] = [], preferredLanguage: String? = nil, preferredSubtitleLanguage: String? = nil, resolvedImdbId: String? = nil) {
         logger.info("🧭 presentPlayer: \(mediaItem.title) hash=\(streamOption.infoHash.prefix(8))... fileIdx=\(streamOption.fileIndex) totalStreams=\(allStreams.count)")
         currentStreams = allStreams
         self.preferredLanguage = preferredLanguage
         self.preferredSubtitleLanguage = preferredSubtitleLanguage
+        self.resolvedImdbId = resolvedImdbId
         playerRoute = .player(streamOption: streamOption, mediaItem: mediaItem, episodeId: episodeId)
     }
 

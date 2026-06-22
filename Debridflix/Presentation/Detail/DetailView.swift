@@ -2,9 +2,9 @@ import SwiftUI
 
 struct DetailView: View {
     @State private var viewModel: DetailViewModel
-    var onPlay: ((StreamOption, [StreamOption], String?, String?) -> Void)?
+    var onPlay: ((StreamOption, [StreamOption], String?, String?, String) -> Void)?
 
-    init(viewModel: DetailViewModel, onPlay: ((StreamOption, [StreamOption], String?, String?) -> Void)? = nil) {
+    init(viewModel: DetailViewModel, onPlay: ((StreamOption, [StreamOption], String?, String?, String) -> Void)? = nil) {
         self._viewModel = State(initialValue: viewModel)
         self.onPlay = onPlay
     }
@@ -104,12 +104,12 @@ struct DetailView: View {
         VStack(spacing: DebridflixTheme.Spacing.md) {
             Button {
                 if let firstStream = viewModel.filteredStreams.first {
-                    onPlay?(firstStream, viewModel.filteredStreams, viewModel.selectedLanguage, viewModel.selectedSubtitleLanguage)
+                    onPlay?(firstStream, viewModel.filteredStreams, viewModel.selectedLanguage, viewModel.selectedSubtitleLanguage, viewModel.displayItem.id)
                 } else {
                     Task {
                         await viewModel.loadStreams()
                         if let firstStream = viewModel.filteredStreams.first {
-                            onPlay?(firstStream, viewModel.filteredStreams, viewModel.selectedLanguage, viewModel.selectedSubtitleLanguage)
+                            onPlay?(firstStream, viewModel.filteredStreams, viewModel.selectedLanguage, viewModel.selectedSubtitleLanguage, viewModel.displayItem.id)
                         }
                     }
                 }
@@ -176,7 +176,7 @@ struct DetailView: View {
 
                 ForEach(Array(viewModel.filteredStreams.enumerated()), id: \.element.id) { index, stream in
                     Button {
-                        onPlay?(stream, viewModel.filteredStreams, viewModel.selectedLanguage, viewModel.selectedSubtitleLanguage)
+                        onPlay?(stream, viewModel.filteredStreams, viewModel.selectedLanguage, viewModel.selectedSubtitleLanguage, viewModel.displayItem.id)
                     } label: {
                         streamRow(stream)
                     }
