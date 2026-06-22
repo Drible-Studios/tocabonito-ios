@@ -415,7 +415,7 @@ final class PlayerViewModel: @unchecked Sendable {
             logger.info("🔤 After loading external sub: \(self.subtitleTracks.count) subtitle tracks available")
             if let newTrack = self.subtitleTracks.last {
                 self.selectedSubtitleTrack = newTrack
-                self.trackManager.selectSubtitleTrack(newTrack, on: .vlc(vlc))
+                self.trackManager.selectSubtitleTrack(newTrack, on: vlc)
             }
         } catch {
             logger.error("🔤 Failed to fetch external subtitles: \(error.localizedDescription)")
