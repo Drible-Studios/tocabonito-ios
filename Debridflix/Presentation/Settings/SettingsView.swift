@@ -4,9 +4,15 @@ import SwiftUI
 final class SettingsViewModel {
     static let tmdbApiKeyKey = "debridflix_tmdb_api_key"
     static let realDebridApiKeyKey = "debridflix_realdebrid_api_key"
+    static let openSubtitlesApiKeyKey = "debridflix_opensubtitles_api_key"
+    static let openSubtitlesUsernameKey = "debridflix_opensubtitles_username"
+    static let openSubtitlesPasswordKey = "debridflix_opensubtitles_password"
 
     var tmdbApiKey: String
     var realDebridApiKey: String
+    var openSubtitlesApiKey: String
+    var openSubtitlesUsername: String
+    var openSubtitlesPassword: String
     var isValidating = false
     var validationResult: ValidationResult?
 
@@ -18,11 +24,17 @@ final class SettingsViewModel {
     init() {
         self.tmdbApiKey = UserDefaults.standard.string(forKey: Self.tmdbApiKeyKey) ?? ""
         self.realDebridApiKey = UserDefaults.standard.string(forKey: Self.realDebridApiKeyKey) ?? ""
+        self.openSubtitlesApiKey = UserDefaults.standard.string(forKey: Self.openSubtitlesApiKeyKey) ?? ""
+        self.openSubtitlesUsername = UserDefaults.standard.string(forKey: Self.openSubtitlesUsernameKey) ?? ""
+        self.openSubtitlesPassword = UserDefaults.standard.string(forKey: Self.openSubtitlesPasswordKey) ?? ""
     }
 
     func saveKeys() {
         UserDefaults.standard.set(tmdbApiKey, forKey: Self.tmdbApiKeyKey)
         UserDefaults.standard.set(realDebridApiKey, forKey: Self.realDebridApiKeyKey)
+        UserDefaults.standard.set(openSubtitlesApiKey, forKey: Self.openSubtitlesApiKeyKey)
+        UserDefaults.standard.set(openSubtitlesUsername, forKey: Self.openSubtitlesUsernameKey)
+        UserDefaults.standard.set(openSubtitlesPassword, forKey: Self.openSubtitlesPasswordKey)
     }
 
     func validateRealDebridKey() async {
@@ -77,6 +89,17 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text("API Keys")
+                }
+
+                Section("OpenSubtitles (Optional)") {
+                    TextField("API Key", text: $viewModel.openSubtitlesApiKey)
+                        .textContentType(.none)
+                        .autocapitalization(.none)
+                    TextField("Username", text: $viewModel.openSubtitlesUsername)
+                        .textContentType(.username)
+                        .autocapitalization(.none)
+                    SecureField("Password", text: $viewModel.openSubtitlesPassword)
+                        .textContentType(.password)
                 }
 
                 Section {
