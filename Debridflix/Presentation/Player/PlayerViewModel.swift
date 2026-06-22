@@ -351,10 +351,6 @@ final class PlayerViewModel: @unchecked Sendable {
     }
 
     private func fetchExternalSubtitlesIfNeeded() async {
-        guard openSubtitlesClient.isConfigured else {
-            logger.info("🔤 OpenSubtitles not configured (no API key), skipping external subtitle fetch")
-            return
-        }
         guard let preferredLang = trackManager.preferredSubtitleLanguage, !preferredLang.isEmpty else {
             logger.info("🔤 No preferred subtitle language set, skipping external subtitle fetch")
             return
@@ -363,82 +359,84 @@ final class PlayerViewModel: @unchecked Sendable {
         let hasPreferredEmbedded = subtitleTracks.contains { track in
             track.languageCode?.lowercased() == preferredLang.lowercased()
         }
-        if hasPreferredEmbedded { return }
+        if hasPreferredEmbedded {
+            logger.info("🔤 Preferred subtitle '\(preferredLang)' found in embedded tracks, no external fetch needed")
+            return
+        }
 
-        logger.info("Preferred subtitle '\(preferredLang)' not in embedded tracks, fetching from OpenSubtitles...")
+        logger.info("🔤 Preferred subtitle '\(preferredLang)' not in embedded tracks, fetching from Stremio OpenSubtitles...")
 
-        let osLang = mapToOpenSubtitlesLanguage(preferredLang)
-        var season: Int?
-        var episode: Int?
+        let imdbId = mediaItem.imdbId
+        var subtitleId = imdbId
         if let episodeId {
             let pattern = /S(\d+)E(\d+)/
             if let match = episodeId.firstMatch(of: pattern) {
-                season = Int(match.1)
-                episode = Int(match.2)
+                subtitleId = "\(imdbId):\(match.1):\(match.2)"
             }
         }
 
+        let mediaType = mediaItem.isMovie ? "movie" : "series"
+        let urlString = "https://opensubtitles-v3.strem.io/subtitles/\(mediaType)/\(subtitleId).json"
+        guard let url = URL(string: urlString) else { return }
+
         do {
-            let results = try await openSubtitlesClient.search(
-                imdbId: mediaItem.imdbId,
-                season: season,
-                episode: episode,
-                languages: [osLang]
-            )
+            logger.info("🔤 Fetching: \(urlString)")
+            let (data, _) = try await URLSession.shared.data(from: url)
 
-            guard let best = results.first,
-                  let fileId = best.attributes.files.first?.fileId else {
-                logger.info("No external subtitles found for '\(osLang)'")
-                return
+            struct StremioSubResponse: Decodable {
+                let subtitles: [StremioSub]
+            }
+            struct StremioSub: Decodable {
+                let id: String
+                let url: String
+                let lang: String
             }
 
-            let username = UserDefaults.standard.string(forKey: SettingsViewModel.openSubtitlesUsernameKey) ?? ""
-            let password = UserDefaults.standard.string(forKey: SettingsViewModel.openSubtitlesPasswordKey) ?? ""
-            guard !username.isEmpty, !password.isEmpty else {
-                logger.info("OpenSubtitles login credentials not configured, skipping download")
+            let response = try JSONDecoder().decode(StremioSubResponse.self, from: data)
+            logger.info("🔤 Got \(response.subtitles.count) external subtitles")
+
+            let osLang = mapToStremioLanguageCode(preferredLang)
+            guard let match = response.subtitles.first(where: { $0.lang == osLang }),
+                  let subtitleURL = URL(string: match.url) else {
+                logger.info("🔤 No external subtitle found for lang '\(osLang)' (preferred: '\(preferredLang)')")
                 return
             }
-
-            let token = try await openSubtitlesClient.login(username: username, password: password)
-            let downloadURL = try await openSubtitlesClient.download(fileId: fileId, token: token)
 
             guard let vlc = vlcPlayer else {
-                logger.info("VLC player not available, cannot load external subtitle")
+                logger.info("🔤 VLC player not available, cannot load external subtitle")
                 return
             }
 
-            logger.info("Loading external subtitle from: \(downloadURL.absoluteString)")
-            vlc.addPlaybackSlave(downloadURL, type: .subtitle, enforce: true)
+            logger.info("🔤 Loading external subtitle [\(match.lang)]: \(subtitleURL.absoluteString)")
+            vlc.addPlaybackSlave(subtitleURL, type: .subtitle, enforce: true)
 
             try? await Task.sleep(for: .seconds(1))
-            await MainActor.run {
-                self.subtitleTracks = self.trackManager.availableSubtitleTracks(for: vlc)
-                logger.info("After loading external sub: \(self.subtitleTracks.count) subtitle tracks available")
-                if let newTrack = self.subtitleTracks.last {
-                    self.selectedSubtitleTrack = newTrack
-                    self.trackManager.selectSubtitleTrack(newTrack, on: vlc)
-                }
+            self.subtitleTracks = self.trackManager.availableSubtitleTracks(for: vlc)
+            logger.info("🔤 After loading external sub: \(self.subtitleTracks.count) subtitle tracks available")
+            if let newTrack = self.subtitleTracks.last {
+                self.selectedSubtitleTrack = newTrack
+                self.trackManager.selectSubtitleTrack(newTrack, on: .vlc(vlc))
             }
         } catch {
-            logger.error("Failed to fetch external subtitles: \(error.localizedDescription)")
+            logger.error("🔤 Failed to fetch external subtitles: \(error.localizedDescription)")
         }
     }
 
-    private func mapToOpenSubtitlesLanguage(_ code: String) -> String {
+    private func mapToStremioLanguageCode(_ code: String) -> String {
         switch code.lowercased() {
-        case "pt", "por": return "pt-br"
-        case "en", "eng": return "en"
-        case "es", "spa": return "es"
-        case "fr", "fra", "fre": return "fr"
-        case "de", "deu", "ger": return "de"
-        case "it", "ita": return "it"
-        case "ru", "rus": return "ru"
-        case "ja", "jpn": return "ja"
-        case "ko", "kor": return "ko"
-        case "zh", "zho", "chi": return "zh-cn"
-        case "nl", "nld", "dut": return "nl"
-        case "pl", "pol": return "pl"
-        case "tr", "tur": return "tr"
+        case "pt", "por": return "pob"
+        case "en", "eng": return "eng"
+        case "es", "spa": return "spa"
+        case "fr", "fra", "fre": return "fre"
+        case "de", "deu", "ger": return "ger"
+        case "it", "ita": return "ita"
+        case "ru", "rus": return "rus"
+        case "ja", "jpn": return "jpn"
+        case "ko", "kor": return "kor"
+        case "zh", "zho", "chi": return "zho"
+        case "nl", "nld", "dut": return "nld"
+        case "pl", "pol": return "pol"
+        case "tr", "tur": return "tur"
         default: return code.lowercased()
         }
     }
