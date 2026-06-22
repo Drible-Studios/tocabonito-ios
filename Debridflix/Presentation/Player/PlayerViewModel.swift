@@ -351,8 +351,14 @@ final class PlayerViewModel: @unchecked Sendable {
     }
 
     private func fetchExternalSubtitlesIfNeeded() async {
-        guard openSubtitlesClient.isConfigured else { return }
-        guard let preferredLang = trackManager.preferredSubtitleLanguage, !preferredLang.isEmpty else { return }
+        guard openSubtitlesClient.isConfigured else {
+            logger.info("🔤 OpenSubtitles not configured (no API key), skipping external subtitle fetch")
+            return
+        }
+        guard let preferredLang = trackManager.preferredSubtitleLanguage, !preferredLang.isEmpty else {
+            logger.info("🔤 No preferred subtitle language set, skipping external subtitle fetch")
+            return
+        }
 
         let hasPreferredEmbedded = subtitleTracks.contains { track in
             track.languageCode?.lowercased() == preferredLang.lowercased()
