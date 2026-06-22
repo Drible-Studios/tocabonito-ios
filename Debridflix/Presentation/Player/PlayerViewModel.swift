@@ -301,6 +301,9 @@ final class PlayerViewModel: @unchecked Sendable {
                 selectedSubtitleTrack = subtitleTracks.first(where: { $0.index == currentSubIdx })
             }
             applyPreferredTracks()
+            Task { [weak self] in
+                await self?.fetchExternalSubtitlesIfNeeded()
+            }
         case .av:
             Task {
                 audioTracks = await trackManager.availableAudioTracks(for: player?.currentItem)
@@ -309,6 +312,7 @@ final class PlayerViewModel: @unchecked Sendable {
                 selectedAudioTrack = audioTracks.first
                 selectedSubtitleTrack = nil
                 applyPreferredTracks()
+                await fetchExternalSubtitlesIfNeeded()
             }
         case nil:
             break
@@ -343,6 +347,93 @@ final class PlayerViewModel: @unchecked Sendable {
         if selectedSubtitleTrack == nil,
            let preferred = trackManager.bestSubtitleTrack(from: subtitleTracks) {
             selectSubtitleTrack(preferred)
+        }
+    }
+
+    private func fetchExternalSubtitlesIfNeeded() async {
+        guard openSubtitlesClient.isConfigured else { return }
+        guard let preferredLang = trackManager.preferredSubtitleLanguage, !preferredLang.isEmpty else { return }
+
+        let hasPreferredEmbedded = subtitleTracks.contains { track in
+            track.languageCode?.lowercased() == preferredLang.lowercased()
+        }
+        if hasPreferredEmbedded { return }
+
+        logger.info("Preferred subtitle '\(preferredLang)' not in embedded tracks, fetching from OpenSubtitles...")
+
+        let osLang = mapToOpenSubtitlesLanguage(preferredLang)
+        var season: Int?
+        var episode: Int?
+        if let episodeId {
+            let pattern = /S(\d+)E(\d+)/
+            if let match = episodeId.firstMatch(of: pattern) {
+                season = Int(match.1)
+                episode = Int(match.2)
+            }
+        }
+
+        do {
+            let results = try await openSubtitlesClient.search(
+                imdbId: mediaItem.imdbId,
+                season: season,
+                episode: episode,
+                languages: [osLang]
+            )
+
+            guard let best = results.first,
+                  let fileId = best.attributes.files.first?.fileId else {
+                logger.info("No external subtitles found for '\(osLang)'")
+                return
+            }
+
+            let username = UserDefaults.standard.string(forKey: SettingsViewModel.openSubtitlesUsernameKey) ?? ""
+            let password = UserDefaults.standard.string(forKey: SettingsViewModel.openSubtitlesPasswordKey) ?? ""
+            guard !username.isEmpty, !password.isEmpty else {
+                logger.info("OpenSubtitles login credentials not configured, skipping download")
+                return
+            }
+
+            let token = try await openSubtitlesClient.login(username: username, password: password)
+            let downloadURL = try await openSubtitlesClient.download(fileId: fileId, token: token)
+
+            guard let vlc = vlcPlayer else {
+                logger.info("VLC player not available, cannot load external subtitle")
+                return
+            }
+
+            logger.info("Loading external subtitle from: \(downloadURL.absoluteString)")
+            vlc.addPlaybackSlave(downloadURL, type: .subtitle, enforce: true)
+
+            try? await Task.sleep(for: .seconds(1))
+            await MainActor.run {
+                self.subtitleTracks = self.trackManager.availableSubtitleTracks(for: vlc)
+                logger.info("After loading external sub: \(self.subtitleTracks.count) subtitle tracks available")
+                if let newTrack = self.subtitleTracks.last {
+                    self.selectedSubtitleTrack = newTrack
+                    self.trackManager.selectSubtitleTrack(newTrack, on: vlc)
+                }
+            }
+        } catch {
+            logger.error("Failed to fetch external subtitles: \(error.localizedDescription)")
+        }
+    }
+
+    private func mapToOpenSubtitlesLanguage(_ code: String) -> String {
+        switch code.lowercased() {
+        case "pt", "por": return "pt-br"
+        case "en", "eng": return "en"
+        case "es", "spa": return "es"
+        case "fr", "fra", "fre": return "fr"
+        case "de", "deu", "ger": return "de"
+        case "it", "ita": return "it"
+        case "ru", "rus": return "ru"
+        case "ja", "jpn": return "ja"
+        case "ko", "kor": return "ko"
+        case "zh", "zho", "chi": return "zh-cn"
+        case "nl", "nld", "dut": return "nl"
+        case "pl", "pol": return "pl"
+        case "tr", "tur": return "tr"
+        default: return code.lowercased()
         }
     }
 
