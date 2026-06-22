@@ -25,6 +25,8 @@
 		48B86B593608ABC2EEE4E8EA /* AVPlayerLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8692E86DA3243EA82A2D04 /* AVPlayerLayerView.swift */; };
 		4BD7F82C610C3C654211CE04 /* MyListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16093BB8F24B186260DE3AC1 /* MyListView.swift */; };
 		55995070BAF133DB7C7898F0 /* TorrentioResponses.swift in Sources */ = {isa = PBXBuildFile; fileRef = E322FC471FB1AE6D169C9BE7 /* TorrentioResponses.swift */; };
+		0A1B2C3D4E5F6A7B8C9D0E20 /* OpenSubtitlesModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1B2C3D4E5F6A7B8C9D0E21 /* OpenSubtitlesModels.swift */; };
+		0A1B2C3D4E5F6A7B8C9D0E22 /* OpenSubtitlesClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1B2C3D4E5F6A7B8C9D0E23 /* OpenSubtitlesClientTests.swift */; };
 		58C4A3757352607426FCA31A /* MockCatalogRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66B95DD886A6B9D133A777C8 /* MockCatalogRepository.swift */; };
 		5D84AD6D3C63DC4FFCCC806B /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 780792B869F843CC4AB5CEB0 /* SearchView.swift */; };
 		61226E338616B46C37025AAA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C47B991868E8D487496A839 /* SettingsView.swift */; };
@@ -193,6 +195,8 @@
 		DD11EE22FF33AA44BB55CC11 /* SubtitleCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleCodecTests.swift; sourceTree = "<group>"; };
 		E19F883EC3D60DD0C901CF03 /* MockStreamRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockStreamRepository.swift; sourceTree = "<group>"; };
 		E322FC471FB1AE6D169C9BE7 /* TorrentioResponses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentioResponses.swift; sourceTree = "<group>"; };
+		0A1B2C3D4E5F6A7B8C9D0E21 /* OpenSubtitlesModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSubtitlesModels.swift; sourceTree = "<group>"; };
+		0A1B2C3D4E5F6A7B8C9D0E23 /* OpenSubtitlesClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSubtitlesClientTests.swift; sourceTree = "<group>"; };
 		E3B30FBBD01D4B5CF47D1B3B /* HeroBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroBannerView.swift; sourceTree = "<group>"; };
 		EB10F14085BDBD3EAB5345F6 /* Pods-Debridflix.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Debridflix.debug.xcconfig"; path = "Target Support Files/Pods-Debridflix/Pods-Debridflix.debug.xcconfig"; sourceTree = "<group>"; };
 		F0A6BEA30387B4DE863B0DB7 /* SwiftDataFavoritesRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataFavoritesRepository.swift; sourceTree = "<group>"; };
@@ -235,6 +239,7 @@
 			children = (
 				084A0A52871F10D84579F1E0 /* StreamMetadataParserTests.swift */,
 				6B7C8D9E0F1A2B3C4D5E6F70 /* DebridStreamRepositoryTests.swift */,
+				0A1B2C3D4E5F6A7B8C9D0E23 /* OpenSubtitlesClientTests.swift */,
 				AA22BB33CC44DD55EE66FF17 /* QualitySortingTests.swift */,
 				AA22BB33CC44DD55EE66FF18 /* FilterLogicTests.swift */,
 			);
@@ -544,9 +549,18 @@
 			path = Mocks;
 			sourceTree = "<group>";
 		};
+		0A1B2C3D4E5F6A7B8C9D0E24 /* OpenSubtitles */ = {
+			isa = PBXGroup;
+			children = (
+				0A1B2C3D4E5F6A7B8C9D0E21 /* OpenSubtitlesModels.swift */,
+			);
+			path = OpenSubtitles;
+			sourceTree = "<group>";
+		};
 		F27F80CCDFCC8BC777754535 /* API */ = {
 			isa = PBXGroup;
 			children = (
+				0A1B2C3D4E5F6A7B8C9D0E24 /* OpenSubtitles */,
 				30ECABD293D10B92C29BD0C2 /* RealDebrid */,
 				5332503C32E230CF240D07FE /* TMDB */,
 				1CB0C7BF9A11DB108DAFAD72 /* Torrentio */,
@@ -870,6 +884,7 @@
 				81214D7F1F0CA425531ED38E /* TMDBCatalogRepository.swift in Sources */,
 				3D8DE4E637B069C5A1C947DF /* TMDBClient.swift in Sources */,
 				CA26092E185CF9A4A2CE85A6 /* TMDBResponses.swift in Sources */,
+				0A1B2C3D4E5F6A7B8C9D0E20 /* OpenSubtitlesModels.swift in Sources */,
 				ED9F0688565BEF3940ACDB0D /* TorrentioClient.swift in Sources */,
 				55995070BAF133DB7C7898F0 /* TorrentioResponses.swift in Sources */,
 				C3968EDA6E0053DC2C8050C3 /* WatchProgress.swift in Sources */,
@@ -893,6 +908,7 @@
 				AA22BB33CC44DD55EE66FF08 /* FilterLogicTests.swift in Sources */,
 				BB11CC22DD33EE44FF55AA04 /* TrackManagerTests.swift in Sources */,
 				DD11EE22FF33AA44BB55CC01 /* SubtitleCodecTests.swift in Sources */,
+				0A1B2C3D4E5F6A7B8C9D0E22 /* OpenSubtitlesClientTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
