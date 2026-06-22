@@ -351,21 +351,6 @@ final class PlayerViewModel: @unchecked Sendable {
     }
 
     private func fetchExternalSubtitlesIfNeeded() async {
-        guard let preferredLang = trackManager.preferredSubtitleLanguage, !preferredLang.isEmpty else {
-            logger.info("🔤 No preferred subtitle language set, skipping external subtitle fetch")
-            return
-        }
-
-        let hasPreferredEmbedded = subtitleTracks.contains { track in
-            track.languageCode?.lowercased() == preferredLang.lowercased()
-        }
-        if hasPreferredEmbedded {
-            logger.info("🔤 Preferred subtitle '\(preferredLang)' found in embedded tracks, no external fetch needed")
-            return
-        }
-
-        logger.info("🔤 Preferred subtitle '\(preferredLang)' not in embedded tracks, fetching from Stremio OpenSubtitles...")
-
         let imdbId = mediaItem.imdbId
         var subtitleId = imdbId
         if let episodeId {
@@ -380,7 +365,7 @@ final class PlayerViewModel: @unchecked Sendable {
         guard let url = URL(string: urlString) else { return }
 
         do {
-            logger.info("🔤 Fetching: \(urlString)")
+            logger.info("🔤 Fetching external subtitles: \(urlString)")
             let (data, _) = try await URLSession.shared.data(from: url)
 
             struct StremioSubResponse: Decodable {
@@ -393,30 +378,39 @@ final class PlayerViewModel: @unchecked Sendable {
             }
 
             let response = try JSONDecoder().decode(StremioSubResponse.self, from: data)
-            logger.info("🔤 Got \(response.subtitles.count) external subtitles")
-
-            let osLang = mapToStremioLanguageCode(preferredLang)
-            guard let match = response.subtitles.first(where: { $0.lang == osLang }),
-                  let subtitleURL = URL(string: match.url) else {
-                logger.info("🔤 No external subtitle found for lang '\(osLang)' (preferred: '\(preferredLang)')")
-                return
-            }
+            logger.info("🔤 Got \(response.subtitles.count) external subtitles available")
 
             guard let vlc = vlcPlayer else {
-                logger.info("🔤 VLC player not available, cannot load external subtitle")
+                logger.info("🔤 VLC player not available, cannot load external subtitles")
                 return
             }
 
-            logger.info("🔤 Loading external subtitle [\(match.lang)]: \(subtitleURL.absoluteString)")
-            vlc.addPlaybackSlave(subtitleURL, type: .subtitle, enforce: true)
+            var loadedLangs = Set<String>()
+            let preferredLang = trackManager.preferredSubtitleLanguage
+            let preferredOsLang = preferredLang.map { mapToStremioLanguageCode($0) }
 
-            try? await Task.sleep(for: .seconds(1))
-            self.subtitleTracks = self.trackManager.availableSubtitleTracks(for: vlc)
-            logger.info("🔤 After loading external sub: \(self.subtitleTracks.count) subtitle tracks available")
-            if let newTrack = self.subtitleTracks.last {
-                self.selectedSubtitleTrack = newTrack
-                self.trackManager.selectSubtitleTrack(newTrack, on: vlc)
+            if let preferredOsLang, let match = response.subtitles.first(where: { $0.lang == preferredOsLang }),
+               let subtitleURL = URL(string: match.url) {
+                logger.info("🔤 Loading preferred [\(match.lang)]: \(subtitleURL.lastPathComponent)")
+                vlc.addPlaybackSlave(subtitleURL, type: .subtitle, enforce: true)
+                loadedLangs.insert(match.lang)
             }
+
+            let commonLangs = ["pob", "eng", "spa", "fre", "ger", "ita", "por", "rus", "jpn", "kor", "tur", "ara", "nld", "pol"]
+            for lang in commonLangs where !loadedLangs.contains(lang) {
+                if let match = response.subtitles.first(where: { $0.lang == lang }),
+                   let subtitleURL = URL(string: match.url) {
+                    logger.info("🔤 Loading [\(match.lang)]: \(subtitleURL.lastPathComponent)")
+                    vlc.addPlaybackSlave(subtitleURL, type: .subtitle, enforce: false)
+                    loadedLangs.insert(lang)
+                }
+            }
+
+            logger.info("🔤 Loaded \(loadedLangs.count) external subtitle languages: \(loadedLangs.sorted().joined(separator: ", "))")
+
+            try? await Task.sleep(for: .seconds(2))
+            self.subtitleTracks = self.trackManager.availableSubtitleTracks(for: vlc)
+            logger.info("🔤 Total subtitle tracks now: \(self.subtitleTracks.count)")
         } catch {
             logger.error("🔤 Failed to fetch external subtitles: \(error.localizedDescription)")
         }
