@@ -369,10 +369,9 @@ final class PlayerViewModel: @unchecked Sendable {
             audioTracks = trackManager.availableAudioTracks(for: vlc)
             subtitleTracks = trackManager.availableSubtitleTracks(for: vlc)
             if !externalSubtitleTracks.isEmpty {
-                let embeddedOnly = subtitleTracks
-                subtitleTracks = embeddedOnly + externalSubtitleTracks.filter { ext in
-                    !embeddedOnly.contains(where: { $0.index == ext.index })
-                }
+                let vlcOnly = subtitleTracks
+                let lazyOnly = externalSubtitleTracks.filter { $0.isExternal }
+                subtitleTracks = vlcOnly + lazyOnly
             }
             logger.info("▶️ detectTracks VLC: \(self.audioTracks.count) audio, \(self.subtitleTracks.count) subtitle")
             for track in audioTracks {
@@ -538,9 +537,8 @@ final class PlayerViewModel: @unchecked Sendable {
             }
         }
 
-        // Remaining: lazy tracks for all other available languages
-        let baseIndex = (vlcTracksAfterLoad.last?.index ?? (subtitleTracks.last?.index ?? 99)) + 1
-        var lazyIndex = baseIndex
+        // Remaining: lazy tracks for all other available languages (use 1000+ to avoid VLC index collision)
+        var lazyIndex = 1000
         let commonLangs = ["pob", "eng", "spa", "fre", "ger", "ita", "por", "rus", "jpn", "kor", "tur", "ara", "nld", "pol"]
         let alreadyLoaded = Set(externalTracks.compactMap { $0.languageCode })
         for lang in commonLangs where availableLangs.contains(lang) {
@@ -562,9 +560,7 @@ final class PlayerViewModel: @unchecked Sendable {
         }
 
         externalSubtitleTracks = externalTracks
-        subtitleTracks = vlcTracksAfterLoad + externalTracks.filter { ext in
-            !vlcTracksAfterLoad.contains(where: { $0.index == ext.index })
-        }
+        subtitleTracks = vlcTracksAfterLoad + externalTracks
         logger.info("🔤 Total subtitle tracks now: \(self.subtitleTracks.count) (\(externalTracks.count) external)")
     }
 
@@ -611,12 +607,12 @@ final class PlayerViewModel: @unchecked Sendable {
                         isExternal: false,
                         externalURL: nil
                     )
-                    // Replace the lazy placeholder with the resolved track
+                    // Replace the lazy placeholder in UI and remove from external tracking
                     if let placeholderIdx = self.subtitleTracks.firstIndex(where: { $0.index == track.index }) {
                         self.subtitleTracks[placeholderIdx] = resolved
                     }
                     if let extIdx = self.externalSubtitleTracks.firstIndex(where: { $0.index == track.index }) {
-                        self.externalSubtitleTracks[extIdx] = resolved
+                        self.externalSubtitleTracks.remove(at: extIdx)
                     }
                     self.selectedSubtitleTrack = resolved
                     self.trackManager.selectSubtitleTrack(resolved, on: vlc)
