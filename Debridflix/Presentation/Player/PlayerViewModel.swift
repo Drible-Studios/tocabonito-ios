@@ -493,109 +493,89 @@ final class PlayerViewModel: @unchecked Sendable {
         guard !externalSubtitlesLoaded else { return }
         externalSubtitlesLoaded = true
 
-        let imdbId = resolvedImdbId ?? mediaItem.imdbId
-        guard imdbId.hasPrefix("tt") else {
-            logger.info("🔤 No IMDB ID available (got '\(imdbId)'), skipping external subtitle fetch")
+        // Await the prefetch task — it started in parallel with VLC buffering, so it's likely already done
+        await subtitlePrefetchTask?.value
+
+        let subtitles = prefetchedSubtitles
+        guard !subtitles.isEmpty else {
+            logger.info("🔤 No prefetched subtitles available, skipping external subtitle setup")
             return
         }
-        var subtitleId = imdbId
-        if let episodeId {
-            let pattern = /S(\d+)E(\d+)/
-            if let match = episodeId.firstMatch(of: pattern) {
-                subtitleId = "\(imdbId):\(match.1):\(match.2)"
-            }
+
+        guard let vlc = vlcPlayer else {
+            logger.info("🔤 VLC player not available, cannot load external subtitles")
+            return
         }
 
-        let mediaType = mediaItem.isMovie ? "movie" : "series"
-        let urlString = "https://opensubtitles-v3.strem.io/subtitles/\(mediaType)/\(subtitleId).json"
-        guard let url = URL(string: urlString) else { return }
+        let embeddedCount = subtitleTracks.count
+        let preferredLang = trackManager.preferredSubtitleLanguage
 
-        do {
-            logger.info("🔤 Fetching external subtitles: \(urlString)")
-            let (data, _) = try await URLSession.shared.data(from: url)
+        // Load ONLY the preferred language via addPlaybackSlave
+        var loadedPreferred: StremioSubtitle? = nil
+        if let preferred = SubtitlePrefetcher.selectPreferred(from: subtitles, preferredLanguage: preferredLang),
+           let subtitleURL = URL(string: preferred.url) {
+            let name = SubtitlePrefetcher.languageName(for: preferred.lang)
+            logger.info("🔤 Loading preferred [\(name)]: \(subtitleURL.lastPathComponent)")
+            vlc.addPlaybackSlave(subtitleURL, type: .subtitle, enforce: true)
+            loadedPreferred = preferred
+        }
 
-            struct StremioSubResponse: Decodable {
-                let subtitles: [StremioSub]
-            }
-            struct StremioSub: Decodable {
-                let id: String
-                let url: String
-                let lang: String
-            }
+        // Brief wait only for the single loaded subtitle to register
+        if loadedPreferred != nil {
+            try? await Task.sleep(for: .milliseconds(500))
+        }
 
-            let response = try JSONDecoder().decode(StremioSubResponse.self, from: data)
-            logger.info("🔤 Got \(response.subtitles.count) external subtitles available")
+        // Build SubtitleTrack entries for ALL available languages so the UI shows them
+        let availableLangs = SubtitlePrefetcher.availableLanguages(from: subtitles)
+        var externalTracks: [SubtitleTrack] = []
 
-            guard let vlc = vlcPlayer else {
-                logger.info("🔤 VLC player not available, cannot load external subtitles")
-                return
-            }
-
-            let embeddedCount = subtitleTracks.count
-            var loadedLangs: [(code: String, name: String)] = []
-            let preferredLang = trackManager.preferredSubtitleLanguage
-            let preferredOsLang = preferredLang.map { mapToStremioLanguageCode($0) }
-
-            if let preferredOsLang, let match = response.subtitles.first(where: { $0.lang == preferredOsLang }),
-               let subtitleURL = URL(string: match.url) {
-                let name = stremioLanguageName(match.lang)
-                logger.info("🔤 Loading preferred [\(name)]: \(subtitleURL.lastPathComponent)")
-                vlc.addPlaybackSlave(subtitleURL, type: .subtitle, enforce: true)
-                loadedLangs.append((match.lang, name))
-            }
-
-            let commonLangs = ["pob", "eng", "spa", "fre", "ger", "ita", "por", "rus", "jpn", "kor", "tur", "ara", "nld", "pol"]
-            let loadedCodes = Set(loadedLangs.map(\.code))
-            for lang in commonLangs where !loadedCodes.contains(lang) {
-                if let match = response.subtitles.first(where: { $0.lang == lang }),
-                   let subtitleURL = URL(string: match.url) {
-                    let name = stremioLanguageName(match.lang)
-                    logger.info("🔤 Loading [\(name)]")
-                    vlc.addPlaybackSlave(subtitleURL, type: .subtitle, enforce: false)
-                    loadedLangs.append((match.lang, name))
-                }
-            }
-
-            logger.info("🔤 Loaded \(loadedLangs.count) external subtitles")
-
-            try? await Task.sleep(for: .seconds(2))
-
-            let baseIndex = (subtitleTracks.last?.index ?? 99) + 1
-            var externalTracks: [SubtitleTrack] = []
-            for (i, lang) in loadedLangs.enumerated() {
+        // First: resolve the preferred track's actual VLC index if it was loaded
+        let vlcTracksAfterLoad = trackManager.availableSubtitleTracks(for: vlc)
+        if let loaded = loadedPreferred, vlcTracksAfterLoad.count > embeddedCount {
+            let vlcExternal = vlcTracksAfterLoad[embeddedCount...]
+            for (offset, vlcTrack) in vlcExternal.enumerated() {
+                let name = SubtitlePrefetcher.languageName(for: loaded.lang)
                 let track = SubtitleTrack(
-                    index: baseIndex + i,
-                    name: "\(lang.name) (OpenSub)",
-                    languageCode: stremioToISO(lang.code),
-                    codec: "srt"
+                    index: vlcTrack.index,
+                    name: "\(name) (OpenSub)",
+                    languageCode: SubtitlePrefetcher.stremioToISO(loaded.lang),
+                    codec: "srt",
+                    isExternal: false,
+                    externalURL: nil
                 )
                 externalTracks.append(track)
+                logger.info("🔤 Registered loaded track [\(name)] at VLC index \(vlcTrack.index) (offset \(offset))")
             }
-
-            let vlcTracks = self.trackManager.availableSubtitleTracks(for: vlc)
-            if vlcTracks.count > embeddedCount {
-                self.subtitleTracks = vlcTracks
-                for i in embeddedCount..<vlcTracks.count {
-                    if i - embeddedCount < loadedLangs.count {
-                        let lang = loadedLangs[i - embeddedCount]
-                        let renamed = SubtitleTrack(
-                            index: vlcTracks[i].index,
-                            name: "\(lang.name) (OpenSub)",
-                            languageCode: stremioToISO(lang.code),
-                            codec: "srt"
-                        )
-                        self.subtitleTracks[i] = renamed
-                    }
-                }
-                self.externalSubtitleTracks = Array(self.subtitleTracks[embeddedCount...])
-            } else {
-                self.subtitleTracks.append(contentsOf: externalTracks)
-                self.externalSubtitleTracks = externalTracks
-            }
-            logger.info("🔤 Total subtitle tracks now: \(self.subtitleTracks.count)")
-        } catch {
-            logger.error("🔤 Failed to fetch external subtitles: \(error.localizedDescription)")
         }
+
+        // Remaining: lazy tracks for all other available languages
+        let baseIndex = (vlcTracksAfterLoad.last?.index ?? (subtitleTracks.last?.index ?? 99)) + 1
+        var lazyIndex = baseIndex
+        let commonLangs = ["pob", "eng", "spa", "fre", "ger", "ita", "por", "rus", "jpn", "kor", "tur", "ara", "nld", "pol"]
+        let alreadyLoaded = Set(externalTracks.compactMap { $0.languageCode })
+        for lang in commonLangs where availableLangs.contains(lang) {
+            let isoCode = SubtitlePrefetcher.stremioToISO(lang)
+            guard !alreadyLoaded.contains(isoCode) else { continue }
+            guard let sub = subtitles.first(where: { $0.lang == lang }) else { continue }
+            let name = SubtitlePrefetcher.languageName(for: lang)
+            let track = SubtitleTrack(
+                index: lazyIndex,
+                name: "\(name) (OpenSub)",
+                languageCode: isoCode,
+                codec: "srt",
+                isExternal: true,
+                externalURL: sub.url
+            )
+            externalTracks.append(track)
+            lazyIndex += 1
+            logger.info("🔤 Registered lazy track [\(name)] at placeholder index \(track.index)")
+        }
+
+        externalSubtitleTracks = externalTracks
+        subtitleTracks = vlcTracksAfterLoad + externalTracks.filter { ext in
+            !vlcTracksAfterLoad.contains(where: { $0.index == ext.index })
+        }
+        logger.info("🔤 Total subtitle tracks now: \(self.subtitleTracks.count) (\(externalTracks.count) external)")
     }
 
     private func mapToStremioLanguageCode(_ code: String) -> String {
@@ -687,6 +667,47 @@ final class PlayerViewModel: @unchecked Sendable {
     }
 
     func selectSubtitleTrack(_ track: SubtitleTrack?) {
+        // On-demand lazy load: if this is an unloaded external track, fetch and load it first
+        if let track, track.isExternal, let externalURL = track.externalURL,
+           let subtitleURL = URL(string: externalURL),
+           case .vlc(let vlc) = activePlayerType {
+            selectedSubtitleTrack = track
+            if let code = track.languageCode {
+                trackManager.preferredSubtitleLanguage = code
+            }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let embeddedCount = self.subtitleTracks.filter { !$0.isExternal }.count
+                logger.info("🔤 Lazy-loading external subtitle on demand: \(subtitleURL.lastPathComponent)")
+                vlc.addPlaybackSlave(subtitleURL, type: .subtitle, enforce: true)
+                try? await Task.sleep(for: .milliseconds(500))
+                let vlcTracks = self.trackManager.availableSubtitleTracks(for: vlc)
+                // Find the newly added VLC track index
+                if vlcTracks.count > embeddedCount {
+                    let newVLCTrack = vlcTracks[vlcTracks.count - 1]
+                    let resolved = SubtitleTrack(
+                        index: newVLCTrack.index,
+                        name: track.name,
+                        languageCode: track.languageCode,
+                        codec: "srt",
+                        isExternal: false,
+                        externalURL: nil
+                    )
+                    // Replace the lazy placeholder with the resolved track
+                    if let placeholderIdx = self.subtitleTracks.firstIndex(where: { $0.index == track.index }) {
+                        self.subtitleTracks[placeholderIdx] = resolved
+                    }
+                    if let extIdx = self.externalSubtitleTracks.firstIndex(where: { $0.index == track.index }) {
+                        self.externalSubtitleTracks[extIdx] = resolved
+                    }
+                    self.selectedSubtitleTrack = resolved
+                    self.trackManager.selectSubtitleTrack(resolved, on: vlc)
+                    logger.info("🔤 Lazy-loaded and selected [\(track.name)] at VLC index \(newVLCTrack.index)")
+                }
+            }
+            return
+        }
+
         selectedSubtitleTrack = track
         if let track, let code = track.languageCode {
             trackManager.preferredSubtitleLanguage = code

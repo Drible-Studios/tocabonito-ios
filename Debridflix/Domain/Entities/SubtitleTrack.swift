@@ -5,12 +5,16 @@ struct SubtitleTrack: Sendable, Identifiable, Equatable, Hashable {
     let name: String
     let languageCode: String?
     let codec: String?
+    var isExternal: Bool = false
+    var externalURL: String? = nil
 
-    init(index: Int, name: String, languageCode: String?, codec: String? = nil) {
+    init(index: Int, name: String, languageCode: String?, codec: String? = nil, isExternal: Bool = false, externalURL: String? = nil) {
         self.index = index
         self.name = name
         self.languageCode = languageCode
         self.codec = codec
+        self.isExternal = isExternal
+        self.externalURL = externalURL
     }
 
     var id: Int { index }
