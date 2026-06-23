@@ -10,6 +10,88 @@ enum ActivePlayer {
     case vlc(VLCMediaPlayer)
 }
 
+struct StremioSubtitleResponse: Decodable, Sendable {
+    let subtitles: [StremioSubtitle]
+}
+
+struct StremioSubtitle: Decodable, Sendable {
+    let id: String
+    let url: String
+    let lang: String
+}
+
+enum SubtitlePrefetcher {
+    static func mapToStremioCode(_ isoCode: String) -> String {
+        switch isoCode.lowercased() {
+        case "pt", "por": return "pob"
+        case "en", "eng": return "eng"
+        case "es", "spa": return "spa"
+        case "fr", "fra", "fre": return "fre"
+        case "de", "deu", "ger": return "ger"
+        case "it", "ita": return "ita"
+        case "ru", "rus": return "rus"
+        case "ja", "jpn": return "jpn"
+        case "ko", "kor": return "kor"
+        case "zh", "zho", "chi": return "zho"
+        case "nl", "nld", "dut": return "nld"
+        case "pl", "pol": return "pol"
+        case "tr", "tur": return "tur"
+        default: return isoCode.lowercased()
+        }
+    }
+
+    static func languageName(for code: String) -> String {
+        switch code {
+        case "pob": return "Português (BR)"
+        case "por": return "Português"
+        case "eng": return "English"
+        case "spa": return "Español"
+        case "fre": return "Français"
+        case "ger": return "Deutsch"
+        case "ita": return "Italiano"
+        case "rus": return "Русский"
+        case "jpn": return "日本語"
+        case "kor": return "한국어"
+        case "zho": return "中文"
+        case "nld": return "Nederlands"
+        case "pol": return "Polski"
+        case "tur": return "Türkçe"
+        case "ara": return "العربية"
+        default: return code.uppercased()
+        }
+    }
+
+    static func stremioToISO(_ code: String) -> String {
+        switch code {
+        case "pob", "por": return "pt"
+        case "eng": return "en"
+        case "spa": return "es"
+        case "fre": return "fr"
+        case "ger": return "de"
+        case "ita": return "it"
+        case "rus": return "ru"
+        case "jpn": return "ja"
+        case "kor": return "ko"
+        case "zho": return "zh"
+        case "nld": return "nl"
+        case "pol": return "pl"
+        case "tur": return "tr"
+        case "ara": return "ar"
+        default: return code
+        }
+    }
+
+    static func selectPreferred(from subtitles: [StremioSubtitle], preferredLanguage: String?) -> StremioSubtitle? {
+        guard let preferred = preferredLanguage else { return nil }
+        let stremioCode = mapToStremioCode(preferred)
+        return subtitles.first(where: { $0.lang == stremioCode })
+    }
+
+    static func availableLanguages(from subtitles: [StremioSubtitle]) -> Set<String> {
+        Set(subtitles.map(\.lang))
+    }
+}
+
 @Observable @MainActor
 final class PlayerViewModel: @unchecked Sendable {
     private let streamRepository: any StreamRepository
@@ -43,6 +125,8 @@ final class PlayerViewModel: @unchecked Sendable {
     let trackManager = TrackManager()
     private var externalSubtitlesLoaded = false
     private var externalSubtitleTracks: [SubtitleTrack] = []
+    private var prefetchedSubtitles: [StremioSubtitle] = []
+    private var subtitlePrefetchTask: Task<Void, Never>?
 
     private var timeObserver: Any?
     private var statusObserver: NSKeyValueObservation?
@@ -130,6 +214,7 @@ final class PlayerViewModel: @unchecked Sendable {
                     self.activePlayerType = .vlc(vlc)
                     isLoading = false
                     vlc.play()
+                    startSubtitlePrefetch()
                 } else {
                     let asset = AVURLAsset(url: url, options: [
                         "AVURLAssetHTTPHeaderFieldsKey": ["User-Agent": "Mozilla/5.0"]
@@ -368,6 +453,39 @@ final class PlayerViewModel: @unchecked Sendable {
         if selectedSubtitleTrack == nil,
            let preferred = trackManager.bestSubtitleTrack(from: subtitleTracks) {
             selectSubtitleTrack(preferred)
+        }
+    }
+
+    private func startSubtitlePrefetch() {
+        let imdbId = resolvedImdbId ?? mediaItem.imdbId
+        guard imdbId.hasPrefix("tt") else {
+            logger.info("🔤 No IMDB ID available, skipping subtitle prefetch")
+            return
+        }
+
+        subtitlePrefetchTask = Task { [weak self] in
+            guard let self else { return }
+            var subtitleId = imdbId
+            if let episodeId = self.episodeId {
+                let pattern = /S(\d+)E(\d+)/
+                if let match = episodeId.firstMatch(of: pattern) {
+                    subtitleId = "\(imdbId):\(match.1):\(match.2)"
+                }
+            }
+
+            let mediaType = self.mediaItem.isMovie ? "movie" : "series"
+            let urlString = "https://opensubtitles-v3.strem.io/subtitles/\(mediaType)/\(subtitleId).json"
+            guard let url = URL(string: urlString) else { return }
+
+            do {
+                logger.info("🔤 Prefetching subtitle metadata: \(urlString)")
+                let (data, _) = try await URLSession.shared.data(from: url)
+                let response = try JSONDecoder().decode(StremioSubtitleResponse.self, from: data)
+                logger.info("🔤 Prefetched \(response.subtitles.count) subtitles available")
+                self.prefetchedSubtitles = response.subtitles
+            } catch {
+                logger.error("🔤 Subtitle prefetch failed: \(error.localizedDescription)")
+            }
         }
     }
 
@@ -782,6 +900,7 @@ final class PlayerViewModel: @unchecked Sendable {
         saveTask?.cancel()
         hideControlsTask?.cancel()
         trackRetryTask?.cancel()
+        subtitlePrefetchTask?.cancel()
         statusObserver?.invalidate()
         statusObserver = nil
         itemStatusObserver?.invalidate()
