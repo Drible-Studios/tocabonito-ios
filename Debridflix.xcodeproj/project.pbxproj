@@ -86,6 +86,7 @@
 		D332C27F3CF2E7ADCF6FF50F /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64DA3333D36D094BAF11E1ED /* HomeView.swift */; };
 		D66D697A22A4F2816FD80869 /* SearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7802735595E2B594A431B476 /* SearchViewModel.swift */; };
 		DD11EE22FF33AA44BB55CC01 /* SubtitleCodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD11EE22FF33AA44BB55CC11 /* SubtitleCodecTests.swift */; };
+		EE11FF22AA33BB44CC55DD01 /* PlayerSubtitlePrefetchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE11FF22AA33BB44CC55DD11 /* PlayerSubtitlePrefetchTests.swift */; };
 		DDB3DED9A4B0C5FB10A58D54 /* DetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0857533F9C88A92DD744E54B /* DetailViewModel.swift */; };
 		E5F6071829304A5B6C7D8E9F /* PlaybackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6071829304A5B6C7D8E9FA0 /* PlaybackTests.swift */; };
 		EA2729D11D95823D2D5F04E0 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FE9F7FB1D29FAB7F9DDBC69 /* PlayerView.swift */; };
@@ -194,6 +195,7 @@
 		D4E5F6071829304A5B6C7D8E /* FilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterTests.swift; sourceTree = "<group>"; };
 		D4FD26B1D2F609DB19EF5318 /* MediaItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaItem.swift; sourceTree = "<group>"; };
 		DD11EE22FF33AA44BB55CC11 /* SubtitleCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleCodecTests.swift; sourceTree = "<group>"; };
+		EE11FF22AA33BB44CC55DD11 /* PlayerSubtitlePrefetchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerSubtitlePrefetchTests.swift; sourceTree = "<group>"; };
 		E19F883EC3D60DD0C901CF03 /* MockStreamRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockStreamRepository.swift; sourceTree = "<group>"; };
 		E322FC471FB1AE6D169C9BE7 /* TorrentioResponses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentioResponses.swift; sourceTree = "<group>"; };
 		0A1B2C3D4E5F6A7B8C9D0E21 /* OpenSubtitlesModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSubtitlesModels.swift; sourceTree = "<group>"; };
@@ -463,6 +465,7 @@
 			children = (
 				BB11CC22DD33EE44FF55AA14 /* TrackManagerTests.swift */,
 				DD11EE22FF33AA44BB55CC11 /* SubtitleCodecTests.swift */,
+				EE11FF22AA33BB44CC55DD11 /* PlayerSubtitlePrefetchTests.swift */,
 			);
 			path = Presentation;
 			sourceTree = "<group>";
@@ -912,6 +915,7 @@
 				AA22BB33CC44DD55EE66FF08 /* FilterLogicTests.swift in Sources */,
 				BB11CC22DD33EE44FF55AA04 /* TrackManagerTests.swift in Sources */,
 				DD11EE22FF33AA44BB55CC01 /* SubtitleCodecTests.swift in Sources */,
+				EE11FF22AA33BB44CC55DD01 /* PlayerSubtitlePrefetchTests.swift in Sources */,
 				0A1B2C3D4E5F6A7B8C9D0E22 /* OpenSubtitlesClientTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
