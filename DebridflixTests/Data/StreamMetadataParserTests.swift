@@ -125,4 +125,28 @@ struct StreamMetadataParserTests {
         #expect(metadata.languages.contains("ES"))
         #expect(!metadata.languages.contains("PT"))
     }
+
+    // MARK: - Server-Side Annotation Parsing
+
+    @Test func parsesServerSideAnnotationWithPortugueseFlag() {
+        let title = "Avatar.Fogo.e.Cinzas.2025.WEB-DL.2160p.HDR.x265.DUAL.7.1-SF\n👤 318 💾 35.48 GB ⚙️ Comando\nDual Audio / 🇬🇧 / 🇵🇹"
+        let metadata = StreamMetadataParser.parse(title: title)
+        #expect(metadata.languages.contains("PT"))
+        #expect(metadata.languages.contains("EN"))
+        #expect(metadata.languages.contains("DUAL"))
+    }
+
+    @Test func parsesMultiAudioAnnotationWithFrenchFlag() {
+        let title = "Avatar.Fire.and.Ash.2025.MULTi.FRENCH.HDR.DV.2160p.WEB.H265-SUPPLY\n👤 27 💾 35.48 GB ⚙️ ThePirateBay\nMulti Audio / 🇫🇷"
+        let metadata = StreamMetadataParser.parse(title: title)
+        #expect(metadata.languages.contains("MULTI"))
+        #expect(metadata.languages.contains("FR"))
+    }
+
+    @Test func parsesDualAnnotationWithoutFlagsDetectsOnlyDual() {
+        let title = "Avatar.Fire.and.Ash.2025.2160p.WEBSCREENER.H.265.Dual.YG\n👤 499 💾 20.15 GB ⚙️ ThePirateBay\nDual Audio"
+        let metadata = StreamMetadataParser.parse(title: title)
+        #expect(metadata.languages.contains("DUAL"))
+        #expect(!metadata.languages.contains("PT"))
+    }
 }
