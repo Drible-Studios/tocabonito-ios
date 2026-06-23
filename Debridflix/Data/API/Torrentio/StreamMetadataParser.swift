@@ -97,12 +97,24 @@ enum StreamMetadataParser {
             langs.append("DUAL")
         }
 
+        if lower.contains("multi") && !langs.contains("MULTI") {
+            langs.append("MULTI")
+        }
+
         let subIndex = lower.range(of: "sub")?.lowerBound ?? lower.endIndex
         let audioSection = String(lower[lower.startIndex..<subIndex])
 
         for (pattern, code) in textToLanguage {
             if audioSection.contains(pattern) && !langs.contains(code) {
                 langs.append(code)
+            }
+        }
+
+        if !langs.contains("PT") {
+            if audioSection.contains("dublado") || audioSection.contains("nacional") ||
+               audioSection.contains("pt-br") || audioSection.contains("pt_br") ||
+               audioSection.contains("ptbr") {
+                langs.append("PT")
             }
         }
 

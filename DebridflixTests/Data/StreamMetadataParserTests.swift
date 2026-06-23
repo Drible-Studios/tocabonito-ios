@@ -92,4 +92,37 @@ struct StreamMetadataParserTests {
         let metadata = StreamMetadataParser.parse(title: title)
         #expect(metadata.source == "TS")
     }
+
+    @Test func parsesDubladoAsPortuguese() {
+        let title = "Avatar.Fire.And.Ash.2025.1080p.WEBRip.Dublado.mkv\n👤 67 💾 5.86 GB ⚙️ Comando\n🇬🇧 / 🇵🇹"
+        let metadata = StreamMetadataParser.parse(title: title)
+        #expect(metadata.languages.contains("PT"))
+    }
+
+    @Test func parsesNacionalAsPortuguese() {
+        let title = "Deadpool.2024.1080p.WEB-DL.Nacional.x264\n👤 50 💾 3.2 GB ⚙️ Comando"
+        let metadata = StreamMetadataParser.parse(title: title)
+        #expect(metadata.languages.contains("PT"))
+    }
+
+    @Test func parsesPtBrPattern() {
+        let title = "Deadpool.e.Wolverine.720p.MP4.WEB-DL.Dublado.pt_BR\n👤 30 💾 2.1 GB ⚙️ BluDV"
+        let metadata = StreamMetadataParser.parse(title: title)
+        #expect(metadata.languages.contains("PT"))
+    }
+
+    @Test func parsesMultiAudioTag() {
+        let title = "Avatar.Fire.And.Ash.2025.2160p.WEB-DL.MULTi.DDP5.1.Atmos.H265-BTM\n👤 86 💾 43.62 GB ⚙️ ThePirateBay\nMulti Audio"
+        let metadata = StreamMetadataParser.parse(title: title)
+        #expect(metadata.languages.contains("MULTI"))
+    }
+
+    @Test func parsesDualWithoutPtDoesNotAddPt() {
+        let title = "Deadpool.2024.DUAL-AUDiO.SPA-ENG.1080p.HDTS.H.264-DMnT\n👤 8 💾 9.31 GB ⚙️ TorrentGalaxy\nDual Audio / 🇬🇧 / 🇪🇸"
+        let metadata = StreamMetadataParser.parse(title: title)
+        #expect(metadata.languages.contains("DUAL"))
+        #expect(metadata.languages.contains("EN"))
+        #expect(metadata.languages.contains("ES"))
+        #expect(!metadata.languages.contains("PT"))
+    }
 }
