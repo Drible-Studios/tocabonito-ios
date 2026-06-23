@@ -369,19 +369,9 @@ final class PlayerViewModel: @unchecked Sendable {
             audioTracks = trackManager.availableAudioTracks(for: vlc)
             subtitleTracks = trackManager.availableSubtitleTracks(for: vlc)
             if !externalSubtitleTracks.isEmpty {
-                let embeddedEnd = subtitleTracks.count - externalSubtitleTracks.count
-                if embeddedEnd >= 0 && subtitleTracks.count > embeddedEnd {
-                    for i in embeddedEnd..<subtitleTracks.count {
-                        let extIdx = i - embeddedEnd
-                        if extIdx < externalSubtitleTracks.count {
-                            subtitleTracks[i] = SubtitleTrack(
-                                index: subtitleTracks[i].index,
-                                name: externalSubtitleTracks[extIdx].name,
-                                languageCode: externalSubtitleTracks[extIdx].languageCode,
-                                codec: "srt"
-                            )
-                        }
-                    }
+                let embeddedOnly = subtitleTracks
+                subtitleTracks = embeddedOnly + externalSubtitleTracks.filter { ext in
+                    !embeddedOnly.contains(where: { $0.index == ext.index })
                 }
             }
             logger.info("▶️ detectTracks VLC: \(self.audioTracks.count) audio, \(self.subtitleTracks.count) subtitle")
@@ -576,78 +566,6 @@ final class PlayerViewModel: @unchecked Sendable {
             !vlcTracksAfterLoad.contains(where: { $0.index == ext.index })
         }
         logger.info("🔤 Total subtitle tracks now: \(self.subtitleTracks.count) (\(externalTracks.count) external)")
-    }
-
-    private func mapToStremioLanguageCode(_ code: String) -> String {
-        switch code.lowercased() {
-        case "pt", "por": return "pob"
-        case "en", "eng": return "eng"
-        case "es", "spa": return "spa"
-        case "fr", "fra", "fre": return "fre"
-        case "de", "deu", "ger": return "ger"
-        case "it", "ita": return "ita"
-        case "ru", "rus": return "rus"
-        case "ja", "jpn": return "jpn"
-        case "ko", "kor": return "kor"
-        case "zh", "zho", "chi": return "zho"
-        case "nl", "nld", "dut": return "nld"
-        case "pl", "pol": return "pol"
-        case "tr", "tur": return "tur"
-        default: return code.lowercased()
-        }
-    }
-
-    private func stremioLanguageName(_ code: String) -> String {
-        switch code {
-        case "pob": return "Português (BR)"
-        case "por": return "Português"
-        case "eng": return "English"
-        case "spa": return "Español"
-        case "fre": return "Français"
-        case "ger": return "Deutsch"
-        case "ita": return "Italiano"
-        case "rus": return "Русский"
-        case "jpn": return "日本語"
-        case "kor": return "한국어"
-        case "zho": return "中文"
-        case "nld": return "Nederlands"
-        case "pol": return "Polski"
-        case "tur": return "Türkçe"
-        case "ara": return "العربية"
-        case "dan": return "Dansk"
-        case "swe": return "Svenska"
-        case "nor": return "Norsk"
-        case "fin": return "Suomi"
-        case "ron": return "Română"
-        case "hrv": return "Hrvatski"
-        case "cze": return "Čeština"
-        case "ind": return "Indonesia"
-        case "vie": return "Tiếng Việt"
-        case "tha": return "ไทย"
-        case "heb": return "עברית"
-        default: return code.uppercased()
-        }
-    }
-
-    private func stremioToISO(_ code: String) -> String {
-        switch code {
-        case "pob": return "pt"
-        case "por": return "pt"
-        case "eng": return "en"
-        case "spa": return "es"
-        case "fre": return "fr"
-        case "ger": return "de"
-        case "ita": return "it"
-        case "rus": return "ru"
-        case "jpn": return "ja"
-        case "kor": return "ko"
-        case "zho": return "zh"
-        case "nld": return "nl"
-        case "pol": return "pl"
-        case "tur": return "tr"
-        case "ara": return "ar"
-        default: return code
-        }
     }
 
     func selectAudioTrack(_ track: AudioTrack) {
