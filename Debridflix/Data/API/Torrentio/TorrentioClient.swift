@@ -9,7 +9,7 @@ final class TorrentioClient: Sendable {
     private let baseURL: String
 
     init(realDebridApiKey: String, baseURL: String = "https://torrentio.strem.fun", httpClient: HTTPClient = HTTPClient()) {
-        self.configPath = "providers=yts,eztv,rarbg,1337x,thepiratebay,kickasstorrents,torrentgalaxy,magnetdl,horriblesubs,nyaasi,tokyotosho,anidex,nekobt,rutor|language=portuguese|realdebrid=\(realDebridApiKey)"
+        self.configPath = "providers=yts,eztv,rarbg,1337x,thepiratebay,kickasstorrents,torrentgalaxy,magnetdl,horriblesubs,nyaasi,tokyotosho,anidex,nekobt,rutor,comando,bludv,micoleaodublado|language=portuguese|realdebrid=\(realDebridApiKey)"
         self.baseURL = baseURL
         self.httpClient = httpClient
     }
