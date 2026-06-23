@@ -41,6 +41,8 @@ final class PlayerViewModel: @unchecked Sendable {
     var showTrackSelection = false
     var tracksDetected = false
     let trackManager = TrackManager()
+    private var externalSubtitlesLoaded = false
+    private var externalSubtitleTracks: [SubtitleTrack] = []
 
     private var timeObserver: Any?
     private var statusObserver: NSKeyValueObservation?
@@ -281,6 +283,22 @@ final class PlayerViewModel: @unchecked Sendable {
             logger.info("▶️ detectTracks VLC raw: audioNames=\(rawAudioNames) audioIndexes=\(rawAudioIndexes)")
             audioTracks = trackManager.availableAudioTracks(for: vlc)
             subtitleTracks = trackManager.availableSubtitleTracks(for: vlc)
+            if !externalSubtitleTracks.isEmpty {
+                let embeddedEnd = subtitleTracks.count - externalSubtitleTracks.count
+                if embeddedEnd >= 0 && subtitleTracks.count > embeddedEnd {
+                    for i in embeddedEnd..<subtitleTracks.count {
+                        let extIdx = i - embeddedEnd
+                        if extIdx < externalSubtitleTracks.count {
+                            subtitleTracks[i] = SubtitleTrack(
+                                index: subtitleTracks[i].index,
+                                name: externalSubtitleTracks[extIdx].name,
+                                languageCode: externalSubtitleTracks[extIdx].languageCode,
+                                codec: "srt"
+                            )
+                        }
+                    }
+                }
+            }
             logger.info("▶️ detectTracks VLC: \(self.audioTracks.count) audio, \(self.subtitleTracks.count) subtitle")
             for track in audioTracks {
                 logger.info("▶️   audio: idx=\(track.index) name=\(track.name) lang=\(track.languageCode ?? "nil")")
@@ -354,6 +372,9 @@ final class PlayerViewModel: @unchecked Sendable {
     }
 
     private func fetchExternalSubtitlesIfNeeded() async {
+        guard !externalSubtitlesLoaded else { return }
+        externalSubtitlesLoaded = true
+
         let imdbId = resolvedImdbId ?? mediaItem.imdbId
         guard imdbId.hasPrefix("tt") else {
             logger.info("🔤 No IMDB ID available (got '\(imdbId)'), skipping external subtitle fetch")
@@ -448,8 +469,10 @@ final class PlayerViewModel: @unchecked Sendable {
                         self.subtitleTracks[i] = renamed
                     }
                 }
+                self.externalSubtitleTracks = Array(self.subtitleTracks[embeddedCount...])
             } else {
                 self.subtitleTracks.append(contentsOf: externalTracks)
+                self.externalSubtitleTracks = externalTracks
             }
             logger.info("🔤 Total subtitle tracks now: \(self.subtitleTracks.count)")
         } catch {
