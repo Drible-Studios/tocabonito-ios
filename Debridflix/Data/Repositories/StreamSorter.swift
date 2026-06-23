@@ -11,6 +11,10 @@ enum StreamSorter {
             let bPt = hasPtAudio(b.metadata.languages)
             if aPt != bPt { return aPt }
 
+            let aSource = sourceOrder(a.metadata.source)
+            let bSource = sourceOrder(b.metadata.source)
+            if aSource != bSource { return aSource < bSource }
+
             let aTier = a.playabilityTier(fileExtension: "mkv")
             let bTier = b.playabilityTier(fileExtension: "mkv")
             if aTier != bTier { return aTier < bTier }
@@ -30,6 +34,17 @@ enum StreamSorter {
         case "720p": return 2
         case "480p": return 3
         default: return 4
+        }
+    }
+
+    private static func sourceOrder(_ source: String?) -> Int {
+        switch source {
+        case "BluRay": return 0
+        case "WEB-DL": return 1
+        case "WEBRip": return 2
+        case "TS": return 4
+        case "CAM": return 5
+        default: return 3
         }
     }
 }
