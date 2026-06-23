@@ -167,10 +167,20 @@ struct DetailView: View {
                     .tint(DebridflixTheme.Colors.textSecondary)
                     .padding(.horizontal, DebridflixTheme.Spacing.lg)
             } else if !viewModel.streams.isEmpty {
-                Text("Available Streams")
-                    .font(DebridflixTheme.Fonts.sectionTitle)
-                    .foregroundStyle(DebridflixTheme.Colors.textPrimary)
-                    .padding(.horizontal, DebridflixTheme.Spacing.lg)
+                HStack {
+                    Text("Available Streams")
+                        .font(DebridflixTheme.Fonts.sectionTitle)
+                        .foregroundStyle(DebridflixTheme.Colors.textPrimary)
+
+                    NavigationLink {
+                        FormatGuideView()
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: 14))
+                            .foregroundStyle(DebridflixTheme.Colors.textTertiary)
+                    }
+                }
+                .padding(.horizontal, DebridflixTheme.Spacing.lg)
 
                 qualityFilter
 
