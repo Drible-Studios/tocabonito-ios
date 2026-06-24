@@ -76,19 +76,6 @@ struct MainTabView: View {
                 )
             }
         }
-        .sheet(isPresented: $coordinator.showingSettings) {
-            SettingsView(onDismiss: { coordinator.dismissSettings() })
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    coordinator.showSettings()
-                } label: {
-                    Image(systemName: "gearshape")
-                        .foregroundStyle(DebridflixTheme.Colors.textPrimary)
-                }
-            }
-        }
     }
 
     // MARK: - Tab Contents
@@ -103,6 +90,16 @@ struct MainTabView: View {
         )
         .navigationTitle("Debridflix")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    coordinator.navigateToSettings()
+                } label: {
+                    Image(systemName: "person.circle")
+                        .foregroundStyle(DebridflixTheme.Colors.textPrimary)
+                }
+            }
+        }
     }
 
     private var searchContent: some View {
@@ -147,6 +144,8 @@ struct MainTabView: View {
             )
         case .player:
             EmptyView()
+        case .settings:
+            SettingsView()
         }
     }
 

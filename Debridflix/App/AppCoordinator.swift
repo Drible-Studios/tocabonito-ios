@@ -14,6 +14,7 @@ enum AppTab: Hashable {
 enum AppRoute: Hashable, Identifiable {
     case detail(MediaItem)
     case player(streamOption: StreamOption, mediaItem: MediaItem, episodeId: String?)
+    case settings
 
     var id: String {
         switch self {
@@ -21,6 +22,8 @@ enum AppRoute: Hashable, Identifiable {
             return "detail_\(item.id)"
         case .player(let streamOption, let mediaItem, let episodeId):
             return "player_\(streamOption.id)_\(mediaItem.id)_\(episodeId ?? "")"
+        case .settings:
+            return "settings"
         }
     }
 
@@ -30,6 +33,8 @@ enum AppRoute: Hashable, Identifiable {
             return a.id == b.id
         case (.player(let so1, let mi1, let ep1), .player(let so2, let mi2, let ep2)):
             return so1.id == so2.id && mi1.id == mi2.id && ep1 == ep2
+        case (.settings, .settings):
+            return true
         default:
             return false
         }
@@ -45,6 +50,8 @@ enum AppRoute: Hashable, Identifiable {
             hasher.combine(streamOption.id)
             hasher.combine(mediaItem.id)
             hasher.combine(episodeId)
+        case .settings:
+            hasher.combine("settings")
         }
     }
 }
@@ -57,11 +64,12 @@ final class AppCoordinator {
     var searchPath = NavigationPath()
     var downloadsPath = NavigationPath()
     var myListPath = NavigationPath()
-    var showingSettings: Bool
     var playerRoute: AppRoute?
 
     init() {
-        self.showingSettings = !SettingsViewModel.keysAreConfigured
+        if !SettingsViewModel.keysAreConfigured {
+            homePath.append(AppRoute.settings)
+        }
     }
 
     func navigateToDetail(_ item: MediaItem) {
@@ -97,11 +105,8 @@ final class AppCoordinator {
         playerRoute = nil
     }
 
-    func showSettings() {
-        showingSettings = true
-    }
-
-    func dismissSettings() {
-        showingSettings = false
+    func navigateToSettings() {
+        homePath.append(AppRoute.settings)
+        selectedTab = .home
     }
 }
