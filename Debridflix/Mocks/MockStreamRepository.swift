@@ -1,9 +1,17 @@
 import Foundation
 
-final class MockStreamRepository: StreamRepository, Sendable {
+final class MockStreamRepository: StreamRepository, @unchecked Sendable {
+    enum ResolveMode: Sendable {
+        case success
+        case failure(Error)
+        case delay(TimeInterval)
+    }
+
+    var resolveMode: ResolveMode = .success
+    var resolveCallCount = 0
+
     func availableStreams(imdbId: String, type: MediaType, season: Int?, episode: Int?) async throws -> [StreamOption] {
-        try await Task.sleep(for: .milliseconds(500))
-        return [
+        [
             StreamOption(
                 title: "Mock.1080p.BluRay.x264",
                 quality: "1080p",
@@ -29,14 +37,29 @@ final class MockStreamRepository: StreamRepository, Sendable {
     }
 
     func resolveStream(option: StreamOption) async throws -> StreamLink {
-        try await Task.sleep(for: .milliseconds(500))
-        return StreamLink(
-            id: "mock-stream-\(option.id)",
-            fileName: "mock_video.mp4",
-            fileSize: 2_500_000_000,
-            hlsURL: URL(string: "https://devstreaming-cdn.apple.com/videos/streaming/examples/adv_dv_atmos/main.m3u8"),
-            directURL: URL(string: "https://devstreaming-cdn.apple.com/videos/streaming/examples/adv_dv_atmos/main.m3u8")!,
-            quality: .full
-        )
+        resolveCallCount += 1
+        switch resolveMode {
+        case .success:
+            return StreamLink(
+                id: "mock-stream-\(option.id)",
+                fileName: "mock_video.mp4",
+                fileSize: 2_500_000_000,
+                hlsURL: nil,
+                directURL: URL(string: "https://example.com/download/mock_video.mp4")!,
+                quality: .full
+            )
+        case .failure(let error):
+            throw error
+        case .delay(let interval):
+            try await Task.sleep(for: .seconds(interval))
+            return StreamLink(
+                id: "mock-stream-\(option.id)",
+                fileName: "mock_video.mp4",
+                fileSize: 2_500_000_000,
+                hlsURL: nil,
+                directURL: URL(string: "https://example.com/download/mock_video.mp4")!,
+                quality: .full
+            )
+        }
     }
 }
