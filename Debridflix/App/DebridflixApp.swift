@@ -16,7 +16,7 @@ struct DebridflixApp: App {
             print("⚠️ AVAudioSession setup failed: \(error)")
         }
 
-        let schema = Schema([FavoriteItem.self, WatchProgressRecord.self])
+        let schema = Schema([FavoriteItem.self, WatchProgressRecord.self, DownloadRecord.self])
         let configuration = ModelConfiguration(isStoredInMemoryOnly: false)
         let container: ModelContainer
         do {
@@ -28,14 +28,22 @@ struct DebridflixApp: App {
 
         let tmdbKey = UserDefaults.standard.string(forKey: SettingsViewModel.tmdbApiKeyKey) ?? ""
         let rdKey = UserDefaults.standard.string(forKey: SettingsViewModel.realDebridApiKeyKey) ?? ""
+        let depContainer: DependencyContainer
         if !tmdbKey.isEmpty && !rdKey.isEmpty {
-            self.dependencyContainer = DependencyContainer.live(
+            depContainer = DependencyContainer.live(
                 tmdbApiKey: tmdbKey,
                 realDebridApiKey: rdKey,
                 modelContainer: container
             )
         } else {
-            self.dependencyContainer = DependencyContainer.mock(modelContainer: container)
+            depContainer = DependencyContainer.mock(modelContainer: container)
+        }
+        self.dependencyContainer = depContainer
+
+        Task {
+            await depContainer.downloadManager.setupSession(streamRepo: depContainer.streamRepository)
+            await depContainer.downloadManager.reconnectBackgroundSession()
+            await depContainer.downloadManager.handleStalledRecords()
         }
     }
 

@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import SwiftData
 import os
@@ -19,19 +20,28 @@ final class DependencyContainer: DependencyContaining {
     let favoritesRepository: any FavoritesRepository
     let progressRepository: any ProgressRepository
     let openSubtitlesClient: OpenSubtitlesClient
+    let downloadRepository: any DownloadRepository
+    let fileStorageRepository: any FileStorageRepository
+    let downloadManager: DownloadManager
 
     init(
         catalogRepository: any CatalogRepository,
         streamRepository: any StreamRepository,
         favoritesRepository: any FavoritesRepository,
         progressRepository: any ProgressRepository,
-        openSubtitlesClient: OpenSubtitlesClient
+        openSubtitlesClient: OpenSubtitlesClient,
+        downloadRepository: any DownloadRepository,
+        fileStorageRepository: any FileStorageRepository,
+        downloadManager: DownloadManager
     ) {
         self.catalogRepository = catalogRepository
         self.streamRepository = streamRepository
         self.favoritesRepository = favoritesRepository
         self.progressRepository = progressRepository
         self.openSubtitlesClient = openSubtitlesClient
+        self.downloadRepository = downloadRepository
+        self.fileStorageRepository = fileStorageRepository
+        self.downloadManager = downloadManager
     }
 
     static func live(
@@ -54,12 +64,27 @@ final class DependencyContainer: DependencyContaining {
         let favoritesRepo = SwiftDataFavoritesRepository(modelContainer: modelContainer)
         let progressRepo = SwiftDataProgressRepository(modelContainer: modelContainer)
 
+        let downloadRepository = SwiftDataDownloadRepository(modelContainer: modelContainer)
+        let fileStorageRepository = LocalFileStorageRepository()
+        let networkObserver = NetworkObserver()
+        let rateLimiter = RDRateLimiter(maxTokens: 10, refillInterval: 60)
+        let downloadManager = DownloadManager(
+            downloadRepo: downloadRepository,
+            fileStorage: fileStorageRepository,
+            verifier: AVAssetIntegrityVerifier(),
+            networkObserver: networkObserver,
+            rateLimiter: rateLimiter
+        )
+
         return DependencyContainer(
             catalogRepository: catalogRepo,
             streamRepository: streamRepo,
             favoritesRepository: favoritesRepo,
             progressRepository: progressRepo,
-            openSubtitlesClient: osClient
+            openSubtitlesClient: osClient,
+            downloadRepository: downloadRepository,
+            fileStorageRepository: fileStorageRepository,
+            downloadManager: downloadManager
         )
     }
 
@@ -67,12 +92,25 @@ final class DependencyContainer: DependencyContaining {
         let favoritesRepo = SwiftDataFavoritesRepository(modelContainer: modelContainer)
         let progressRepo = SwiftDataProgressRepository(modelContainer: modelContainer)
 
+        let downloadRepository = MockDownloadRepository()
+        let fileStorageRepository = MockFileStorageRepository()
+        let downloadManager = DownloadManager(
+            downloadRepo: downloadRepository,
+            fileStorage: fileStorageRepository,
+            verifier: AVAssetIntegrityVerifier(),
+            networkObserver: NetworkObserver(),
+            rateLimiter: RDRateLimiter(maxTokens: 100, refillInterval: 1)
+        )
+
         return DependencyContainer(
             catalogRepository: MockCatalogRepository(),
             streamRepository: MockStreamRepository(),
             favoritesRepository: favoritesRepo,
             progressRepository: progressRepo,
-            openSubtitlesClient: OpenSubtitlesClient(apiKey: "", httpClient: HTTPClient())
+            openSubtitlesClient: OpenSubtitlesClient(apiKey: "", httpClient: HTTPClient()),
+            downloadRepository: downloadRepository,
+            fileStorageRepository: fileStorageRepository,
+            downloadManager: downloadManager
         )
     }
 }
