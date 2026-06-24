@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 
 @Model
-final class DownloadRecord {
+final class DownloadRecord: @unchecked Sendable {
     @Attribute(.unique) var downloadId: String
 
     var mediaId: String
