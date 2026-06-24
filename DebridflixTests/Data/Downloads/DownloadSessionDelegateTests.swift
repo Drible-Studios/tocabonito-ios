@@ -101,4 +101,48 @@ struct DownloadSessionDelegateTests {
         let ids = await tracker.errorIds
         #expect(ids.isEmpty)
     }
+
+    // MARK: - Regression: Reconnection formats
+
+    @Test func oldFormatTaskDescriptionAutoRegisters() async {
+        let (delegate, tracker) = makeDelegate()
+        let config = URLSessionConfiguration.ephemeral
+        let session = URLSession(configuration: config)
+        let task = session.downloadTask(with: URL(string: "https://example.com/file.mkv")!)
+        task.taskDescription = "tt1757678|"
+
+        delegate.urlSession(session, downloadTask: task, didWriteData: 100, totalBytesWritten: 500, totalBytesExpectedToWrite: 1000)
+
+        try? await Task.sleep(for: .milliseconds(100))
+        let ids = await tracker.progressIds
+        #expect(ids.contains("tt1757678|"))
+    }
+
+    @Test func newFormatTaskDescriptionAutoRegisters() async {
+        let (delegate, tracker) = makeDelegate()
+        let config = URLSessionConfiguration.ephemeral
+        let session = URLSession(configuration: config)
+        let task = session.downloadTask(with: URL(string: "https://example.com/file.mkv")!)
+        task.taskDescription = "tt1757678_movie_deadbeefhash123"
+
+        delegate.urlSession(session, downloadTask: task, didWriteData: 200, totalBytesWritten: 1000, totalBytesExpectedToWrite: 5000)
+
+        try? await Task.sleep(for: .milliseconds(100))
+        let ids = await tracker.progressIds
+        #expect(ids.contains("tt1757678_movie_deadbeefhash123"))
+    }
+
+    @Test func emptyTaskDescriptionIgnored() async {
+        let (delegate, tracker) = makeDelegate()
+        let config = URLSessionConfiguration.ephemeral
+        let session = URLSession(configuration: config)
+        let task = session.downloadTask(with: URL(string: "https://example.com/file.mkv")!)
+        task.taskDescription = ""
+
+        delegate.urlSession(session, downloadTask: task, didWriteData: 100, totalBytesWritten: 100, totalBytesExpectedToWrite: 1000)
+
+        try? await Task.sleep(for: .milliseconds(100))
+        let ids = await tracker.progressIds
+        #expect(ids.isEmpty)
+    }
 }
