@@ -1,10 +1,12 @@
 import SwiftUI
+import LocalAuthentication
 
 struct SettingsView: View {
     @State private var viewModel = SettingsViewModel()
     var onDismiss: (() -> Void)?
 
     @State private var showResetConfirmation = false
+    @State private var revealedKeys: Set<String> = []
 
     var body: some View {
         Form {
@@ -189,19 +191,8 @@ struct SettingsView: View {
             header: Text("API Keys"),
             footer: Text("Keys are stored locally on this device.")
         ) {
-            VStack(alignment: .leading, spacing: DebridflixTheme.Spacing.xs) {
-                Text("TMDB API Key")
-                    .font(DebridflixTheme.Fonts.caption)
-                    .foregroundStyle(DebridflixTheme.Colors.textSecondary)
-                SecureField("TMDB API Key", text: $viewModel.tmdbApiKey)
-            }
-
-            VStack(alignment: .leading, spacing: DebridflixTheme.Spacing.xs) {
-                Text("Real-Debrid API Key")
-                    .font(DebridflixTheme.Fonts.caption)
-                    .foregroundStyle(DebridflixTheme.Colors.textSecondary)
-                SecureField("Real-Debrid API Key", text: $viewModel.realDebridApiKey)
-            }
+            maskedKeyRow(label: "TMDB API Key", key: "tmdb", value: $viewModel.tmdbApiKey)
+            maskedKeyRow(label: "Real-Debrid API Key", key: "rd", value: $viewModel.realDebridApiKey)
 
             HStack {
                 Button {
@@ -234,29 +225,74 @@ struct SettingsView: View {
             }
 
             DisclosureGroup("OpenSubtitles (Optional)") {
-                VStack(alignment: .leading, spacing: DebridflixTheme.Spacing.xs) {
-                    Text("API Key")
-                        .font(DebridflixTheme.Fonts.caption)
-                        .foregroundStyle(DebridflixTheme.Colors.textSecondary)
-                    SecureField("OpenSubtitles API Key", text: $viewModel.openSubtitlesApiKey)
-                }
-
-                VStack(alignment: .leading, spacing: DebridflixTheme.Spacing.xs) {
-                    Text("Username")
-                        .font(DebridflixTheme.Fonts.caption)
-                        .foregroundStyle(DebridflixTheme.Colors.textSecondary)
-                    SecureField("OpenSubtitles Username", text: $viewModel.openSubtitlesUsername)
-                }
-
-                VStack(alignment: .leading, spacing: DebridflixTheme.Spacing.xs) {
-                    Text("Password")
-                        .font(DebridflixTheme.Fonts.caption)
-                        .foregroundStyle(DebridflixTheme.Colors.textSecondary)
-                    SecureField("OpenSubtitles Password", text: $viewModel.openSubtitlesPassword)
-                }
+                maskedKeyRow(label: "API Key", key: "osub_key", value: $viewModel.openSubtitlesApiKey)
+                maskedKeyRow(label: "Username", key: "osub_user", value: $viewModel.openSubtitlesUsername)
+                maskedKeyRow(label: "Password", key: "osub_pass", value: $viewModel.openSubtitlesPassword)
             }
 
             Button("Save Keys") { viewModel.saveKeys() }
+        }
+    }
+
+    @ViewBuilder
+    private func maskedKeyRow(label: String, key: String, value: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: DebridflixTheme.Spacing.xs) {
+            Text(label)
+                .font(DebridflixTheme.Fonts.caption)
+                .foregroundStyle(DebridflixTheme.Colors.textSecondary)
+
+            if revealedKeys.contains(key) {
+                HStack {
+                    TextField(label, text: value)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    Button {
+                        revealedKeys.remove(key)
+                    } label: {
+                        Image(systemName: "eye.slash")
+                            .foregroundStyle(DebridflixTheme.Colors.textSecondary)
+                    }
+                }
+            } else {
+                HStack {
+                    Text(maskedValue(value.wrappedValue))
+                        .foregroundStyle(DebridflixTheme.Colors.textPrimary)
+                        .lineLimit(1)
+                    Spacer()
+                    Button {
+                        authenticateToReveal(key: key)
+                    } label: {
+                        Image(systemName: "eye")
+                            .foregroundStyle(DebridflixTheme.Colors.textSecondary)
+                    }
+                }
+            }
+        }
+    }
+
+    private func maskedValue(_ value: String) -> String {
+        guard !value.isEmpty else { return "Not set" }
+        if value.count <= 8 {
+            return String(repeating: "\u{2022}", count: value.count)
+        }
+        let prefix = String(value.prefix(4))
+        let suffix = String(value.suffix(4))
+        return "\(prefix)\u{2022}\u{2022}\u{2022}\u{2022}\(suffix)"
+    }
+
+    private func authenticateToReveal(key: String) {
+        let context = LAContext()
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            revealedKeys.insert(key)
+            return
+        }
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Reveal API key") { success, _ in
+            if success {
+                DispatchQueue.main.async {
+                    revealedKeys.insert(key)
+                }
+            }
         }
     }
 
