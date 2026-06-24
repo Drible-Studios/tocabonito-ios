@@ -82,6 +82,41 @@ struct DetailViewModelDownloadTests {
         #expect(vm.streamDownloadStates[largeStream.id] == nil)
     }
 
+    // MARK: - Settings threshold integration
+
+    @Test func requestDownloadUsesSettingsThreshold() async {
+        // Set threshold to 1 GB so the 1.2 GB smallStream triggers the alert
+        UserDefaults.standard.set(Int64(1_073_741_824), forKey: SettingsViewModel.largeDownloadWarningBytesKey)
+        defer { UserDefaults.standard.removeObject(forKey: SettingsViewModel.largeDownloadWarningBytesKey) }
+
+        let (vm, _, _) = await makeViewModel()
+        vm.requestDownload(stream: smallStream) // 1.2 GB > 1 GB threshold
+
+        #expect(vm.showLargeDownloadAlert == true)
+        #expect(vm.pendingLargeDownload != nil)
+    }
+
+    @Test func requestDownloadNeverWarnsWhenThresholdIsZero() async {
+        // Threshold == 0 means "Never warn"
+        UserDefaults.standard.set(Int64(0), forKey: SettingsViewModel.largeDownloadWarningBytesKey)
+        defer { UserDefaults.standard.removeObject(forKey: SettingsViewModel.largeDownloadWarningBytesKey) }
+
+        let hugeStream = StreamOption(
+            title: "Test 100GB",
+            quality: "4K",
+            size: "100 GB",
+            infoHash: "eee555fff666",
+            fileIndex: 0,
+            resolverURL: URL(string: "https://example.com/resolve")
+        )
+
+        let (vm, _, _) = await makeViewModel()
+        vm.requestDownload(stream: hugeStream)
+
+        #expect(vm.showLargeDownloadAlert == false)
+        #expect(vm.pendingLargeDownload == nil)
+    }
+
     // MARK: - Bug 5/6: Button shows correct state after resolution
 
     @Test func failedDownloadShowsErrorState() async {

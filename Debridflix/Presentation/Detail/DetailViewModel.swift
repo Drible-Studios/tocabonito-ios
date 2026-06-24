@@ -176,11 +176,10 @@ final class DetailViewModel {
         detailedItem ?? mediaItem
     }
 
-    private static let largeDownloadThreshold: Int64 = 5_368_709_120 // 5 GB
-
     func requestDownload(stream: StreamOption) {
         let sizeBytes = parseSizeToBytes(stream.size)
-        if sizeBytes > Self.largeDownloadThreshold {
+        let threshold = SettingsViewModel.largeDownloadThreshold
+        if threshold > 0 && sizeBytes > threshold {
             pendingLargeDownload = stream
             showLargeDownloadAlert = true
         } else {
