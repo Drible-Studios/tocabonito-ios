@@ -8,6 +8,7 @@ final class DetailViewModel {
     private let catalogRepository: any CatalogRepository
     private let streamRepository: any StreamRepository
     private let favoritesRepository: any FavoritesRepository
+    private let downloadManager: DownloadManager
 
     let mediaItem: MediaItem
     var detailedItem: MediaItem?
@@ -23,17 +24,21 @@ final class DetailViewModel {
     var isLoadingStreams = false
     var isLoading = true
     var errorMessage: String?
+    var downloadingStreamIds: Set<String> = []
+    var downloadStartedStreamId: String?
 
     init(
         mediaItem: MediaItem,
         catalogRepository: any CatalogRepository,
         streamRepository: any StreamRepository,
-        favoritesRepository: any FavoritesRepository
+        favoritesRepository: any FavoritesRepository,
+        downloadManager: DownloadManager
     ) {
         self.mediaItem = mediaItem
         self.catalogRepository = catalogRepository
         self.streamRepository = streamRepository
         self.favoritesRepository = favoritesRepository
+        self.downloadManager = downloadManager
     }
 
     func loadDetails() async {
@@ -164,5 +169,25 @@ final class DetailViewModel {
 
     var displayItem: MediaItem {
         detailedItem ?? mediaItem
+    }
+
+    func startDownload(stream: StreamOption) async {
+        let media = displayItem
+        let record = DownloadRecord.from(
+            stream: stream,
+            media: media,
+            episodeId: nil,
+            seasonNumber: nil,
+            episodeNumber: nil,
+            priority: .userInitiated,
+            allowedOnCellular: true
+        )
+        downloadingStreamIds.insert(stream.id)
+        do {
+            try await downloadManager.enqueue(record: record)
+            downloadStartedStreamId = stream.id
+        } catch {
+            logger.error("Download enqueue failed: \(error.localizedDescription)")
+        }
     }
 }

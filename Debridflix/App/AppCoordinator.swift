@@ -7,6 +7,7 @@ enum AppTab: Hashable {
     case home
     case explore
     case search
+    case downloads
     case myList
 }
 
@@ -54,6 +55,7 @@ final class AppCoordinator {
     var homePath = NavigationPath()
     var explorePath = NavigationPath()
     var searchPath = NavigationPath()
+    var downloadsPath = NavigationPath()
     var myListPath = NavigationPath()
     var showingSettings: Bool
     var playerRoute: AppRoute?
@@ -70,6 +72,8 @@ final class AppCoordinator {
             explorePath.append(AppRoute.detail(item))
         case .search:
             searchPath.append(AppRoute.detail(item))
+        case .downloads:
+            downloadsPath.append(AppRoute.detail(item))
         case .myList:
             myListPath.append(AppRoute.detail(item))
         }

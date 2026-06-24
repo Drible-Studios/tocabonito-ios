@@ -38,6 +38,15 @@ struct MainTabView: View {
                 }
             }
 
+            Tab("Downloads", systemImage: "arrow.down.circle", value: AppTab.downloads) {
+                NavigationStack(path: $coordinator.downloadsPath) {
+                    DownloadsView(viewModel: DownloadsViewModel(downloadManager: container.downloadManager))
+                        .navigationDestination(for: AppRoute.self) { route in
+                            destinationView(for: route)
+                        }
+                }
+            }
+
             Tab("My List", systemImage: "heart.fill", value: AppTab.myList) {
                 NavigationStack(path: $coordinator.myListPath) {
                     myListContent
@@ -129,7 +138,8 @@ struct MainTabView: View {
                     mediaItem: item,
                     catalogRepository: container.catalogRepository,
                     streamRepository: container.streamRepository,
-                    favoritesRepository: container.favoritesRepository
+                    favoritesRepository: container.favoritesRepository,
+                    downloadManager: container.downloadManager
                 ),
                 onPlay: { stream, allStreams, language, subtitleLanguage, imdbId in
                     coordinator.presentPlayer(streamOption: stream, mediaItem: item, allStreams: allStreams, preferredLanguage: language, preferredSubtitleLanguage: subtitleLanguage, resolvedImdbId: imdbId)

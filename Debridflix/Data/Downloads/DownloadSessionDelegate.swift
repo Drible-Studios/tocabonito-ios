@@ -28,9 +28,14 @@ final class DownloadSessionDelegate: NSObject, URLSessionDownloadDelegate, @unch
     }
 
     private func downloadId(for task: URLSessionTask) -> String? {
-        lock.withLock {
-            taskIdMap.object(forKey: task) as? String
+        if let mapped = lock.withLock({ taskIdMap.object(forKey: task) as? String }) {
+            return mapped
         }
+        if let desc = task.taskDescription, !desc.isEmpty {
+            lock.withLock { taskIdMap.setObject(desc as NSString, forKey: task) }
+            return desc
+        }
+        return nil
     }
 
     // MARK: - URLSessionDownloadDelegate
@@ -41,9 +46,10 @@ final class DownloadSessionDelegate: NSObject, URLSessionDownloadDelegate, @unch
         // CRITICAL: Must move file SYNCHRONOUSLY before this method returns.
         // iOS deletes the temp file immediately after this method returns.
         let ext = downloadTask.response?.suggestedFilename?.split(separator: ".").last.map(String.init) ?? "mkv"
-        let metadata = downloadTask.taskDescription?.split(separator: "|").map(String.init) ?? []
-        let mediaId = metadata.count > 0 ? metadata[0] : "unknown"
-        let episodeId: String? = metadata.count > 1 ? metadata[1] : nil
+        // downloadId format: mediaId_episodeOrMovie_infoHash
+        let parts = id.split(separator: "_", maxSplits: 2).map(String.init)
+        let mediaId = parts.count > 0 ? parts[0] : "unknown"
+        let episodeId: String? = (parts.count > 1 && parts[1] != "movie") ? parts[1] : nil
 
         let finalURL = fileStorage.allocate(downloadId: id, mediaId: mediaId, episodeId: episodeId, ext: ext)
         do {

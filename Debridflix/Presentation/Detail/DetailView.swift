@@ -420,6 +420,14 @@ struct DetailView: View {
                     .font(DebridflixTheme.Fonts.caption)
                     .foregroundStyle(DebridflixTheme.Colors.textSecondary)
 
+                Button {
+                    Task { await viewModel.startDownload(stream: stream) }
+                } label: {
+                    Image(systemName: viewModel.downloadingStreamIds.contains(stream.id) ? "checkmark.circle.fill" : "arrow.down.circle.fill")
+                        .foregroundStyle(viewModel.downloadingStreamIds.contains(stream.id) ? .green : DebridflixTheme.Colors.textSecondary)
+                }
+                .buttonStyle(.plain)
+
                 Image(systemName: "play.circle.fill")
                     .foregroundStyle(DebridflixTheme.Colors.accent)
             }

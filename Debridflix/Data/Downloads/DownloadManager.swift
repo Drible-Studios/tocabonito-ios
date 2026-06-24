@@ -1,5 +1,8 @@
 // Debridflix/Data/Downloads/DownloadManager.swift
 import Foundation
+import os
+
+private let logger = Logger(subsystem: "com.debridflix", category: "DownloadManager")
 
 actor DownloadManager {
     static let sessionIdentifier = "com.jeffujioka.Debridflix.downloads"
@@ -12,6 +15,7 @@ actor DownloadManager {
     private let rateLimiter: RDRateLimiter
     private var circuitBreaker = CircuitBreaker(threshold: 3, cooldown: 60)
 
+    private var streamRepo: (any StreamRepository)?
     private var urlSession: URLSession?
     private var sessionDelegate: DownloadSessionDelegate?
     private var activeTaskCount = 0
@@ -35,6 +39,7 @@ actor DownloadManager {
     // MARK: - Session Setup
 
     func setupSession(streamRepo: any StreamRepository) {
+        self.streamRepo = streamRepo
         let delegate = DownloadSessionDelegate(
             fileStorage: fileStorage,
             onProgress: { [weak self] id, written, total in
@@ -100,6 +105,15 @@ actor DownloadManager {
         }
     }
 
+    func remove(downloadId: String) async throws {
+        guard let record = await downloadRepo.get(downloadId: downloadId) else { return }
+        if let path = record.localFilePath {
+            let url = URL(fileURLWithPath: path)
+            try? fileStorage.delete(at: url)
+        }
+        try await downloadRepo.delete(downloadId: downloadId)
+    }
+
     func retry(downloadId: String) async throws {
         guard let record = await downloadRepo.get(downloadId: downloadId) else { return }
         try DownloadStateMachine.transition(from: record.state, to: .queued)
@@ -110,21 +124,57 @@ actor DownloadManager {
 
     func handleStalledRecords() async {
         let all = await downloadRepo.all()
+        var resetCount = 0
         for record in all where record.state == .resolving {
             try? await downloadRepo.updateState(downloadId: record.downloadId, state: .queued)
+            resetCount += 1
+        }
+        // Reset .downloading records that have no active URLSession task
+        let activeTasks = activeTaskCount
+        if activeTasks == 0 {
+            for record in all where record.state == .downloading {
+                try? await downloadRepo.updateState(downloadId: record.downloadId, state: .queued)
+                resetCount += 1
+            }
+        }
+        if resetCount > 0 {
+            logger.info("⬇️ Reset \(resetCount) stalled records to queued")
+            await processQueue()
         }
     }
 
     func reconnectBackgroundSession() async {
-        urlSession?.getTasksWithCompletionHandler { [self] _, _, downloadTasks in
-            Task {
-                await self.setActiveTaskCount(downloadTasks.count)
+        guard let session = urlSession, let delegate = sessionDelegate else { return }
+        let (_, _, downloadTasks) = await session.tasks
+        activeTaskCount = downloadTasks.count
+        logger.info("⬇️ reconnect: found \(downloadTasks.count) active background tasks")
+
+        let downloadingRecords = await downloadRepo.allActive().filter { $0.state == .downloading }
+        for task in downloadTasks {
+            if let desc = task.taskDescription, !desc.isEmpty {
+                // New format: taskDescription IS the downloadId
+                if downloadingRecords.contains(where: { $0.downloadId == desc }) {
+                    delegate.registerTask(task as! URLSessionDownloadTask, downloadId: desc)
+                    logger.info("⬇️ reconnect: matched task to \(desc)")
+                } else {
+                    // Old format: taskDescription was "mediaId|episodeId"
+                    let parts = desc.split(separator: "|").map(String.init)
+                    let mediaId = parts.first ?? ""
+                    if let record = downloadingRecords.first(where: { $0.mediaId == mediaId }) {
+                        delegate.registerTask(task as! URLSessionDownloadTask, downloadId: record.downloadId)
+                        logger.info("⬇️ reconnect: matched old-format task to \(record.downloadId)")
+                    }
+                }
             }
         }
     }
 
     func updateStreamingState(isStreaming: Bool) async {
         self.isStreaming = isStreaming
+    }
+
+    func allDownloads() async -> [DownloadItem] {
+        await downloadRepo.all().map { $0.toDownloadItem() }
     }
 
     func availableStorage(storageLimit: Int64) async -> Int64 {
@@ -151,6 +201,7 @@ actor DownloadManager {
     }
 
     private func processQueue() async {
+        guard streamRepo != nil, urlSession != nil else { return }
         guard activeTaskCount < effectiveMaxConcurrent else { return }
         let active = await downloadRepo.allActive()
         let queued = active.filter { $0.state == .queued }
@@ -164,9 +215,68 @@ actor DownloadManager {
     }
 
     private func startDownload(record: DownloadRecord) async {
-        try? await downloadRepo.updateState(downloadId: record.downloadId, state: .resolving)
-        // Resolution and actual download start will be implemented when StreamRepository is wired
-        // For now, the state machine and queue management are in place
+        let downloadId = record.downloadId
+        logger.info("⬇️ startDownload: \(downloadId)")
+        try? await downloadRepo.updateState(downloadId: downloadId, state: .resolving)
+
+        guard let streamRepo else {
+            logger.error("⬇️ streamRepo not configured")
+            try? await downloadRepo.updateError(downloadId: downloadId, failureCount: record.failureCount + 1, lastError: "Stream repository not configured")
+            try? await downloadRepo.updateState(downloadId: downloadId, state: .failed)
+            activeTaskCount = max(0, activeTaskCount - 1)
+            return
+        }
+
+        guard circuitBreaker.shouldAllow() else {
+            logger.warning("⬇️ circuit breaker open, requeueing \(downloadId)")
+            try? await downloadRepo.updateState(downloadId: downloadId, state: .queued)
+            activeTaskCount = max(0, activeTaskCount - 1)
+            return
+        }
+
+        do {
+            await rateLimiter.acquire()
+
+            let streamOption = StreamOption(
+                title: record.title,
+                quality: record.quality,
+                size: "\(record.estimatedBytes)",
+                infoHash: record.infoHash,
+                fileIndex: record.fileIndex,
+                resolverURL: record.resolverURL.flatMap { URL(string: $0) }
+            )
+
+            let link = try await streamRepo.resolveStream(option: streamOption)
+            logger.info("⬇️ resolved \(downloadId) → \(link.directURL.absoluteString)")
+
+            guard let session = urlSession, let delegate = sessionDelegate else {
+                logger.error("⬇️ URLSession not configured")
+                try? await downloadRepo.updateState(downloadId: downloadId, state: .failed)
+                activeTaskCount = max(0, activeTaskCount - 1)
+                return
+            }
+
+            let task = session.downloadTask(with: link.directURL)
+            task.taskDescription = downloadId
+            delegate.registerTask(task, downloadId: downloadId)
+
+            try? await downloadRepo.updateState(downloadId: downloadId, state: .downloading)
+            task.resume()
+            logger.info("⬇️ download started for \(downloadId)")
+            circuitBreaker.recordSuccess()
+        } catch {
+            logger.error("⬇️ resolve failed for \(downloadId): \(error.localizedDescription)")
+            circuitBreaker.recordFailure()
+            let newCount = record.failureCount + 1
+            try? await downloadRepo.updateError(downloadId: downloadId, failureCount: newCount, lastError: error.localizedDescription)
+            if newCount >= 3 {
+                try? await downloadRepo.updateState(downloadId: downloadId, state: .failed)
+            } else {
+                try? await downloadRepo.updateState(downloadId: downloadId, state: .queued)
+            }
+            activeTaskCount = max(0, activeTaskCount - 1)
+            await processQueue()
+        }
     }
 
     private func handleProgress(downloadId: String, bytesWritten: Int64, totalBytes: Int64) {
