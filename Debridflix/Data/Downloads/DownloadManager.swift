@@ -228,8 +228,9 @@ actor DownloadManager {
         }
 
         guard circuitBreaker.shouldAllow() else {
-            logger.warning("⬇️ circuit breaker open, requeueing \(downloadId)")
-            try? await downloadRepo.updateState(downloadId: downloadId, state: .queued)
+            logger.warning("⬇️ circuit breaker open, failing \(downloadId)")
+            try? await downloadRepo.updateError(downloadId: downloadId, failureCount: record.failureCount + 1, lastError: "Too many failures, try again later")
+            try? await downloadRepo.updateState(downloadId: downloadId, state: .failed)
             activeTaskCount = max(0, activeTaskCount - 1)
             return
         }

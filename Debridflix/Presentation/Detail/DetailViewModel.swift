@@ -77,6 +77,7 @@ final class DetailViewModel {
     func loadStreams(season: Int? = nil, episode: Int? = nil) async {
         isLoadingStreams = true
         errorMessage = nil
+        streamDownloadStates.removeAll()
         do {
             let imdbId = detailedItem?.id ?? mediaItem.id
             logger.info("🎬 loadStreams: mediaItem.id=\(self.mediaItem.id) detailedItem.id=\(self.detailedItem?.id ?? "nil") → using imdbId=\(imdbId)")
@@ -209,38 +210,25 @@ final class DetailViewModel {
         streamDownloadStates[stream.id] = .resolving
         do {
             try await downloadManager.enqueue(record: record)
-            await pollDownloadState(downloadId: record.downloadId, streamId: stream.id)
         } catch {
             streamDownloadStates[stream.id] = .failed(error.localizedDescription)
             logger.error("Download enqueue failed: \(error.localizedDescription)")
+            return
         }
-    }
-
-    private func pollDownloadState(downloadId: String, streamId: String) async {
-        for _ in 0..<15 {
-            try? await Task.sleep(for: .seconds(2))
-            let items = await downloadManager.allDownloads()
-            guard let item = items.first(where: { $0.id == downloadId }) else {
-                streamDownloadStates[streamId] = nil
-                return
-            }
+        // Check outcome after a short delay
+        try? await Task.sleep(for: .seconds(5))
+        let items = await downloadManager.allDownloads()
+        if let item = items.first(where: { $0.id == record.downloadId }) {
             switch item.state {
-            case .resolving:
-                streamDownloadStates[streamId] = .resolving
-            case .downloading:
-                streamDownloadStates[streamId] = .downloading
-                return
             case .failed:
-                streamDownloadStates[streamId] = .failed(item.lastError ?? "Failed")
-                return
-            case .completed:
-                streamDownloadStates[streamId] = .downloading
-                return
-            case .queued:
-                streamDownloadStates[streamId] = .queued
+                streamDownloadStates[stream.id] = .failed(item.lastError ?? "Failed")
+            case .downloading:
+                streamDownloadStates[stream.id] = .downloading
             default:
-                return
+                streamDownloadStates[stream.id] = .downloading
             }
+        } else {
+            streamDownloadStates[stream.id] = nil
         }
     }
 
