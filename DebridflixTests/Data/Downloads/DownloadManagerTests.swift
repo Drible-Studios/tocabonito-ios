@@ -181,4 +181,65 @@ struct DownloadManagerTests {
         let available = await manager.availableStorage(storageLimit: 50_000_000_000)
         #expect(available < 2_000_000_000)
     }
+
+    // MARK: - Regression: Circuit Breaker
+
+    @Test func circuitBreakerMarksFailedNotRequeue() async throws {
+        let (manager, repo, _) = await makeManager()
+        let mockStream = MockStreamRepository()
+        mockStream.resolveMode = .failure(HTTPError.unavailable)
+        await manager.setupSession(streamRepo: mockStream)
+
+        // Enqueue multiple records that will all fail, tripping the breaker
+        for i in 0..<4 {
+            let r = makeRecord(id: "trip_\(i)_movie_hash\(i)")
+            try await manager.enqueue(record: r)
+        }
+
+        // Wait for retries and circuit breaker to trip
+        try await Task.sleep(for: .seconds(6))
+
+        // At least one should be .failed (not stuck in .resolving loop)
+        var failedCount = 0
+        for i in 0..<4 {
+            let r = await repo.get(downloadId: "trip_\(i)_movie_hash\(i)")
+            if r?.state == .failed { failedCount += 1 }
+            #expect(r?.state != .resolving)
+        }
+        #expect(failedCount > 0)
+    }
+
+    // MARK: - Regression: Stalled Records
+
+    @Test func stalledDownloadingResetToQueuedWhenNoTasks() async throws {
+        let (manager, repo, _) = await makeManager()
+        await manager.setupSession(streamRepo: MockStreamRepository())
+
+        let stuck = makeRecord(id: "stuck_movie_abc", state: .downloading)
+        try await repo.save(stuck)
+
+        await manager.handleStalledRecords()
+
+        let updated = await repo.get(downloadId: "stuck_movie_abc")
+        #expect(updated?.state == .queued)
+    }
+
+    // MARK: - Regression: Terminal Failure State
+
+    @Test func failedDownloadReachesTerminalState() async throws {
+        let (manager, repo, _) = await makeManager()
+        let mockStream = MockStreamRepository()
+        mockStream.resolveMode = .failure(HTTPError.unavailable)
+        await manager.setupSession(streamRepo: mockStream)
+
+        let record = makeRecord()
+        try await manager.enqueue(record: record)
+
+        // Wait for 3 retries to complete
+        try await Task.sleep(for: .seconds(10))
+
+        let updated = await repo.get(downloadId: record.downloadId)
+        #expect(updated?.state == .failed)
+        #expect(updated?.failureCount ?? 0 >= 3)
+    }
 }
