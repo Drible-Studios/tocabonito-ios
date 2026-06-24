@@ -12,5 +12,7 @@ protocol DownloadRepository: Sendable {
     func delete(downloadId: String) async throws
     func updateState(downloadId: String, state: DownloadState) async throws
     func updateProgress(downloadId: String, progress: Double, bytesWritten: Int64, speed: Double) async throws
+    func updateError(downloadId: String, failureCount: Int, lastError: String?) async throws
+    func updateLocalPath(downloadId: String, localFilePath: String) async throws
     func totalStorageUsed() async -> Int64
 }

@@ -4,6 +4,7 @@ import SwiftUI
 
 @main
 struct DebridflixApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     private let modelContainer: ModelContainer
     private let dependencyContainer: DependencyContainer
     @State private var coordinator = AppCoordinator()

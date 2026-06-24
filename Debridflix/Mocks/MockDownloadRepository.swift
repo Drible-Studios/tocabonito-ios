@@ -47,6 +47,15 @@ actor MockDownloadRepository: DownloadRepository {
         records[downloadId]?.speedBytesPerSecond = speed
     }
 
+    func updateError(downloadId: String, failureCount: Int, lastError: String?) async throws {
+        records[downloadId]?.failureCount = failureCount
+        records[downloadId]?.lastError = lastError
+    }
+
+    func updateLocalPath(downloadId: String, localFilePath: String) async throws {
+        records[downloadId]?.localFilePath = localFilePath
+    }
+
     func totalStorageUsed() async -> Int64 {
         records.values.filter { $0.stateRaw == DownloadState.completed.rawValue }.reduce(0) { $0 + $1.totalBytes }
     }

@@ -103,8 +103,7 @@ actor DownloadManager {
     func retry(downloadId: String) async throws {
         guard let record = await downloadRepo.get(downloadId: downloadId) else { return }
         try DownloadStateMachine.transition(from: record.state, to: .queued)
-        record.failureCount = 0
-        record.lastError = nil
+        try await downloadRepo.updateError(downloadId: downloadId, failureCount: 0, lastError: nil)
         try await downloadRepo.updateState(downloadId: downloadId, state: .queued)
         await processQueue()
     }
@@ -117,8 +116,7 @@ actor DownloadManager {
     }
 
     func reconnectBackgroundSession() async {
-        urlSession?.getTasksWithCompletionHandler { [weak self] _, _, downloadTasks in
-            guard let self else { return }
+        urlSession?.getTasksWithCompletionHandler { [self] _, _, downloadTasks in
             Task {
                 await self.setActiveTaskCount(downloadTasks.count)
             }
@@ -185,12 +183,12 @@ actor DownloadManager {
         let result = await verifier.verify(fileURL: fileURL, expectedSize: record.totalBytes, fileExtension: record.fileExtension ?? "mkv")
         switch result {
         case .valid:
-            record.localFilePath = fileURL.path
+            try? await downloadRepo.updateLocalPath(downloadId: downloadId, localFilePath: fileURL.path)
             try? await downloadRepo.updateState(downloadId: downloadId, state: .completed)
         case .corrupted(let reason):
             try? fileStorage.delete(at: fileURL)
-            record.lastError = reason
-            record.failureCount += 1
+            let updatedFailureCount = (record.failureCount) + 1
+            try? await downloadRepo.updateError(downloadId: downloadId, failureCount: updatedFailureCount, lastError: reason)
             try? await downloadRepo.updateState(downloadId: downloadId, state: .failed)
         }
         activeTaskCount = max(0, activeTaskCount - 1)
@@ -205,9 +203,10 @@ actor DownloadManager {
             circuitBreaker.recordFailure()
             try? await downloadRepo.updateState(downloadId: downloadId, state: .queued)
         } else {
-            record.failureCount += 1
-            record.lastError = error?.localizedDescription ?? "Unknown error"
-            if record.failureCount >= 3 {
+            let updatedFailureCount = record.failureCount + 1
+            let errorMsg = error?.localizedDescription ?? "Unknown error"
+            try? await downloadRepo.updateError(downloadId: downloadId, failureCount: updatedFailureCount, lastError: errorMsg)
+            if updatedFailureCount >= 3 {
                 try? await downloadRepo.updateState(downloadId: downloadId, state: .failed)
             } else {
                 try? await downloadRepo.updateState(downloadId: downloadId, state: .queued)

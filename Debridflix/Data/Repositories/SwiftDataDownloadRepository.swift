@@ -87,6 +87,19 @@ actor SwiftDataDownloadRepository: DownloadRepository {
         try modelContext.save()
     }
 
+    func updateError(downloadId: String, failureCount: Int, lastError: String?) async throws {
+        guard let record = record(for: downloadId) else { return }
+        record.failureCount = failureCount
+        record.lastError = lastError
+        try modelContext.save()
+    }
+
+    func updateLocalPath(downloadId: String, localFilePath: String) async throws {
+        guard let record = record(for: downloadId) else { return }
+        record.localFilePath = localFilePath
+        try modelContext.save()
+    }
+
     private func record(for downloadId: String) -> DownloadRecord? {
         let descriptor = FetchDescriptor<DownloadRecord>(
             predicate: #Predicate { $0.downloadId == downloadId }

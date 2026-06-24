@@ -38,6 +38,7 @@ struct DownloadStateMachine: Sendable {
              (.downloading, .verifying),
              (.downloading, .failed),
              (.downloading, .cancelled),
+             (.paused, .queued),
              (.paused, .resolving),
              (.paused, .cancelled),
              (.verifying, .completed),

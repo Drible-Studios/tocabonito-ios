@@ -15,6 +15,7 @@ struct DownloadStateMachineTests {
         (.downloading, .verifying),
         (.downloading, .failed),
         (.downloading, .cancelled),
+        (.paused, .queued),
         (.paused, .resolving),
         (.paused, .cancelled),
         (.verifying, .completed),
