@@ -32,6 +32,11 @@ struct DetailView: View {
                 Text("This file is \(stream.size). Are you sure you want to download it?")
             }
         }
+        .alert("Download Failed", isPresented: $viewModel.showDownloadError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(viewModel.downloadErrorMessage ?? "An error occurred while starting the download.")
+        }
     }
 
     private var contentView: some View {

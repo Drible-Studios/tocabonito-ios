@@ -28,6 +28,8 @@ final class DetailViewModel {
     var streamDownloadStates: [String: StreamDownloadState] = [:]
     var pendingLargeDownload: StreamOption?
     var showLargeDownloadAlert = false
+    var showDownloadError = false
+    var downloadErrorMessage: String?
 
     init(
         mediaItem: MediaItem,
@@ -211,8 +213,10 @@ final class DetailViewModel {
         do {
             try await downloadManager.enqueue(record: record)
         } catch {
-            streamDownloadStates[stream.id] = .failed(error.localizedDescription)
-            logger.error("Download enqueue failed: \(error.localizedDescription)")
+            let msg = error.localizedDescription
+            streamDownloadStates[stream.id] = .failed(msg)
+            downloadErrorMessage = msg
+            showDownloadError = true
             return
         }
         // Check outcome after a short delay
@@ -221,7 +225,10 @@ final class DetailViewModel {
         if let item = items.first(where: { $0.id == record.downloadId }) {
             switch item.state {
             case .failed:
-                streamDownloadStates[stream.id] = .failed(item.lastError ?? "Failed")
+                let msg = item.lastError ?? "Download failed"
+                streamDownloadStates[stream.id] = .failed(msg)
+                downloadErrorMessage = msg
+                showDownloadError = true
             case .downloading:
                 streamDownloadStates[stream.id] = .downloading
             default:
