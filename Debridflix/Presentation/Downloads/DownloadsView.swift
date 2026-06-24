@@ -20,6 +20,12 @@ struct DownloadsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { viewModel.startPolling() }
         .onDisappear { viewModel.stopPolling() }
+        .alert("Cancel Download", isPresented: $viewModel.showCancelConfirmation) {
+            Button("Cancel Download", role: .destructive) { Task { await viewModel.confirmCancel() } }
+            Button("Keep", role: .cancel) { viewModel.pendingCancelId = nil }
+        } message: {
+            Text("Are you sure you want to cancel this download? Progress will be lost.")
+        }
     }
 
     private var emptyState: some View {
@@ -174,7 +180,7 @@ struct DownloadsView: View {
                         .font(.caption)
                         .foregroundStyle(DebridflixTheme.Colors.textSecondary)
                 }
-                Button { Task { await viewModel.cancel(downloadId: item.id) } } label: {
+                Button { viewModel.requestCancel(downloadId: item.id) } label: {
                     Image(systemName: "xmark")
                         .font(.caption)
                         .foregroundStyle(.red)
@@ -185,7 +191,7 @@ struct DownloadsView: View {
                         .font(.caption)
                         .foregroundStyle(DebridflixTheme.Colors.accent)
                 }
-                Button { Task { await viewModel.cancel(downloadId: item.id) } } label: {
+                Button { viewModel.requestCancel(downloadId: item.id) } label: {
                     Image(systemName: "xmark")
                         .font(.caption)
                         .foregroundStyle(.red)

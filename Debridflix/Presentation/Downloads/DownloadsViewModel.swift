@@ -9,6 +9,8 @@ final class DownloadsViewModel {
 
     var downloads: [DownloadItem] = []
     var isLoading = false
+    var showCancelConfirmation = false
+    var pendingCancelId: String?
     private var refreshTask: Task<Void, Never>?
 
     init(downloadManager: DownloadManager) {
@@ -59,9 +61,16 @@ final class DownloadsViewModel {
         }
     }
 
-    func cancel(downloadId: String) async {
+    func requestCancel(downloadId: String) {
+        pendingCancelId = downloadId
+        showCancelConfirmation = true
+    }
+
+    func confirmCancel() async {
+        guard let id = pendingCancelId else { return }
+        pendingCancelId = nil
         do {
-            try await downloadManager.cancel(downloadId: downloadId)
+            try await downloadManager.cancel(downloadId: id)
             await refresh()
         } catch {
             logger.error("Cancel failed: \(error.localizedDescription)")

@@ -24,6 +24,14 @@ struct DetailView: View {
             await viewModel.loadDetails()
             await viewModel.loadStreams()
         }
+        .alert("Large Download", isPresented: $viewModel.showLargeDownloadAlert) {
+            Button("Download", role: .destructive) { viewModel.confirmLargeDownload() }
+            Button("Cancel", role: .cancel) { viewModel.cancelLargeDownload() }
+        } message: {
+            if let stream = viewModel.pendingLargeDownload {
+                Text("This file is \(stream.size). Are you sure you want to download it?")
+            }
+        }
     }
 
     private var contentView: some View {
@@ -420,13 +428,7 @@ struct DetailView: View {
                     .font(DebridflixTheme.Fonts.caption)
                     .foregroundStyle(DebridflixTheme.Colors.textSecondary)
 
-                Button {
-                    Task { await viewModel.startDownload(stream: stream) }
-                } label: {
-                    Image(systemName: viewModel.downloadingStreamIds.contains(stream.id) ? "checkmark.circle.fill" : "arrow.down.circle.fill")
-                        .foregroundStyle(viewModel.downloadingStreamIds.contains(stream.id) ? .green : DebridflixTheme.Colors.textSecondary)
-                }
-                .buttonStyle(.plain)
+                downloadButton(for: stream)
 
                 Image(systemName: "play.circle.fill")
                     .foregroundStyle(DebridflixTheme.Colors.accent)
@@ -440,6 +442,31 @@ struct DetailView: View {
         .padding(DebridflixTheme.Spacing.md)
         .background(DebridflixTheme.Colors.surfaceElevated)
         .clipShape(RoundedRectangle(cornerRadius: DebridflixTheme.CornerRadius.medium))
+    }
+
+    @ViewBuilder
+    private func downloadButton(for stream: StreamOption) -> some View {
+        let state = viewModel.streamDownloadStates[stream.id]
+        Button {
+            viewModel.requestDownload(stream: stream)
+        } label: {
+            switch state {
+            case .resolving, .queued:
+                ProgressView()
+                    .controlSize(.small)
+            case .downloading:
+                Image(systemName: "arrow.down.circle.fill")
+                    .foregroundStyle(DebridflixTheme.Colors.accent)
+            case .failed:
+                Image(systemName: "exclamationmark.circle.fill")
+                    .foregroundStyle(.red)
+            case nil:
+                Image(systemName: "arrow.down.circle.fill")
+                    .foregroundStyle(DebridflixTheme.Colors.textSecondary)
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(state != nil)
     }
 
     private func streamBadge(_ text: String, color: Color) -> some View {

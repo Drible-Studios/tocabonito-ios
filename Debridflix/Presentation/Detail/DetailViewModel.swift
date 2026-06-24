@@ -24,8 +24,10 @@ final class DetailViewModel {
     var isLoadingStreams = false
     var isLoading = true
     var errorMessage: String?
-    var downloadingStreamIds: Set<String> = []
-    var downloadStartedStreamId: String?
+    enum StreamDownloadState { case resolving, downloading, failed(String), queued }
+    var streamDownloadStates: [String: StreamDownloadState] = [:]
+    var pendingLargeDownload: StreamOption?
+    var showLargeDownloadAlert = false
 
     init(
         mediaItem: MediaItem,
@@ -171,7 +173,29 @@ final class DetailViewModel {
         detailedItem ?? mediaItem
     }
 
-    func startDownload(stream: StreamOption) async {
+    private static let largeDownloadThreshold: Int64 = 5_368_709_120 // 5 GB
+
+    func requestDownload(stream: StreamOption) {
+        let sizeBytes = parseSizeToBytes(stream.size)
+        if sizeBytes > Self.largeDownloadThreshold {
+            pendingLargeDownload = stream
+            showLargeDownloadAlert = true
+        } else {
+            Task { await startDownload(stream: stream) }
+        }
+    }
+
+    func confirmLargeDownload() {
+        guard let stream = pendingLargeDownload else { return }
+        pendingLargeDownload = nil
+        Task { await startDownload(stream: stream) }
+    }
+
+    func cancelLargeDownload() {
+        pendingLargeDownload = nil
+    }
+
+    private func startDownload(stream: StreamOption) async {
         let media = displayItem
         let record = DownloadRecord.from(
             stream: stream,
@@ -182,12 +206,50 @@ final class DetailViewModel {
             priority: .userInitiated,
             allowedOnCellular: true
         )
-        downloadingStreamIds.insert(stream.id)
+        streamDownloadStates[stream.id] = .resolving
         do {
             try await downloadManager.enqueue(record: record)
-            downloadStartedStreamId = stream.id
+            await pollDownloadState(downloadId: record.downloadId, streamId: stream.id)
         } catch {
+            streamDownloadStates[stream.id] = .failed(error.localizedDescription)
             logger.error("Download enqueue failed: \(error.localizedDescription)")
         }
+    }
+
+    private func pollDownloadState(downloadId: String, streamId: String) async {
+        for _ in 0..<15 {
+            try? await Task.sleep(for: .seconds(2))
+            let items = await downloadManager.allDownloads()
+            guard let item = items.first(where: { $0.id == downloadId }) else {
+                streamDownloadStates[streamId] = nil
+                return
+            }
+            switch item.state {
+            case .resolving:
+                streamDownloadStates[streamId] = .resolving
+            case .downloading:
+                streamDownloadStates[streamId] = .downloading
+                return
+            case .failed:
+                streamDownloadStates[streamId] = .failed(item.lastError ?? "Failed")
+                return
+            case .completed:
+                streamDownloadStates[streamId] = .downloading
+                return
+            case .queued:
+                streamDownloadStates[streamId] = .queued
+            default:
+                return
+            }
+        }
+    }
+
+    private func parseSizeToBytes(_ size: String) -> Int64 {
+        let lower = size.lowercased().trimmingCharacters(in: .whitespaces)
+        let numericPart = lower.replacingOccurrences(of: "[^0-9.]", with: "", options: .regularExpression)
+        guard let value = Double(numericPart) else { return 0 }
+        if lower.contains("gb") { return Int64(value * 1_073_741_824) }
+        if lower.contains("mb") { return Int64(value * 1_048_576) }
+        return Int64(value)
     }
 }
