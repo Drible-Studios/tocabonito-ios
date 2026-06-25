@@ -1,17 +1,6 @@
 import SwiftUI
 
 enum TocaBonitoTheme {
-    enum Colors {
-        static let background = Color.black
-        static let cardBackground = Color(red: 0.1, green: 0.1, blue: 0.1)
-        static let surfaceElevated = Color(red: 0.15, green: 0.15, blue: 0.15)
-        static let accent = Color(red: 229 / 255, green: 9 / 255, blue: 20 / 255) // #E50914
-        static let textPrimary = Color.white
-        static let textSecondary = Color(white: 0.7)
-        static let textTertiary = Color(white: 0.5)
-        static let gradientBottom = Color.black.opacity(0.8)
-    }
-
     enum Spacing {
         static let xs: CGFloat = 4
         static let sm: CGFloat = 8
