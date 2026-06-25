@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SearchView: View {
+    @Environment(ThemeProvider.self) private var theme
     @State private var viewModel: SearchViewModel
     var onSelectItem: ((MediaItem) -> Void)?
 
@@ -22,7 +23,7 @@ struct SearchView: View {
             if viewModel.isSearching {
                 Spacer()
                 ProgressView()
-                    .tint(TocaBonitoTheme.Colors.textSecondary)
+                    .tint(theme.colors.textSecondary)
                 Spacer()
             } else if viewModel.results.isEmpty && !viewModel.query.isEmpty {
                 emptyState
@@ -30,15 +31,15 @@ struct SearchView: View {
                 resultsGrid
             }
         }
-        .background(TocaBonitoTheme.Colors.background)
+        .background(theme.colors.background)
     }
 
     private var searchBar: some View {
         HStack(spacing: TocaBonitoTheme.Spacing.sm) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                .foregroundStyle(theme.colors.textTertiary)
             TextField("Search movies & shows", text: $viewModel.query)
-                .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                .foregroundStyle(theme.colors.textPrimary)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .accessibilityIdentifier(AccessibilityID.Search.searchField)
@@ -51,12 +52,12 @@ struct SearchView: View {
                     viewModel.results = []
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                        .foregroundStyle(theme.colors.textTertiary)
                 }
             }
         }
         .padding(TocaBonitoTheme.Spacing.md)
-        .background(TocaBonitoTheme.Colors.surfaceElevated)
+        .background(theme.colors.surfaceElevated)
         .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium))
         .padding(.horizontal, TocaBonitoTheme.Spacing.lg)
         .padding(.vertical, TocaBonitoTheme.Spacing.sm)
@@ -83,10 +84,10 @@ struct SearchView: View {
             Spacer()
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 48))
-                .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                .foregroundStyle(theme.colors.textTertiary)
             Text("No results found")
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(theme.colors.textSecondary)
             Spacer()
         }
     }

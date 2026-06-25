@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ExploreFilterView: View {
+    @Environment(ThemeProvider.self) private var theme
     @Binding var selectedGenreIds: Set<Int>
     @Binding var selectedYearFilter: YearFilter?
     let genres: [Genre]
@@ -16,7 +17,7 @@ struct ExploreFilterView: View {
             genreSection
         }
         .padding(TocaBonitoTheme.Spacing.lg)
-        .background(TocaBonitoTheme.Colors.surfaceElevated)
+        .background(theme.colors.surfaceElevated)
         .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.large))
         .shadow(color: .black.opacity(0.5), radius: 20)
         .padding(.horizontal, TocaBonitoTheme.Spacing.lg)
@@ -26,20 +27,20 @@ struct ExploreFilterView: View {
         HStack {
             Text("Filters")
                 .font(TocaBonitoTheme.Fonts.sectionTitle)
-                .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                .foregroundStyle(theme.colors.textPrimary)
             Spacer()
             if !selectedGenreIds.isEmpty || selectedYearFilter != nil {
                 Button("Clear") {
                     onClear()
                 }
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                .foregroundStyle(theme.colors.accent)
             }
             Button {
                 onDismiss()
             } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(theme.colors.textSecondary)
             }
         }
     }
@@ -48,7 +49,7 @@ struct ExploreFilterView: View {
         VStack(alignment: .leading, spacing: TocaBonitoTheme.Spacing.sm) {
             Text("Year")
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(theme.colors.textSecondary)
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 70))], spacing: TocaBonitoTheme.Spacing.sm) {
                 ForEach(YearFilter.allCases) { year in
@@ -64,7 +65,7 @@ struct ExploreFilterView: View {
         VStack(alignment: .leading, spacing: TocaBonitoTheme.Spacing.sm) {
             Text("Genres")
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(theme.colors.textSecondary)
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100))], spacing: TocaBonitoTheme.Spacing.sm) {
                 ForEach(genres) { genre in
@@ -84,8 +85,8 @@ struct ExploreFilterView: View {
                 .padding(.horizontal, TocaBonitoTheme.Spacing.md)
                 .padding(.vertical, TocaBonitoTheme.Spacing.sm)
                 .frame(maxWidth: .infinity)
-                .background(isSelected ? TocaBonitoTheme.Colors.accent : TocaBonitoTheme.Colors.cardBackground)
-                .foregroundStyle(isSelected ? .white : TocaBonitoTheme.Colors.textPrimary)
+                .background(isSelected ? theme.colors.accent : theme.colors.cardBackground)
+                .foregroundStyle(isSelected ? .white : theme.colors.textPrimary)
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)

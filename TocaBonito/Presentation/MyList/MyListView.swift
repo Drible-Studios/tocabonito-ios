@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct MyListView: View {
+    @Environment(ThemeProvider.self) private var theme
     @State private var viewModel: MyListViewModel
     var onSelectItem: ((MediaItem) -> Void)?
 
@@ -25,7 +26,7 @@ struct MyListView: View {
                 gridContent
             }
         }
-        .background(TocaBonitoTheme.Colors.background)
+        .background(theme.colors.background)
         .task {
             await viewModel.loadFavorites()
         }
@@ -59,13 +60,13 @@ struct MyListView: View {
             Spacer()
             Image(systemName: "heart.slash")
                 .font(.system(size: 48))
-                .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                .foregroundStyle(theme.colors.textTertiary)
             Text("Your list is empty")
                 .font(TocaBonitoTheme.Fonts.sectionTitle)
-                .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                .foregroundStyle(theme.colors.textPrimary)
             Text("Add movies and shows to keep track of what you want to watch.")
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(theme.colors.textSecondary)
                 .multilineTextAlignment(.center)
             Spacer()
         }

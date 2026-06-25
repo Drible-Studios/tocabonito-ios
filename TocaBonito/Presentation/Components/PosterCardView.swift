@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PosterCardView: View {
+    @Environment(ThemeProvider.self) private var theme
     let title: String
     let posterURL: URL?
     var progress: Double?
@@ -20,7 +21,7 @@ struct PosterCardView: View {
                         posterPlaceholder
                             .overlay {
                                 ProgressView()
-                                    .tint(TocaBonitoTheme.Colors.textSecondary)
+                                    .tint(theme.colors.textSecondary)
                             }
                     @unknown default:
                         posterPlaceholder
@@ -38,7 +39,7 @@ struct PosterCardView: View {
                                     .fill(Color.gray.opacity(0.5))
                                     .frame(height: 3)
                                 Rectangle()
-                                    .fill(TocaBonitoTheme.Colors.accent)
+                                    .fill(theme.colors.accent)
                                     .frame(width: geometry.size.width * progress, height: 3)
                             }
                         }
@@ -50,7 +51,7 @@ struct PosterCardView: View {
 
             Text(title)
                 .font(TocaBonitoTheme.Fonts.cardTitle)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(theme.colors.textSecondary)
                 .lineLimit(2)
                 .frame(width: TocaBonitoTheme.Poster.width, alignment: .leading)
         }
@@ -58,12 +59,12 @@ struct PosterCardView: View {
 
     private var posterPlaceholder: some View {
         RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium)
-            .fill(TocaBonitoTheme.Colors.cardBackground)
+            .fill(theme.colors.cardBackground)
             .frame(width: TocaBonitoTheme.Poster.width, height: TocaBonitoTheme.Poster.height)
             .overlay {
                 Image(systemName: "film")
                     .font(.title)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                    .foregroundStyle(theme.colors.textTertiary)
             }
     }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ExploreView: View {
+    @Environment(ThemeProvider.self) private var theme
     @State private var viewModel: ExploreViewModel
     @State private var lastVisibleGenreId: Int?
     var onSelectItem: ((MediaItem) -> Void)?
@@ -17,7 +18,7 @@ struct ExploreView: View {
                 filterOverlay
             }
         }
-        .background(TocaBonitoTheme.Colors.background)
+        .background(theme.colors.background)
         .task {
             await viewModel.loadGenres()
         }
@@ -65,7 +66,7 @@ struct ExploreView: View {
         } label: {
             Image(systemName: viewModel.hasActiveFilters ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 .font(.title3)
-                .foregroundStyle(viewModel.hasActiveFilters ? TocaBonitoTheme.Colors.accent : TocaBonitoTheme.Colors.textPrimary)
+                .foregroundStyle(viewModel.hasActiveFilters ? theme.colors.accent : theme.colors.textPrimary)
         }
     }
 
@@ -126,15 +127,15 @@ struct ExploreView: View {
         VStack(spacing: TocaBonitoTheme.Spacing.lg) {
             Image(systemName: "exclamationmark.triangle")
                 .font(.largeTitle)
-                .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                .foregroundStyle(theme.colors.accent)
             Text(message)
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(theme.colors.textSecondary)
                 .multilineTextAlignment(.center)
             Button("Retry") {
                 Task { await viewModel.loadGenres() }
             }
-            .foregroundStyle(TocaBonitoTheme.Colors.accent)
+            .foregroundStyle(theme.colors.accent)
         }
         .padding(TocaBonitoTheme.Spacing.xxl)
     }

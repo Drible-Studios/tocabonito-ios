@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ContentCarouselView: View {
+    @Environment(ThemeProvider.self) private var theme
     let title: String
     let items: [MediaItem]
     var progressMap: [String: Double] = [:]
@@ -12,7 +13,7 @@ struct ContentCarouselView: View {
         VStack(alignment: .leading, spacing: TocaBonitoTheme.Spacing.sm) {
             Text(title)
                 .font(TocaBonitoTheme.Fonts.sectionTitle)
-                .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                .foregroundStyle(theme.colors.textPrimary)
                 .padding(.horizontal, TocaBonitoTheme.Spacing.lg)
 
             ScrollViewReader { proxy in
