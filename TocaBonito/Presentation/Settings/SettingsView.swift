@@ -3,6 +3,7 @@ import LocalAuthentication
 import UIKit
 
 struct SettingsView: View {
+    @Environment(ThemeProvider.self) private var themeProvider
     @State private var viewModel = SettingsViewModel()
     var onDismiss: (() -> Void)?
     var dataPortabilityService: (any DataPortabilityService)?
@@ -15,6 +16,7 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            appearanceSection
             accountSection
             playbackSection
             downloadsSection
@@ -38,6 +40,57 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Appearance Section
+
+    @ViewBuilder
+    private var appearanceSection: some View {
+        Section("Appearance") {
+            HStack(spacing: TocaBonitoTheme.Spacing.lg) {
+                ForEach(ThemeProvider.AppTheme.allCases) { appTheme in
+                    Button {
+                        themeProvider.selected = appTheme
+                    } label: {
+                        VStack(spacing: TocaBonitoTheme.Spacing.xs) {
+                            RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium)
+                                .fill(appTheme.palette.background)
+                                .frame(height: 60)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.small)
+                                        .fill(appTheme.palette.cardBackground)
+                                        .frame(width: 30, height: 30)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium)
+                                        .stroke(
+                                            themeProvider.selected == appTheme
+                                                ? appTheme.palette.accent
+                                                : Color.clear,
+                                            lineWidth: 3
+                                        )
+                                )
+
+                            Text(appTheme.displayName)
+                                .font(TocaBonitoTheme.Fonts.caption)
+                                .foregroundStyle(themeProvider.colors.textPrimary)
+
+                            if themeProvider.selected == appTheme {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(themeProvider.colors.accent)
+                                    .font(.caption)
+                            } else {
+                                Image(systemName: "circle")
+                                    .foregroundStyle(themeProvider.colors.textTertiary)
+                                    .font(.caption)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.vertical, TocaBonitoTheme.Spacing.sm)
+        }
+    }
+
     // MARK: - Account Section
 
     @ViewBuilder
@@ -47,7 +100,7 @@ struct SettingsView: View {
                 HStack {
                     ProgressView()
                     Text("Loading account...")
-                        .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                        .foregroundStyle(themeProvider.colors.textSecondary)
                 }
             } else if let error = viewModel.accountError {
                 VStack(alignment: .leading, spacing: TocaBonitoTheme.Spacing.xs) {
@@ -62,13 +115,13 @@ struct SettingsView: View {
                 if let username = viewModel.accountUsername {
                     LabeledContent("Username") {
                         Text(username)
-                            .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                            .foregroundStyle(themeProvider.colors.textPrimary)
                     }
                 }
                 if let email = viewModel.accountEmail {
                     LabeledContent("Email") {
                         Text(email)
-                            .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                            .foregroundStyle(themeProvider.colors.textPrimary)
                     }
                 }
                 if let accountType = viewModel.accountType {
@@ -78,14 +131,14 @@ struct SettingsView: View {
                                 .fill(accountType.lowercased() == "premium" ? Color.green : Color.red)
                                 .frame(width: 8, height: 8)
                             Text(accountType.capitalized)
-                                .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                                .foregroundStyle(themeProvider.colors.textPrimary)
                         }
                     }
                 }
                 if let expiration = viewModel.accountExpiration {
                     LabeledContent("Expires") {
                         Text(formattedExpiration(expiration))
-                            .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                            .foregroundStyle(themeProvider.colors.textPrimary)
                     }
                 }
             }
@@ -118,7 +171,7 @@ struct SettingsView: View {
             }
 
             Toggle("Auto-Play Next Episode", isOn: $viewModel.autoPlayNextEpisode)
-                .tint(TocaBonitoTheme.Colors.accent)
+                .tint(themeProvider.colors.accent)
                 .onChange(of: viewModel.autoPlayNextEpisode) { _, _ in
                     viewModel.savePreferences()
                 }
@@ -140,7 +193,7 @@ struct SettingsView: View {
             }
 
             Toggle("Allow Cellular Downloads", isOn: $viewModel.allowCellularDownloads)
-                .tint(TocaBonitoTheme.Colors.accent)
+                .tint(themeProvider.colors.accent)
                 .onChange(of: viewModel.allowCellularDownloads) { _, _ in
                     viewModel.savePreferences()
                 }
@@ -182,7 +235,7 @@ struct SettingsView: View {
             }
 
             Toggle("Boost Portuguese Audio", isOn: $viewModel.boostPortugueseAudio)
-                .tint(TocaBonitoTheme.Colors.accent)
+                .tint(themeProvider.colors.accent)
                 .onChange(of: viewModel.boostPortugueseAudio) { _, _ in
                     viewModel.savePreferences()
                 }
@@ -245,7 +298,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: TocaBonitoTheme.Spacing.xs) {
             Text(label)
                 .font(TocaBonitoTheme.Fonts.caption)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(themeProvider.colors.textSecondary)
 
             if revealedKeys.contains(key) {
                 HStack {
@@ -256,20 +309,20 @@ struct SettingsView: View {
                         revealedKeys.remove(key)
                     } label: {
                         Image(systemName: "eye.slash")
-                            .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                            .foregroundStyle(themeProvider.colors.textSecondary)
                     }
                 }
             } else {
                 HStack {
                     Text(maskedValue(value.wrappedValue))
-                        .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                        .foregroundStyle(themeProvider.colors.textPrimary)
                         .lineLimit(1)
                     Spacer()
                     Button {
                         authenticateToReveal(key: key)
                     } label: {
                         Image(systemName: "eye")
-                            .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                            .foregroundStyle(themeProvider.colors.textSecondary)
                     }
                 }
             }
@@ -309,7 +362,7 @@ struct SettingsView: View {
         Section("App") {
             LabeledContent("Cache Size") {
                 Text(viewModel.cacheSize)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(themeProvider.colors.textSecondary)
             }
 
             Button("Clear Cache") {
@@ -318,7 +371,7 @@ struct SettingsView: View {
 
             LabeledContent("Version") {
                 Text(appVersion)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(themeProvider.colors.textSecondary)
             }
 
             Button("Reset All Settings", role: .destructive) {
@@ -348,7 +401,7 @@ struct SettingsView: View {
                 get: { viewModel.cloudSyncEnabled },
                 set: { _ in viewModel.toggleCloudSync() }
             ))
-            .tint(TocaBonitoTheme.Colors.accent)
+            .tint(themeProvider.colors.accent)
             .accessibilityIdentifier("settings.cloudSync.toggle")
 
             if viewModel.cloudSyncEnabled {
@@ -376,7 +429,7 @@ struct SettingsView: View {
             if let result = viewModel.importResult {
                 Text(result)
                     .font(TocaBonitoTheme.Fonts.caption)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(themeProvider.colors.textSecondary)
                     .accessibilityIdentifier("settings.importResult")
             }
         }
