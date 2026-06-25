@@ -180,7 +180,11 @@ final class DependencyContainer: DependencyContaining {
             settingsSyncService: MockSettingsSyncService(),
             favoritesSyncService: MockFavoritesSyncService(),
             progressSyncService: MockProgressSyncService(),
-            dataPortabilityService: MockDataPortabilityService(),
+            dataPortabilityService: LiveDataPortabilityService(
+                favoritesRepo: favoritesRepo,
+                progressRepo: progressRepo,
+                settingsStore: UserDefaults.standard
+            ),
             syncStatusProvider: MockSyncStatusProvider(),
             cloudAccountProvider: MockCloudAccountProvider()
         )
