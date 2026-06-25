@@ -25,6 +25,8 @@ struct SettingsView: View {
             appSection
             cloudDataSection
         }
+        .scrollContentBackground(.hidden)
+        .background(theme.colors.background)
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
