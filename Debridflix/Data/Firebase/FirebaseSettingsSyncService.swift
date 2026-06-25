@@ -1,5 +1,5 @@
 // Debridflix/Data/Firebase/FirebaseSettingsSyncService.swift
-import Foundation
+@preconcurrency import Foundation
 
 actor FirebaseSettingsSyncService: SettingsSyncService {
     private let localStore: any KeyValueStore
@@ -39,12 +39,12 @@ actor FirebaseSettingsSyncService: SettingsSyncService {
 
     func startObserving() {
         guard observeTask == nil else { return }
+        let stream = NotificationCenter.default.notifications(named: UserDefaults.didChangeNotification)
         observeTask = Task { [weak self] in
-            guard let self else { return }
-            // Observation is handled by LiveFirestoreDocumentProvider.startListening()
-            // which calls applyRemoteFields on the store. We just need to
-            // periodically check for remote changes and apply to local.
-            _ = self
+            for await _ in stream {
+                guard let self else { return }
+                await self.pushAll()
+            }
         }
     }
 

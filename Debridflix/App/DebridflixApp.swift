@@ -50,8 +50,12 @@ struct DebridflixApp: App {
         }
 
         Task {
+            // Sign in anonymously first — all Firestore writes need a UID
+            _ = try? await depContainer.cloudAccountProvider.accountStatus()
+
             await depContainer.settingsSyncService.startObserving()
             await depContainer.settingsSyncService.pullAll()
+            await depContainer.settingsSyncService.pushAll()
             await depContainer.favoritesSyncService.startObserving()
             await depContainer.progressSyncService.startObserving()
         }
