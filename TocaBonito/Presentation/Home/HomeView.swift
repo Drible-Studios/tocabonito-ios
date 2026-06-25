@@ -21,11 +21,13 @@ struct HomeView: View {
                 contentView
             }
         }
-        .background(theme.colors.background)
         .background(
-            GeometricPattern(accent: theme.colors.accent, secondary: theme.colors.secondary)
-                .opacity(0.05)
-                .ignoresSafeArea()
+            ZStack {
+                theme.colors.background
+                GeometricPattern(accent: theme.colors.accent, secondary: theme.colors.secondary)
+                    .opacity(0.05)
+            }
+            .ignoresSafeArea()
         )
         .task {
             await viewModel.loadContent()
