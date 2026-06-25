@@ -107,7 +107,7 @@ final class DependencyContainer: DependencyContaining {
                 SettingsViewModel.boostPortugueseAudioKey,
             ]
         )
-        let cloudAccountProvider = CKCloudAccountProvider()
+        let cloudAccountProvider = FirebaseAccountProvider(authClient: LiveFirebaseAuthClient())
         let syncStatusProvider = iCloudSyncStatusProvider(accountProvider: cloudAccountProvider)
         let dataPortabilityService = LiveDataPortabilityService(
             favoritesRepo: favoritesRepo,

@@ -19,14 +19,10 @@ struct DebridflixApp: App {
 
         let schema = Schema([FavoriteItem.self, WatchProgressRecord.self, DownloadRecord.self])
         let cloudSyncEnabled = UserDefaults.standard.bool(forKey: SettingsViewModel.cloudSyncEnabledKey)
-        let configuration: ModelConfiguration
         if cloudSyncEnabled {
-            configuration = ModelConfiguration(
-                cloudKitDatabase: .private("iCloud.com.jeffujioka.Debridflix")
-            )
-        } else {
-            configuration = ModelConfiguration(isStoredInMemoryOnly: false)
+            FirebaseConfiguration.configureIfNeeded()
         }
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: false)
         let container: ModelContainer
         do {
             container = try ModelContainer(for: schema, configurations: [configuration])
