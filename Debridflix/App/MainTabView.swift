@@ -98,6 +98,7 @@ struct MainTabView: View {
                     Image(systemName: "person.circle")
                         .foregroundStyle(DebridflixTheme.Colors.textPrimary)
                 }
+                .accessibilityIdentifier("home.settingsButton")
             }
         }
     }

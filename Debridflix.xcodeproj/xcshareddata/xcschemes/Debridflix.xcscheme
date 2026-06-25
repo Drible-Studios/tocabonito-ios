@@ -35,6 +35,20 @@
                ReferencedContainer = "container:Debridflix.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "5652EDB7112ECFC568C643F6"
+               BuildableName = "DebridflixUITests.xctest"
+               BlueprintName = "DebridflixUITests"
+               ReferencedContainer = "container:Debridflix.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -61,6 +75,17 @@
                BlueprintIdentifier = "1F1E16E48210B20DAC77E33A"
                BuildableName = "DebridflixTests.xctest"
                BlueprintName = "DebridflixTests"
+               ReferencedContainer = "container:Debridflix.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "5652EDB7112ECFC568C643F6"
+               BuildableName = "DebridflixUITests.xctest"
+               BlueprintName = "DebridflixUITests"
                ReferencedContainer = "container:Debridflix.xcodeproj">
             </BuildableReference>
          </TestableReference>

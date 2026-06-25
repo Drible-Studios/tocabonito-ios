@@ -344,35 +344,40 @@ struct SettingsView: View {
     @ViewBuilder
     private var cloudDataSection: some View {
         Section(header: Text("Cloud & Data")) {
-            Toggle("iCloud Sync", isOn: Binding(
+            Toggle("Cloud Sync", isOn: Binding(
                 get: { viewModel.cloudSyncEnabled },
                 set: { _ in viewModel.toggleCloudSync() }
             ))
             .tint(DebridflixTheme.Colors.accent)
+            .accessibilityIdentifier("settings.cloudSync.toggle")
 
             if viewModel.cloudSyncEnabled {
                 HStack {
                     Image(systemName: "checkmark.icloud")
                         .foregroundStyle(.green)
-                    Text("Syncing via iCloud")
+                    Text("Syncing via Firebase")
                         .font(DebridflixTheme.Fonts.caption)
                 }
+                .accessibilityIdentifier("settings.cloudSync.status")
             }
 
             Button("Export Data") {
                 Task { await exportData() }
             }
             .disabled(viewModel.isExporting)
+            .accessibilityIdentifier("settings.exportData")
 
             Button("Import Data") {
                 showImportPicker = true
             }
             .disabled(viewModel.isImporting)
+            .accessibilityIdentifier("settings.importData")
 
             if let result = viewModel.importResult {
                 Text(result)
                     .font(DebridflixTheme.Fonts.caption)
                     .foregroundStyle(DebridflixTheme.Colors.textSecondary)
+                    .accessibilityIdentifier("settings.importResult")
             }
         }
         .fileImporter(
