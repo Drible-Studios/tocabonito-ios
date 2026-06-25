@@ -6,3 +6,6 @@ build/
 .build/
 Pods/
 Debridflix.xcworkspace/xcuserdata/
+
+# Firebase config (contains project-specific keys)
+**/GoogleService-Info.plist
