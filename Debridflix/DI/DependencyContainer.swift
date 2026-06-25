@@ -117,7 +117,11 @@ final class DependencyContainer: DependencyContaining {
             ]
         )
         let cloudAccountProvider = FirebaseAccountProvider(authClient: LiveFirebaseAuthClient())
-        let syncStatusProvider = iCloudSyncStatusProvider(accountProvider: cloudAccountProvider)
+        let syncEnabled = UserDefaults.standard.bool(forKey: SettingsViewModel.cloudSyncEnabledKey)
+        let syncStatusProvider = FirebaseSyncStatusProvider(
+            stateSource: LiveFirebaseSyncStateSource(),
+            syncEnabled: syncEnabled
+        )
         let dataPortabilityService = LiveDataPortabilityService(
             favoritesRepo: favoritesRepo,
             progressRepo: progressRepo,
