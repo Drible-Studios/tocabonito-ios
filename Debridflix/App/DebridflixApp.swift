@@ -18,7 +18,15 @@ struct DebridflixApp: App {
         }
 
         let schema = Schema([FavoriteItem.self, WatchProgressRecord.self, DownloadRecord.self])
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: false)
+        let cloudSyncEnabled = UserDefaults.standard.bool(forKey: SettingsViewModel.cloudSyncEnabledKey)
+        let configuration: ModelConfiguration
+        if cloudSyncEnabled {
+            configuration = ModelConfiguration(
+                cloudKitDatabase: .private("iCloud.com.jeffujioka.Debridflix")
+            )
+        } else {
+            configuration = ModelConfiguration(isStoredInMemoryOnly: false)
+        }
         let container: ModelContainer
         do {
             container = try ModelContainer(for: schema, configurations: [configuration])
@@ -45,6 +53,11 @@ struct DebridflixApp: App {
             await depContainer.downloadManager.setupSession(streamRepo: depContainer.streamRepository)
             await depContainer.downloadManager.reconnectBackgroundSession()
             await depContainer.downloadManager.handleStalledRecords()
+        }
+
+        Task {
+            await depContainer.settingsSyncService.startObserving()
+            await depContainer.settingsSyncService.pullAll()
         }
     }
 

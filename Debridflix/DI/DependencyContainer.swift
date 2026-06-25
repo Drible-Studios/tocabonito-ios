@@ -11,6 +11,10 @@ protocol DependencyContaining {
     var streamRepository: any StreamRepository { get }
     var favoritesRepository: any FavoritesRepository { get }
     var progressRepository: any ProgressRepository { get }
+    var settingsSyncService: any SettingsSyncService { get }
+    var dataPortabilityService: any DataPortabilityService { get }
+    var syncStatusProvider: any SyncStatusProvider { get }
+    var cloudAccountProvider: any CloudAccountProvider { get }
 }
 
 @MainActor @Observable
@@ -23,6 +27,10 @@ final class DependencyContainer: DependencyContaining {
     let downloadRepository: any DownloadRepository
     let fileStorageRepository: any FileStorageRepository
     let downloadManager: DownloadManager
+    let settingsSyncService: any SettingsSyncService
+    let dataPortabilityService: any DataPortabilityService
+    let syncStatusProvider: any SyncStatusProvider
+    let cloudAccountProvider: any CloudAccountProvider
 
     init(
         catalogRepository: any CatalogRepository,
@@ -32,7 +40,11 @@ final class DependencyContainer: DependencyContaining {
         openSubtitlesClient: OpenSubtitlesClient,
         downloadRepository: any DownloadRepository,
         fileStorageRepository: any FileStorageRepository,
-        downloadManager: DownloadManager
+        downloadManager: DownloadManager,
+        settingsSyncService: any SettingsSyncService,
+        dataPortabilityService: any DataPortabilityService,
+        syncStatusProvider: any SyncStatusProvider,
+        cloudAccountProvider: any CloudAccountProvider
     ) {
         self.catalogRepository = catalogRepository
         self.streamRepository = streamRepository
@@ -42,6 +54,10 @@ final class DependencyContainer: DependencyContaining {
         self.downloadRepository = downloadRepository
         self.fileStorageRepository = fileStorageRepository
         self.downloadManager = downloadManager
+        self.settingsSyncService = settingsSyncService
+        self.dataPortabilityService = dataPortabilityService
+        self.syncStatusProvider = syncStatusProvider
+        self.cloudAccountProvider = cloudAccountProvider
     }
 
     static func live(
@@ -76,6 +92,29 @@ final class DependencyContainer: DependencyContaining {
             rateLimiter: rateLimiter
         )
 
+        let syncService = iCloudSettingsSyncService(
+            localStore: UserDefaults.standard,
+            remoteStore: NSUbiquitousKeyValueStore.default,
+            notifications: NotificationCenter.default,
+            syncKeys: [
+                SettingsViewModel.preferredAudioLanguageKey,
+                SettingsViewModel.preferredSubtitleLanguageKey,
+                SettingsViewModel.autoPlayNextEpisodeKey,
+                SettingsViewModel.downloadPreferredQualityKey,
+                SettingsViewModel.allowCellularDownloadsKey,
+                SettingsViewModel.preferredCodecKey,
+                SettingsViewModel.preferredSourceKey,
+                SettingsViewModel.boostPortugueseAudioKey,
+            ]
+        )
+        let cloudAccountProvider = CKCloudAccountProvider()
+        let syncStatusProvider = iCloudSyncStatusProvider(accountProvider: cloudAccountProvider)
+        let dataPortabilityService = LiveDataPortabilityService(
+            favoritesRepo: favoritesRepo,
+            progressRepo: progressRepo,
+            settingsStore: UserDefaults.standard
+        )
+
         return DependencyContainer(
             catalogRepository: catalogRepo,
             streamRepository: streamRepo,
@@ -84,7 +123,11 @@ final class DependencyContainer: DependencyContaining {
             openSubtitlesClient: osClient,
             downloadRepository: downloadRepository,
             fileStorageRepository: fileStorageRepository,
-            downloadManager: downloadManager
+            downloadManager: downloadManager,
+            settingsSyncService: syncService,
+            dataPortabilityService: dataPortabilityService,
+            syncStatusProvider: syncStatusProvider,
+            cloudAccountProvider: cloudAccountProvider
         )
     }
 
@@ -110,7 +153,11 @@ final class DependencyContainer: DependencyContaining {
             openSubtitlesClient: OpenSubtitlesClient(apiKey: "", httpClient: HTTPClient()),
             downloadRepository: downloadRepository,
             fileStorageRepository: fileStorageRepository,
-            downloadManager: downloadManager
+            downloadManager: downloadManager,
+            settingsSyncService: MockSettingsSyncService(),
+            dataPortabilityService: MockDataPortabilityService(),
+            syncStatusProvider: MockSyncStatusProvider(),
+            cloudAccountProvider: MockCloudAccountProvider()
         )
     }
 }
