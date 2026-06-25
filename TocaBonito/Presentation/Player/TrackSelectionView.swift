@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TrackSelectionView: View {
+    @Environment(ThemeProvider.self) private var theme
     @Bindable var viewModel: PlayerViewModel
     var onDismiss: () -> Void
 
@@ -22,7 +23,7 @@ struct TrackSelectionView: View {
                 }
                 .padding(TocaBonitoTheme.Spacing.lg)
             }
-            .background(TocaBonitoTheme.Colors.background)
+            .background(theme.colors.background)
             .navigationTitle("Audio & Subtitles")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -31,7 +32,7 @@ struct TrackSelectionView: View {
                         .foregroundStyle(.white)
                 }
             }
-            .toolbarBackground(TocaBonitoTheme.Colors.background, for: .navigationBar)
+            .toolbarBackground(theme.colors.background, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
         }
         .accessibilityIdentifier(AccessibilityID.Player.trackSheet)
@@ -122,7 +123,7 @@ struct TrackSelectionView: View {
                 } label: {
                     Text("Reset")
                         .font(TocaBonitoTheme.Fonts.body)
-                        .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                        .foregroundStyle(theme.colors.accent)
                 }
                 .accessibilityIdentifier(AccessibilityID.Player.subtitleDelayReset)
             }
@@ -130,7 +131,7 @@ struct TrackSelectionView: View {
 
             Text("Adjust if subtitles are out of sync. Positive = later, negative = earlier.")
                 .font(TocaBonitoTheme.Fonts.caption)
-                .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                .foregroundStyle(theme.colors.textTertiary)
         }
     }
 
@@ -139,18 +140,18 @@ struct TrackSelectionView: View {
             HStack {
                 Text(name)
                     .font(TocaBonitoTheme.Fonts.body)
-                    .foregroundStyle(isSelected ? TocaBonitoTheme.Colors.accent : .white)
+                    .foregroundStyle(isSelected ? theme.colors.accent : .white)
                 Spacer()
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                        .foregroundStyle(theme.colors.accent)
                 }
             }
             .padding(.vertical, TocaBonitoTheme.Spacing.sm)
             .padding(.horizontal, TocaBonitoTheme.Spacing.md)
             .background(
                 RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium)
-                    .fill(isSelected ? TocaBonitoTheme.Colors.surfaceElevated : Color.clear)
+                    .fill(isSelected ? theme.colors.surfaceElevated : Color.clear)
             )
         }
         .accessibilityIdentifier(accessibilityId)

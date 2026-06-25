@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PlayerView: View {
+    @Environment(ThemeProvider.self) private var theme
     @State private var viewModel: PlayerViewModel
     @State private var dragOffset: CGFloat = 0
     var onDismiss: (() -> Void)?
@@ -84,7 +85,7 @@ struct PlayerView: View {
             }
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
-            .presentationBackground(TocaBonitoTheme.Colors.background)
+            .presentationBackground(theme.colors.background)
         }
     }
 
@@ -188,7 +189,7 @@ struct PlayerView: View {
                 ),
                 in: 0...1
             )
-            .tint(TocaBonitoTheme.Colors.accent)
+            .tint(theme.colors.accent)
             .accessibilityIdentifier(AccessibilityID.Player.progressSlider)
 
             HStack {

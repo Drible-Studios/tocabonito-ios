@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct DetailView: View {
+    @Environment(ThemeProvider.self) private var theme
     @State private var viewModel: DetailViewModel
     var onPlay: ((StreamOption, [StreamOption], String?, String?, String) -> Void)?
 
@@ -19,7 +20,7 @@ struct DetailView: View {
                 contentView
             }
         }
-        .background(TocaBonitoTheme.Colors.background)
+        .background(theme.colors.background)
         .task {
             await viewModel.loadDetails()
             await viewModel.loadStreams()
@@ -64,14 +65,14 @@ struct DetailView: View {
                     case .success(let image):
                         image.resizable().aspectRatio(contentMode: .fill)
                     default:
-                        Rectangle().fill(TocaBonitoTheme.Colors.cardBackground)
+                        Rectangle().fill(theme.colors.cardBackground)
                     }
                 }
                 .frame(width: geo.size.width, height: 250)
                 .clipped()
 
                 LinearGradient(
-                    colors: [.clear, TocaBonitoTheme.Colors.background],
+                    colors: [.clear, theme.colors.background],
                     startPoint: .center,
                     endPoint: .bottom
                 )
@@ -84,13 +85,13 @@ struct DetailView: View {
         VStack(alignment: .leading, spacing: TocaBonitoTheme.Spacing.xs) {
             Text(viewModel.displayItem.title)
                 .font(TocaBonitoTheme.Fonts.heroTitle)
-                .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                .foregroundStyle(theme.colors.textPrimary)
                 .accessibilityIdentifier(AccessibilityID.Detail.title)
 
             HStack(spacing: TocaBonitoTheme.Spacing.md) {
                 Text(String(viewModel.displayItem.releaseYear))
                     .font(TocaBonitoTheme.Fonts.caption)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(theme.colors.textSecondary)
 
                 HStack(spacing: TocaBonitoTheme.Spacing.xs) {
                     Image(systemName: "star.fill")
@@ -98,15 +99,15 @@ struct DetailView: View {
                         .font(.caption2)
                     Text(String(format: "%.1f", viewModel.displayItem.voteAverage))
                         .font(TocaBonitoTheme.Fonts.caption)
-                        .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                        .foregroundStyle(theme.colors.textSecondary)
                 }
 
                 Text(viewModel.displayItem.mediaType == .movie ? "Movie" : "Series")
                     .font(TocaBonitoTheme.Fonts.caption)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                    .foregroundStyle(theme.colors.textTertiary)
                     .padding(.horizontal, TocaBonitoTheme.Spacing.sm)
                     .padding(.vertical, 2)
-                    .background(TocaBonitoTheme.Colors.surfaceElevated)
+                    .background(theme.colors.surfaceElevated)
                     .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.small))
             }
         }
@@ -155,10 +156,10 @@ struct DetailView: View {
                     Text(viewModel.isFavorite ? "In My List" : "My List")
                 }
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                .foregroundStyle(theme.colors.textPrimary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, TocaBonitoTheme.Spacing.md)
-                .background(TocaBonitoTheme.Colors.surfaceElevated)
+                .background(theme.colors.surfaceElevated)
                 .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.small))
             }
             .accessibilityIdentifier(AccessibilityID.Detail.myListButton)
@@ -169,7 +170,7 @@ struct DetailView: View {
     private var overviewSection: some View {
         Text(viewModel.displayItem.overview)
             .font(TocaBonitoTheme.Fonts.body)
-            .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+            .foregroundStyle(theme.colors.textSecondary)
             .padding(.horizontal, TocaBonitoTheme.Spacing.lg)
     }
 
@@ -177,20 +178,20 @@ struct DetailView: View {
         VStack(alignment: .leading, spacing: TocaBonitoTheme.Spacing.sm) {
             if viewModel.isLoadingStreams {
                 ProgressView()
-                    .tint(TocaBonitoTheme.Colors.textSecondary)
+                    .tint(theme.colors.textSecondary)
                     .padding(.horizontal, TocaBonitoTheme.Spacing.lg)
             } else if !viewModel.streams.isEmpty {
                 HStack {
                     Text("Available Streams")
                         .font(TocaBonitoTheme.Fonts.sectionTitle)
-                        .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                        .foregroundStyle(theme.colors.textPrimary)
 
                     NavigationLink {
                         FormatGuideView()
                     } label: {
                         Image(systemName: "info.circle")
                             .font(.system(size: 14))
-                            .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                            .foregroundStyle(theme.colors.textTertiary)
                     }
                 }
                 .padding(.horizontal, TocaBonitoTheme.Spacing.lg)
@@ -266,7 +267,7 @@ struct DetailView: View {
             HStack(spacing: TocaBonitoTheme.Spacing.sm) {
                 Text(label)
                     .font(TocaBonitoTheme.Fonts.caption)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                    .foregroundStyle(theme.colors.textTertiary)
                     .frame(width: 50, alignment: .leading)
 
                 if showAll {
@@ -292,10 +293,10 @@ struct DetailView: View {
             Text(label)
                 .font(TocaBonitoTheme.Fonts.caption)
                 .fontWeight(.medium)
-                .foregroundStyle(isSelected ? .black : TocaBonitoTheme.Colors.textPrimary)
+                .foregroundStyle(isSelected ? .black : theme.colors.textPrimary)
                 .padding(.horizontal, TocaBonitoTheme.Spacing.md)
                 .padding(.vertical, TocaBonitoTheme.Spacing.sm)
-                .background(isSelected ? Color.white : TocaBonitoTheme.Colors.surfaceElevated)
+                .background(isSelected ? Color.white : theme.colors.surfaceElevated)
                 .clipShape(Capsule())
         }
     }
@@ -311,14 +312,14 @@ struct DetailView: View {
                             .font(TocaBonitoTheme.Fonts.body)
                             .foregroundStyle(
                                 viewModel.selectedSeason == index
-                                    ? TocaBonitoTheme.Colors.textPrimary
-                                    : TocaBonitoTheme.Colors.textTertiary
+                                    ? theme.colors.textPrimary
+                                    : theme.colors.textTertiary
                             )
                             .padding(.horizontal, TocaBonitoTheme.Spacing.md)
                             .padding(.vertical, TocaBonitoTheme.Spacing.sm)
                             .background(
                                 viewModel.selectedSeason == index
-                                    ? TocaBonitoTheme.Colors.surfaceElevated
+                                    ? theme.colors.surfaceElevated
                                     : Color.clear
                             )
                             .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium))
@@ -339,19 +340,19 @@ struct DetailView: View {
                             case .success(let image):
                                 image.resizable().aspectRatio(contentMode: .fill)
                             default:
-                                Rectangle().fill(TocaBonitoTheme.Colors.cardBackground)
+                                Rectangle().fill(theme.colors.cardBackground)
                             }
                         }
                         .frame(width: 120, height: 68)
                         .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.small))
                     } else {
                         Rectangle()
-                            .fill(TocaBonitoTheme.Colors.cardBackground)
+                            .fill(theme.colors.cardBackground)
                             .frame(width: 120, height: 68)
                             .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.small))
                             .overlay {
                                 Image(systemName: "play.circle")
-                                    .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                                    .foregroundStyle(theme.colors.textTertiary)
                             }
                     }
 
@@ -359,11 +360,11 @@ struct DetailView: View {
                         Text("\(episode.formattedCode) - \(episode.name)")
                             .font(TocaBonitoTheme.Fonts.body)
                             .fontWeight(.medium)
-                            .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                            .foregroundStyle(theme.colors.textPrimary)
                             .lineLimit(1)
                         Text(episode.overview)
                             .font(TocaBonitoTheme.Fonts.caption)
-                            .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                            .foregroundStyle(theme.colors.textTertiary)
                             .lineLimit(2)
                     }
 
@@ -380,7 +381,7 @@ struct DetailView: View {
                 Text(stream.quality)
                     .font(TocaBonitoTheme.Fonts.body)
                     .fontWeight(.semibold)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                    .foregroundStyle(theme.colors.textPrimary)
 
                 if let source = stream.metadata.source {
                     streamBadge(source, color: sourceBadgeColor(source))
@@ -389,7 +390,7 @@ struct DetailView: View {
                     streamBadge(hdr, color: .purple)
                 }
                 if let codec = stream.metadata.codec {
-                    streamBadge(codec, color: TocaBonitoTheme.Colors.textTertiary)
+                    streamBadge(codec, color: theme.colors.textTertiary)
                 }
 
                 Spacer()
@@ -402,7 +403,7 @@ struct DetailView: View {
                             .font(TocaBonitoTheme.Fonts.caption)
                             .fontWeight(.medium)
                     }
-                    .foregroundStyle(stream.seeders > 100 ? .green : stream.seeders > 20 ? .yellow : TocaBonitoTheme.Colors.textTertiary)
+                    .foregroundStyle(stream.seeders > 100 ? .green : stream.seeders > 20 ? .yellow : theme.colors.textTertiary)
                 }
             }
 
@@ -414,7 +415,7 @@ struct DetailView: View {
                         Text(stream.metadata.languageLabel)
                             .font(TocaBonitoTheme.Fonts.caption)
                     }
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(theme.colors.textSecondary)
                 }
 
                 if !stream.metadata.subtitles.isEmpty {
@@ -424,28 +425,28 @@ struct DetailView: View {
                         Text(stream.metadata.subtitleLabel)
                             .font(TocaBonitoTheme.Fonts.caption)
                     }
-                    .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                    .foregroundStyle(theme.colors.textTertiary)
                 }
 
                 Spacer()
 
                 Text(stream.size)
                     .font(TocaBonitoTheme.Fonts.caption)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(theme.colors.textSecondary)
 
                 downloadButton(for: stream)
 
                 Image(systemName: "play.circle.fill")
-                    .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                    .foregroundStyle(theme.colors.accent)
             }
 
             Text(stream.title)
                 .font(.caption2)
-                .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                .foregroundStyle(theme.colors.textTertiary)
                 .lineLimit(1)
         }
         .padding(TocaBonitoTheme.Spacing.md)
-        .background(TocaBonitoTheme.Colors.surfaceElevated)
+        .background(theme.colors.surfaceElevated)
         .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium))
     }
 
@@ -461,13 +462,13 @@ struct DetailView: View {
                     .controlSize(.small)
             case .downloading:
                 Image(systemName: "arrow.down.circle.fill")
-                    .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                    .foregroundStyle(theme.colors.accent)
             case .failed:
                 Image(systemName: "exclamationmark.circle.fill")
                     .foregroundStyle(.red)
             case nil:
                 Image(systemName: "arrow.down.circle.fill")
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(theme.colors.textSecondary)
             }
         }
         .buttonStyle(.plain)
@@ -491,7 +492,7 @@ struct DetailView: View {
         case "BluRay": return .cyan
         case "WEBRip": return .teal
         case "TS", "CAM": return .orange
-        default: return TocaBonitoTheme.Colors.textTertiary
+        default: return theme.colors.textTertiary
         }
     }
 
@@ -499,17 +500,17 @@ struct DetailView: View {
         VStack(spacing: TocaBonitoTheme.Spacing.lg) {
             Image(systemName: "exclamationmark.triangle")
                 .font(.largeTitle)
-                .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                .foregroundStyle(theme.colors.accent)
             Text(message)
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(theme.colors.textSecondary)
             Button("Retry") {
                 Task {
                     await viewModel.loadDetails()
                     await viewModel.loadStreams()
                 }
             }
-            .foregroundStyle(TocaBonitoTheme.Colors.accent)
+            .foregroundStyle(theme.colors.accent)
         }
         .padding(TocaBonitoTheme.Spacing.xxl)
     }

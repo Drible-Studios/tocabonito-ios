@@ -2,6 +2,7 @@
 import SwiftUI
 
 struct FormatGuideView: View {
+    @Environment(ThemeProvider.self) private var theme
     struct FormatItem: Identifiable {
         let id: String
         let name: String
@@ -127,7 +128,7 @@ struct FormatGuideView: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(TocaBonitoTheme.Colors.background)
+        .background(theme.colors.background)
         .navigationTitle("Guia de Formatos")
         .navigationBarTitleDisplayMode(.large)
     }
@@ -136,7 +137,7 @@ struct FormatGuideView: View {
         DisclosureGroup {
             Text(item.detail)
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(theme.colors.textSecondary)
                 .padding(.top, TocaBonitoTheme.Spacing.xs)
         } label: {
             HStack(spacing: TocaBonitoTheme.Spacing.sm) {
@@ -151,9 +152,9 @@ struct FormatGuideView: View {
 
                 Text(item.summary)
                     .font(TocaBonitoTheme.Fonts.caption)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(theme.colors.textSecondary)
             }
         }
-        .listRowBackground(TocaBonitoTheme.Colors.surfaceElevated)
+        .listRowBackground(theme.colors.surfaceElevated)
     }
 }

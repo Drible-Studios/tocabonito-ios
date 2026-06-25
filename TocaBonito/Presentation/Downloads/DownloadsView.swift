@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct DownloadsView: View {
+    @Environment(ThemeProvider.self) private var theme
     @State private var viewModel: DownloadsViewModel
 
     init(viewModel: DownloadsViewModel) {
@@ -15,7 +16,7 @@ struct DownloadsView: View {
                 downloadList
             }
         }
-        .background(TocaBonitoTheme.Colors.background)
+        .background(theme.colors.background)
         .navigationTitle("Downloads")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { viewModel.startPolling() }
@@ -32,13 +33,13 @@ struct DownloadsView: View {
         VStack(spacing: TocaBonitoTheme.Spacing.lg) {
             Image(systemName: "arrow.down.circle")
                 .font(.system(size: 60))
-                .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                .foregroundStyle(theme.colors.textTertiary)
             Text("No Downloads")
                 .font(TocaBonitoTheme.Fonts.sectionTitle)
-                .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                .foregroundStyle(theme.colors.textPrimary)
             Text("Tap the download button on any stream to save it for offline viewing.")
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(theme.colors.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
         }
@@ -66,7 +67,7 @@ struct DownloadsView: View {
                     Text(item.title)
                         .font(TocaBonitoTheme.Fonts.body)
                         .fontWeight(.medium)
-                        .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                        .foregroundStyle(theme.colors.textPrimary)
                         .lineLimit(1)
 
                     HStack(spacing: TocaBonitoTheme.Spacing.xs) {
@@ -75,20 +76,20 @@ struct DownloadsView: View {
                             .fontWeight(.semibold)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(TocaBonitoTheme.Colors.textTertiary.opacity(0.3))
+                            .background(theme.colors.textTertiary.opacity(0.3))
                             .clipShape(RoundedRectangle(cornerRadius: 4))
 
                         Text(item.source)
                             .font(.caption2)
-                            .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                            .foregroundStyle(theme.colors.textSecondary)
 
                         Spacer()
 
                         Text(item.formattedSize)
                             .font(.caption2)
-                            .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                            .foregroundStyle(theme.colors.textTertiary)
                     }
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(theme.colors.textSecondary)
 
                     stateRow(item)
                 }
@@ -96,11 +97,11 @@ struct DownloadsView: View {
 
             if item.state == .downloading || item.state == .resolving {
                 ProgressView(value: item.progress, total: 1.0)
-                    .tint(TocaBonitoTheme.Colors.accent)
+                    .tint(theme.colors.accent)
             }
         }
         .padding(TocaBonitoTheme.Spacing.md)
-        .background(TocaBonitoTheme.Colors.surfaceElevated)
+        .background(theme.colors.surfaceElevated)
         .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium))
     }
 
@@ -112,11 +113,11 @@ struct DownloadsView: View {
                     case .success(let image):
                         image.resizable().aspectRatio(contentMode: .fill)
                     default:
-                        Rectangle().fill(TocaBonitoTheme.Colors.cardBackground)
+                        Rectangle().fill(theme.colors.cardBackground)
                     }
                 }
             } else {
-                Rectangle().fill(TocaBonitoTheme.Colors.cardBackground)
+                Rectangle().fill(theme.colors.cardBackground)
             }
         }
         .frame(width: 50, height: 75)
@@ -137,7 +138,7 @@ struct DownloadsView: View {
         case .queued:
             Label("Queued", systemImage: "clock")
                 .font(.caption)
-                .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                .foregroundStyle(theme.colors.textTertiary)
         case .resolving:
             Label("Resolving...", systemImage: "arrow.triangle.2.circlepath")
                 .font(.caption)
@@ -145,7 +146,7 @@ struct DownloadsView: View {
         case .downloading:
             Label(progressText(item), systemImage: "arrow.down")
                 .font(.caption)
-                .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                .foregroundStyle(theme.colors.accent)
         case .paused:
             Label("Paused", systemImage: "pause.circle")
                 .font(.caption)
@@ -166,7 +167,7 @@ struct DownloadsView: View {
         case .cancelled:
             Label("Cancelled", systemImage: "xmark.circle")
                 .font(.caption)
-                .foregroundStyle(TocaBonitoTheme.Colors.textTertiary)
+                .foregroundStyle(theme.colors.textTertiary)
         }
     }
 
@@ -178,7 +179,7 @@ struct DownloadsView: View {
                 Button { Task { await viewModel.pause(downloadId: item.id) } } label: {
                     Image(systemName: "pause.fill")
                         .font(.caption)
-                        .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                        .foregroundStyle(theme.colors.textSecondary)
                 }
                 Button { viewModel.requestCancel(downloadId: item.id) } label: {
                     Image(systemName: "xmark")
@@ -189,7 +190,7 @@ struct DownloadsView: View {
                 Button { Task { await viewModel.resume(downloadId: item.id) } } label: {
                     Image(systemName: "play.fill")
                         .font(.caption)
-                        .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                        .foregroundStyle(theme.colors.accent)
                 }
                 Button { viewModel.requestCancel(downloadId: item.id) } label: {
                     Image(systemName: "xmark")
@@ -200,7 +201,7 @@ struct DownloadsView: View {
                 Button { Task { await viewModel.retry(downloadId: item.id) } } label: {
                     Image(systemName: "arrow.clockwise")
                         .font(.caption)
-                        .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                        .foregroundStyle(theme.colors.accent)
                 }
                 Button { Task { await viewModel.remove(downloadId: item.id) } } label: {
                     Image(systemName: "trash")
