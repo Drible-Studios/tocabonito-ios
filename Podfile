@@ -1,10 +1,10 @@
 platform :ios, '16.0'
 
-target 'Debridflix' do
+target 'TocaBonito' do
   use_frameworks!
   pod 'MobileVLCKit', '~> 3.6'
 
-  target 'DebridflixTests' do
+  target 'TocaBonitoTests' do
     inherit! :search_paths
   end
 

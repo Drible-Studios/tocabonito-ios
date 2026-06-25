@@ -1,4 +1,4 @@
-name: Debridflix
+name: TocaBonito
 packages:
   firebase-ios-sdk:
     url: https://github.com/firebase/firebase-ios-sdk.git
@@ -8,16 +8,16 @@ options:
   deploymentTarget:
     iOS: "18.0"
 schemes:
-  Debridflix:
+  TocaBonito:
     build:
       targets:
-        Debridflix: all
-        DebridflixTests: [test]
-        DebridflixUITests: [test]
+        TocaBonito: all
+        TocaBonitoTests: [test]
+        TocaBonitoUITests: [test]
     test:
       targets:
-        - DebridflixTests
-        - DebridflixUITests
+        - TocaBonitoTests
+        - TocaBonitoUITests
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -26,11 +26,11 @@ settings:
     CODE_SIGN_IDENTITY: "Apple Development"
     CODE_SIGN_STYLE: Automatic
 targets:
-  Debridflix:
+  TocaBonito:
     type: application
     supportedDestinations: [iOS]
     sources:
-      - path: Debridflix
+      - path: TocaBonito
     dependencies:
       - package: firebase-ios-sdk
         product: FirebaseAuth
@@ -38,31 +38,34 @@ targets:
         product: FirebaseFirestore
     settings:
       base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jeffujioka.tocabonito
         GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_CFBundleDisplayName: "Toca Bonito"
         INFOPLIST_KEY_UILaunchScreen_Generation: true
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"
         INFOPLIST_KEY_UIBackgroundModes: "audio processing fetch"
         SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
         SUPPORTS_MACCATALYST: false
-  DebridflixTests:
+        CODE_SIGN_ENTITLEMENTS: TocaBonito/TocaBonito.entitlements
+  TocaBonitoTests:
     type: bundle.unit-test
     supportedDestinations: [iOS]
     sources:
-      - path: DebridflixTests
+      - path: TocaBonitoTests
     dependencies:
-      - target: Debridflix
+      - target: TocaBonito
     settings:
       base:
         GENERATE_INFOPLIST_FILE: true
         BUNDLE_LOADER: "$(TEST_HOST)"
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Debridflix.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Debridflix"
-  DebridflixUITests:
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/TocaBonito.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TocaBonito"
+  TocaBonitoUITests:
     type: bundle.ui-testing
     supportedDestinations: [iOS]
     sources:
-      - path: DebridflixUITests
+      - path: TocaBonitoUITests
     dependencies:
-      - target: Debridflix
+      - target: TocaBonito
     settings:
       base:
         GENERATE_INFOPLIST_FILE: true
