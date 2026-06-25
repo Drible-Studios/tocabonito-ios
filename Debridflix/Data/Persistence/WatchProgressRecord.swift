@@ -3,19 +3,19 @@ import SwiftData
 
 @Model
 final class WatchProgressRecord {
-    @Attribute(.unique) var progressId: String
-    var mediaId: String
-    var mediaTitle: String
-    var mediaOverview: String
+    var progressId: String = ""
+    var mediaId: String = ""
+    var mediaTitle: String = ""
+    var mediaOverview: String = ""
     var mediaPosterPath: String?
     var mediaBackdropPath: String?
-    var mediaTypeRaw: String
-    var mediaReleaseYear: Int
-    var mediaVoteAverage: Double
-    var mediaGenreIds: [Int]
-    var currentTime: Double
-    var duration: Double
-    var lastWatched: Date
+    var mediaTypeRaw: String = "movie"
+    var mediaReleaseYear: Int = 0
+    var mediaVoteAverage: Double = 0
+    var mediaGenreIds: [Int] = []
+    var currentTime: Double = 0
+    var duration: Double = 0
+    var lastWatched: Date = Date.now
     var episodeId: String?
 
     init(

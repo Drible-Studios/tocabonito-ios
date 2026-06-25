@@ -3,16 +3,16 @@ import SwiftData
 
 @Model
 final class FavoriteItem {
-    @Attribute(.unique) var mediaId: String
-    var title: String
-    var overview: String
+    var mediaId: String = ""
+    var title: String = ""
+    var overview: String = ""
     var posterPath: String?
     var backdropPath: String?
-    var mediaTypeRaw: String
-    var releaseYear: Int
-    var voteAverage: Double
-    var genreIds: [Int]
-    var dateAdded: Date
+    var mediaTypeRaw: String = "movie"
+    var releaseYear: Int = 0
+    var voteAverage: Double = 0
+    var genreIds: [Int] = []
+    var dateAdded: Date = Date.now
 
     init(
         mediaId: String,

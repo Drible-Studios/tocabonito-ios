@@ -4,48 +4,48 @@ import SwiftData
 
 @Model
 final class DownloadRecord: @unchecked Sendable {
-    @Attribute(.unique) var downloadId: String
+    var downloadId: String = ""
 
-    var mediaId: String
+    var mediaId: String = ""
     var episodeId: String?
     var seasonNumber: Int?
     var episodeNumber: Int?
 
-    var title: String
+    var title: String = ""
     var posterPath: String?
     var backdropPath: String?
-    var mediaTypeRaw: String
+    var mediaTypeRaw: String = "movie"
 
-    var quality: String
-    var source: String
-    var codec: String
-    var infoHash: String
-    var fileIndex: Int
+    var quality: String = ""
+    var source: String = ""
+    var codec: String = ""
+    var infoHash: String = ""
+    var fileIndex: Int = 0
     var resolverURL: String?
 
-    var stateRaw: String
+    var stateRaw: String = "queued"
     var pauseReasonRaw: String?
-    var progress: Double
-    var bytesWritten: Int64
-    var totalBytes: Int64
-    var estimatedBytes: Int64
+    var progress: Double = 0
+    var bytesWritten: Int64 = 0
+    var totalBytes: Int64 = 0
+    var estimatedBytes: Int64 = 0
     var resumeData: Data?
 
     var localFilePath: String?
     var fileExtension: String?
 
-    var dateQueued: Date
+    var dateQueued: Date = Date.now
     var dateStarted: Date?
     var dateCompleted: Date?
     var lastProgressUpdate: Date?
 
-    var failureCount: Int
+    var failureCount: Int = 0
     var lastError: String?
     var resolvedURL: String?
     var resolvedURLExpiry: Date?
 
-    var priorityRaw: Int
-    var allowedOnCellular: Bool
+    var priorityRaw: Int = 100
+    var allowedOnCellular: Bool = false
 
     var speedBytesPerSecond: Double?
 

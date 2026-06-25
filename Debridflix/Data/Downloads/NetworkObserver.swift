@@ -69,3 +69,4 @@ actor NetworkObserver {
         // For long-lived observers, a wrapper with an ID could be used instead.
     }
 }
+

@@ -2,6 +2,6 @@
 import Foundation
 
 protocol NetworkConnectivity: Sendable {
-    var currentType: NetworkType { get async }
+    func currentNetworkType() async -> NetworkType
     func changes() -> AsyncStream<NetworkType>
 }
