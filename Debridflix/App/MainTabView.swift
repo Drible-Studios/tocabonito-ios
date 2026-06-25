@@ -145,7 +145,7 @@ struct MainTabView: View {
         case .player:
             EmptyView()
         case .settings:
-            SettingsView()
+            SettingsView(dataPortabilityService: container.dataPortabilityService)
         }
     }
 

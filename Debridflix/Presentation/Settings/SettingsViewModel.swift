@@ -22,6 +22,7 @@ final class SettingsViewModel {
     static let preferredCodecKey = "debridflix_preferred_codec"
     static let preferredSourceKey = "debridflix_preferred_source"
     static let boostPortugueseAudioKey = "debridflix_boost_pt_audio"
+    static let cloudSyncEnabledKey = "debridflix_cloud_sync_enabled"
 
     // MARK: - API Key Properties
 
@@ -66,6 +67,13 @@ final class SettingsViewModel {
     // MARK: - Cache
 
     var cacheSize: String = "0.0 MB"
+
+    // MARK: - Cloud & Data
+
+    var cloudSyncEnabled: Bool
+    var isExporting = false
+    var isImporting = false
+    var importResult: String?
 
     // MARK: - Enums
 
@@ -140,6 +148,8 @@ final class SettingsViewModel {
         self.boostPortugueseAudio = ud.object(forKey: Self.boostPortugueseAudioKey) != nil
             ? ud.bool(forKey: Self.boostPortugueseAudioKey)
             : true
+
+        self.cloudSyncEnabled = ud.bool(forKey: Self.cloudSyncEnabledKey)
     }
 
     // MARK: - Methods
@@ -261,6 +271,12 @@ final class SettingsViewModel {
         preferredSource = nil
         boostPortugueseAudio = true
         logger.info("All preference settings reset to defaults")
+    }
+
+    func toggleCloudSync() {
+        cloudSyncEnabled.toggle()
+        UserDefaults.standard.set(cloudSyncEnabled, forKey: Self.cloudSyncEnabledKey)
+        logger.info("Cloud sync toggled: \(self.cloudSyncEnabled)")
     }
 
     // MARK: - Static Accessors

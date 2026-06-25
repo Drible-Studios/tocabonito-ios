@@ -1,12 +1,17 @@
 import SwiftUI
 import LocalAuthentication
+import UIKit
 
 struct SettingsView: View {
     @State private var viewModel = SettingsViewModel()
     var onDismiss: (() -> Void)?
+    var dataPortabilityService: (any DataPortabilityService)?
 
     @State private var showResetConfirmation = false
     @State private var revealedKeys: Set<String> = []
+    @State private var showImportPicker = false
+    @State private var exportedFileURL: URL?
+    @State private var showExportShare = false
 
     var body: some View {
         Form {
@@ -16,6 +21,7 @@ struct SettingsView: View {
             streamPreferencesSection
             apiKeysSection
             appSection
+            cloudDataSection
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.large)
@@ -333,6 +339,106 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Cloud & Data Section
+
+    @ViewBuilder
+    private var cloudDataSection: some View {
+        Section(header: Text("Cloud & Data")) {
+            Toggle("iCloud Sync", isOn: Binding(
+                get: { viewModel.cloudSyncEnabled },
+                set: { _ in viewModel.toggleCloudSync() }
+            ))
+            .tint(DebridflixTheme.Colors.accent)
+
+            if viewModel.cloudSyncEnabled {
+                HStack {
+                    Image(systemName: "checkmark.icloud")
+                        .foregroundStyle(.green)
+                    Text("Syncing via iCloud")
+                        .font(DebridflixTheme.Fonts.caption)
+                }
+            }
+
+            Button("Export Data") {
+                Task { await exportData() }
+            }
+            .disabled(viewModel.isExporting)
+
+            Button("Import Data") {
+                showImportPicker = true
+            }
+            .disabled(viewModel.isImporting)
+
+            if let result = viewModel.importResult {
+                Text(result)
+                    .font(DebridflixTheme.Fonts.caption)
+                    .foregroundStyle(DebridflixTheme.Colors.textSecondary)
+            }
+        }
+        .fileImporter(
+            isPresented: $showImportPicker,
+            allowedContentTypes: [.json],
+            allowsMultipleSelection: false
+        ) { result in
+            Task { await importData(result: result) }
+        }
+        .sheet(isPresented: $showExportShare) {
+            if let url = exportedFileURL {
+                ShareSheet(activityItems: [url])
+            }
+        }
+    }
+
+    private func exportData() async {
+        guard let service = dataPortabilityService else {
+            viewModel.importResult = "Export not available"
+            return
+        }
+        viewModel.isExporting = true
+        do {
+            let backup = try await service.exportAll()
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            encoder.outputFormatting = .prettyPrinted
+            let data = try encoder.encode(backup)
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent("debridflix-backup-\(Int(Date.now.timeIntervalSince1970)).json")
+            try data.write(to: url)
+            exportedFileURL = url
+            showExportShare = true
+        } catch {
+            viewModel.importResult = "Export failed: \(error.localizedDescription)"
+        }
+        viewModel.isExporting = false
+    }
+
+    private func importData(result: Result<[URL], any Error>) async {
+        guard let service = dataPortabilityService else {
+            viewModel.importResult = "Import not available"
+            return
+        }
+        viewModel.isImporting = true
+        do {
+            let urls = try result.get()
+            guard let url = urls.first else {
+                viewModel.importResult = "No file selected"
+                viewModel.isImporting = false
+                return
+            }
+            _ = url.startAccessingSecurityScopedResource()
+            defer { url.stopAccessingSecurityScopedResource() }
+            let data = try Data(contentsOf: url)
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            let backup = try decoder.decode(PortableBackup.self, from: data)
+            let importResult = try await service.importAll(backup)
+            viewModel.importResult = "Imported \(importResult.favoritesImported) favorites, \(importResult.progressRecordsImported) progress records, \(importResult.settingsImported) settings"
+        } catch {
+            viewModel.importResult = "Import failed: \(error.localizedDescription)"
+        }
+        viewModel.isImporting = false
+    }
+
     // MARK: - Helpers
 
     private var appVersion: String {
@@ -358,4 +464,16 @@ struct SettingsView: View {
         display.dateStyle = .medium
         return display.string(from: date)
     }
+}
+
+// MARK: - ShareSheet
+
+private struct ShareSheet: UIViewControllerRepresentable {
+    let activityItems: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
