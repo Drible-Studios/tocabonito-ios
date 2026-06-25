@@ -33,6 +33,7 @@ targets:
         INFOPLIST_KEY_UIBackgroundModes: "audio processing fetch"
         SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
         SUPPORTS_MACCATALYST: false
+        CODE_SIGN_ENTITLEMENTS: Debridflix/Debridflix.entitlements
   DebridflixTests:
     type: bundle.unit-test
     supportedDestinations: [iOS]
