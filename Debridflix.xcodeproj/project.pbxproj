@@ -12,6 +12,7 @@
 		09F681113C117545FF7C5270 /* OpenSubtitlesModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7898F7864579FE774ABCA65A /* OpenSubtitlesModels.swift */; };
 		0A2829C824E2E56BF45DB0CD /* MockFavoritesRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1304919029AAE7CDCAA982F /* MockFavoritesRepository.swift */; };
 		0D03949F5CEE68276AF08523 /* DebridflixApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD26D2E3FFABB58E4C38A83 /* DebridflixApp.swift */; };
+		0F6700E00DFB3C50406C8A52 /* MockFirebaseAuthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECF377D01862BA1D001885EC /* MockFirebaseAuthClient.swift */; };
 		13A6AA6D15DE342BAA366E2B /* FormatGuideViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03EF0305AB6996766EEEF4FD /* FormatGuideViewTests.swift */; };
 		156B254F794BA825909011B5 /* SettingsSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 885798A2F6B7041E34ABBF2C /* SettingsSyncService.swift */; };
 		191EB6F910C2F6ED58ADC7EC /* MockSyncStatusProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 290C8FDBBEADFC1C81C5CD58 /* MockSyncStatusProvider.swift */; };
@@ -20,11 +21,11 @@
 		1B14C7253DEABF3D1899C6F1 /* DebridStreamSortTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CEFDA29EB6BFB709D8C396E /* DebridStreamSortTests.swift */; };
 		1B379860DE8960AE244BE1A8 /* DebridStreamRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DD1CB6FB65FCBB2B75EF4E /* DebridStreamRepository.swift */; };
 		1F8596F42560E6E75DDFCE2A /* MyListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCE568E4C253E631C003B576 /* MyListViewModel.swift */; };
+		218BA25F4B123DD90C0B5974 /* FirebaseAccountProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523AC0DD3203656C38BB12D5 /* FirebaseAccountProviderTests.swift */; };
 		253FA0E046F71084BCC1D548 /* MockFileStorageRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = D807B87F69CAE02D07CA282D /* MockFileStorageRepository.swift */; };
 		272D0AD2B5CC04E9A00AF656 /* CatalogRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2136DEDD64DECD159C67513 /* CatalogRepository.swift */; };
 		2DE25CBC9E561D0002CF76C4 /* DebridflixTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC95E415BBC40F7E97722815 /* DebridflixTheme.swift */; };
 		2FA7860BD169B4B3976086AA /* PortableBackupCodableTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 566DDAC93269AB2E98608E7F /* PortableBackupCodableTests.swift */; };
-		32C5259C83F41D3145B5F02C /* Pods_DebridflixTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4E0A69532F447002A356695 /* Pods_DebridflixTests.framework */; };
 		32FB77300DF6D06447564A52 /* PosterCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91BAC32F39B166A8DB4779CC /* PosterCardView.swift */; };
 		332BB99B4EDBC7EECCF16451 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09FC8C2DB2A73F5D8D4AE5C0 /* MainTabView.swift */; };
 		389900A1C18BC114F424A381 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3D1AE1FE9C410D4C8B9A516 /* SettingsViewModel.swift */; };
@@ -64,7 +65,6 @@
 		64EFA7BA5EEF25F4D90D8DB6 /* IntegrityVerifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 617EAEF7E7AB87277410EFF1 /* IntegrityVerifierTests.swift */; };
 		695FBC1550793CE84F5375C3 /* ProgressRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9391F52611AB74B51FBF373F /* ProgressRepository.swift */; };
 		6BD9980CF7522E40BA65744B /* FavoritesRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBA4305EE362F8C4E2260E28 /* FavoritesRepository.swift */; };
-		6D936ABC71B3F6692BDF5290 /* Pods_Debridflix.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2D13E350E4229D1870373C0 /* Pods_Debridflix.framework */; };
 		70C9B1DBFFCF5B60A74C1DA3 /* RealDebridResponses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 255DC9088E470AB0418565AD /* RealDebridResponses.swift */; };
 		71C67ADB3FBCBDE023F0F9A7 /* CloudAccountProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ED0CFB9DAAD9D6E8F1CF61B /* CloudAccountProvider.swift */; };
 		723911A8E3866391AD648CE5 /* MockKeyValueSyncStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833721B5D2ADF39EE730B5AD /* MockKeyValueSyncStore.swift */; };
@@ -74,6 +74,7 @@
 		80A98EC78FEBE0B879A858D9 /* SettingsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4789534AC6889E9FBECA8BA5 /* SettingsViewModelTests.swift */; };
 		81214D7F1F0CA425531ED38E /* TMDBCatalogRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4326027F8E47643A233CA3EA /* TMDBCatalogRepository.swift */; };
 		83B5A17363FE6B3BA18EF489 /* WatchProgressRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A279982B445DDAAF9FC25C2 /* WatchProgressRecord.swift */; };
+		83B7C6DCAD147ADDF0A4BE9B /* Pods_Debridflix.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 09C324F7409CDC6621AC608B /* Pods_Debridflix.framework */; };
 		85ABFA550A56C756920079FD /* FileStorageRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4AC3D692757AB9A02E1F35B /* FileStorageRepository.swift */; };
 		8660BAEDD08667BDF1536538 /* StreamMetadataParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 084A0A52871F10D84579F1E0 /* StreamMetadataParserTests.swift */; };
 		871C4625A42DC39B473E553F /* MockNotificationObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A0DC7F120513ED1A157ED53 /* MockNotificationObserver.swift */; };
@@ -91,6 +92,7 @@
 		9CAC6179D814EE9E60762FED /* TrackManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80D82B48C95C432E8693BC5 /* TrackManager.swift */; };
 		9CB27631084393CEDDA7368B /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 34ABBC4FAF695A5FB1827757 /* FirebaseAuth */; };
 		9DC54698145ED700DA043F54 /* NetworkConnectivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A16F71AE8CD20CE86E1B013 /* NetworkConnectivity.swift */; };
+		9E78F93E815E3E30EC655C73 /* Pods_DebridflixTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FAF8731351FB601E4E730F6B /* Pods_DebridflixTests.framework */; };
 		9E8BA6A9456C99A08A59BE11 /* IntegrityVerifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38CDE6895795EFA72B77C504 /* IntegrityVerifier.swift */; };
 		9EFF6A558E576751A95318FE /* StreamRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44B7B9768B2ACBA9CD17A3EE /* StreamRepository.swift */; };
 		9F36002253B07776C217280C /* CKCloudAccountProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E0D8E8C2CA9529E3601B491 /* CKCloudAccountProvider.swift */; };
@@ -146,6 +148,7 @@
 		F36C2FA48A0C6781F5C4C552 /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6C10CD78A74A8B71830609 /* HTTPClient.swift */; };
 		F386F981045329DE3E2F31C9 /* HeroBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3B30FBBD01D4B5CF47D1B3B /* HeroBannerView.swift */; };
 		F5B6B23EBC1465AF5BC946C6 /* GoogleService-Info.plist.example in Resources */ = {isa = PBXBuildFile; fileRef = 903D1B994BD6E40A8F03D61E /* GoogleService-Info.plist.example */; };
+		F84FB2578B85684141CFA5F1 /* FirebaseAccountProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B79E8A82AC89FCD484F23A2 /* FirebaseAccountProvider.swift */; };
 		F931F4698AC95DD295536440 /* IntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D23E5506E6A90D6A42BABC /* IntegrationTests.swift */; };
 		FA233EA58AAC106B267402AF /* NetworkObserverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A3D90292F3E80D514AA535 /* NetworkObserverTests.swift */; };
 /* End PBXBuildFile section */
@@ -170,15 +173,16 @@
 		084A0A52871F10D84579F1E0 /* StreamMetadataParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamMetadataParserTests.swift; sourceTree = "<group>"; };
 		0857533F9C88A92DD744E54B /* DetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViewModel.swift; sourceTree = "<group>"; };
 		099ECFDE3695B5356A969630 /* FormatGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatGuideView.swift; sourceTree = "<group>"; };
+		09C324F7409CDC6621AC608B /* Pods_Debridflix.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Debridflix.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		09FC8C2DB2A73F5D8D4AE5C0 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		0BD26D2E3FFABB58E4C38A83 /* DebridflixApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebridflixApp.swift; sourceTree = "<group>"; };
-		0D70838336B8F4A5AFE20F67 /* Pods-DebridflixTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DebridflixTests.debug.xcconfig"; path = "Target Support Files/Pods-DebridflixTests/Pods-DebridflixTests.debug.xcconfig"; sourceTree = "<group>"; };
 		12DD1CB6FB65FCBB2B75EF4E /* DebridStreamRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebridStreamRepository.swift; sourceTree = "<group>"; };
 		15D162C8FF3FEFE39DE7B51B /* DownloadItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadItem.swift; sourceTree = "<group>"; };
 		16093BB8F24B186260DE3AC1 /* MyListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyListView.swift; sourceTree = "<group>"; };
 		168967138598AFC7BAE78063 /* StreamSorter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamSorter.swift; sourceTree = "<group>"; };
 		1889407524ACBD6784C6445C /* ContentCarouselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentCarouselView.swift; sourceTree = "<group>"; };
 		18BF10996DD700B1632B1EE5 /* SwiftDataDownloadRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataDownloadRepository.swift; sourceTree = "<group>"; };
+		1B79E8A82AC89FCD484F23A2 /* FirebaseAccountProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseAccountProvider.swift; sourceTree = "<group>"; };
 		1C3015CCC8BD7ADE7D1D4ADC /* FilterLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterLogicTests.swift; sourceTree = "<group>"; };
 		1CD54D40E51E56E07735A169 /* TrackSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackSelectionView.swift; sourceTree = "<group>"; };
 		1CEFDA29EB6BFB709D8C396E /* DebridStreamSortTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebridStreamSortTests.swift; sourceTree = "<group>"; };
@@ -194,6 +198,7 @@
 		2C17F14B3764E72F75722971 /* Debridflix.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Debridflix.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2E00559311239032DC92FEFC /* DownloadSessionDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadSessionDelegate.swift; sourceTree = "<group>"; };
 		2E769A7C854489D4A3F86A79 /* HTTPError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPError.swift; sourceTree = "<group>"; };
+		2F7852E75998F4D29AE1E62F /* Pods-DebridflixTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DebridflixTests.debug.xcconfig"; path = "Target Support Files/Pods-DebridflixTests/Pods-DebridflixTests.debug.xcconfig"; sourceTree = "<group>"; };
 		2FA05D8E9F1D474A9CE5A4AB /* WatchProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchProgressTests.swift; sourceTree = "<group>"; };
 		2FE9F7FB1D29FAB7F9DDBC69 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		3077C66752CE91A1AE1DB0AB /* TMDBClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TMDBClient.swift; sourceTree = "<group>"; };
@@ -211,6 +216,7 @@
 		44B7B9768B2ACBA9CD17A3EE /* StreamRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamRepository.swift; sourceTree = "<group>"; };
 		4789534AC6889E9FBECA8BA5 /* SettingsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModelTests.swift; sourceTree = "<group>"; };
 		4ED0CFB9DAAD9D6E8F1CF61B /* CloudAccountProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudAccountProvider.swift; sourceTree = "<group>"; };
+		523AC0DD3203656C38BB12D5 /* FirebaseAccountProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseAccountProviderTests.swift; sourceTree = "<group>"; };
 		538BB6C90777F4EA31E9422F /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
 		54180C0E50304E467BBF653D /* DependencyContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DependencyContainer.swift; sourceTree = "<group>"; };
 		553B9C0CF45146995A22A24B /* LiveDataPortabilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDataPortabilityService.swift; sourceTree = "<group>"; };
@@ -219,6 +225,7 @@
 		5D66ECB538958B038B41915D /* DownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsView.swift; sourceTree = "<group>"; };
 		5DAF9673D07709EFDF3403A3 /* RealDebridClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealDebridClient.swift; sourceTree = "<group>"; };
 		617EAEF7E7AB87277410EFF1 /* IntegrityVerifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegrityVerifierTests.swift; sourceTree = "<group>"; };
+		61F9F8FEDC49726984E3B3A5 /* Pods-Debridflix.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Debridflix.release.xcconfig"; path = "Target Support Files/Pods-Debridflix/Pods-Debridflix.release.xcconfig"; sourceTree = "<group>"; };
 		6352A8C07934A5E6F2BC098B /* CircuitBreaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitBreaker.swift; sourceTree = "<group>"; };
 		64DA3333D36D094BAF11E1ED /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		65CA5BA33B8992CDF6719DAB /* DetailViewModelDownloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViewModelDownloadTests.swift; sourceTree = "<group>"; };
@@ -256,9 +263,7 @@
 		9E0D8E8C2CA9529E3601B491 /* CKCloudAccountProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CKCloudAccountProvider.swift; sourceTree = "<group>"; };
 		9FF2F72D01BCFD971A0465AD /* DownloadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadManager.swift; sourceTree = "<group>"; };
 		A22E6D50B50CB2F1B9FCB200 /* OpenSubtitlesClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSubtitlesClientTests.swift; sourceTree = "<group>"; };
-		A2D13E350E4229D1870373C0 /* Pods_Debridflix.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Debridflix.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2E7D6F6A91660BD307ABCBC /* SubtitleCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleCodecTests.swift; sourceTree = "<group>"; };
-		A729D115C67B96AC1A5096E7 /* Pods-DebridflixTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DebridflixTests.release.xcconfig"; path = "Target Support Files/Pods-DebridflixTests/Pods-DebridflixTests.release.xcconfig"; sourceTree = "<group>"; };
 		ABA96FB9932FC373AD1A97E4 /* KeyValueStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyValueStoreTests.swift; sourceTree = "<group>"; };
 		ABBEB9535FEA8E407B03A77C /* DownloadStateMachineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadStateMachineTests.swift; sourceTree = "<group>"; };
 		AC95E415BBC40F7E97722815 /* DebridflixTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebridflixTheme.swift; sourceTree = "<group>"; };
@@ -266,6 +271,7 @@
 		B410F1C81A765CAFD70ADAEA /* SwiftDataProgressRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataProgressRepository.swift; sourceTree = "<group>"; };
 		B5447676CE67353F675CA016 /* InMemoryKeyValueStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryKeyValueStore.swift; sourceTree = "<group>"; };
 		B80D82B48C95C432E8693BC5 /* TrackManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackManager.swift; sourceTree = "<group>"; };
+		BA7FA042D8DD05D0C8BBA662 /* Pods-DebridflixTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DebridflixTests.release.xcconfig"; path = "Target Support Files/Pods-DebridflixTests/Pods-DebridflixTests.release.xcconfig"; sourceTree = "<group>"; };
 		BA9ABBFCEC94531250F4CD37 /* SubtitleTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleTrack.swift; sourceTree = "<group>"; };
 		BAA2702B7F1A1CA7D97D1C6B /* LocalFileStorageRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFileStorageRepository.swift; sourceTree = "<group>"; };
 		BC6C10CD78A74A8B71830609 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
@@ -273,6 +279,7 @@
 		BDC072EB6A37D25C95F25C10 /* VLCVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLCVideoView.swift; sourceTree = "<group>"; };
 		C2B2E8A903D5E1F66EAC136F /* RDRateLimiter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RDRateLimiter.swift; sourceTree = "<group>"; };
 		C37EDAD8BFBBA7CC719A12A0 /* OpenSubtitlesClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSubtitlesClient.swift; sourceTree = "<group>"; };
+		C3AB0B27AA69E82002E48D15 /* Pods-Debridflix.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Debridflix.debug.xcconfig"; path = "Target Support Files/Pods-Debridflix/Pods-Debridflix.debug.xcconfig"; sourceTree = "<group>"; };
 		C4671443DB4D4B0926E9B17C /* PlayerSubtitlePrefetchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerSubtitlePrefetchTests.swift; sourceTree = "<group>"; };
 		C63B495E20ACB2D38B172BFB /* QualitySortingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QualitySortingTests.swift; sourceTree = "<group>"; };
 		C745CB58CAB45C9EBB1C8690 /* DownloadError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadError.swift; sourceTree = "<group>"; };
@@ -282,7 +289,6 @@
 		D2136DEDD64DECD159C67513 /* CatalogRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogRepository.swift; sourceTree = "<group>"; };
 		D23E5F9CDF82C68029975F96 /* WatchProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchProgress.swift; sourceTree = "<group>"; };
 		D2472C5933154A6F7C519396 /* iCloudSyncStatusProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iCloudSyncStatusProvider.swift; sourceTree = "<group>"; };
-		D3FC509CF25B9E23F4884DB0 /* Pods-Debridflix.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Debridflix.debug.xcconfig"; path = "Target Support Files/Pods-Debridflix/Pods-Debridflix.debug.xcconfig"; sourceTree = "<group>"; };
 		D4FD26B1D2F609DB19EF5318 /* MediaItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaItem.swift; sourceTree = "<group>"; };
 		D807B87F69CAE02D07CA282D /* MockFileStorageRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockFileStorageRepository.swift; sourceTree = "<group>"; };
 		D92C017866F1A1FD0F5BE0A9 /* SettingsSyncServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSyncServiceTests.swift; sourceTree = "<group>"; };
@@ -297,24 +303,24 @@
 		E42704E4BBDB81214C009598 /* ExploreFilterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreFilterView.swift; sourceTree = "<group>"; };
 		E4AC3D692757AB9A02E1F35B /* FileStorageRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileStorageRepository.swift; sourceTree = "<group>"; };
 		E5C7EBFB81B4F03A14E19BE1 /* DownloadState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadState.swift; sourceTree = "<group>"; };
-		E5E124CF675B410CFCD4ECCF /* Pods-Debridflix.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Debridflix.release.xcconfig"; path = "Target Support Files/Pods-Debridflix/Pods-Debridflix.release.xcconfig"; sourceTree = "<group>"; };
+		ECF377D01862BA1D001885EC /* MockFirebaseAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockFirebaseAuthClient.swift; sourceTree = "<group>"; };
 		EDCC07A37ABA3B05E33060AE /* MockNetworkConnectivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockNetworkConnectivity.swift; sourceTree = "<group>"; };
 		F0A6BEA30387B4DE863B0DB7 /* SwiftDataFavoritesRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataFavoritesRepository.swift; sourceTree = "<group>"; };
 		F1304919029AAE7CDCAA982F /* MockFavoritesRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockFavoritesRepository.swift; sourceTree = "<group>"; };
 		F19188230AD79357219194C7 /* StreamMetadataParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamMetadataParser.swift; sourceTree = "<group>"; };
-		F4E0A69532F447002A356695 /* Pods_DebridflixTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_DebridflixTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		F9F84EA9A437F697D2B720B9 /* KeyValueStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyValueStore.swift; sourceTree = "<group>"; };
+		FAF8731351FB601E4E730F6B /* Pods_DebridflixTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_DebridflixTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FBFE6601680C646937B2CCD9 /* DebridStreamRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebridStreamRepositoryTests.swift; sourceTree = "<group>"; };
 		FECDB50D625ACC421B81D22A /* StreamLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamLink.swift; sourceTree = "<group>"; };
 		FF0942A071EF4F913F4C10FE /* ExploreViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		0A01B3141C1D44B6AFF7DEAB /* Frameworks */ = {
+		A7655D51EFDAD9FC08185539 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				32C5259C83F41D3145B5F02C /* Pods_DebridflixTests.framework in Frameworks */,
+				9E78F93E815E3E30EC655C73 /* Pods_DebridflixTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -324,7 +330,7 @@
 			files = (
 				9CB27631084393CEDDA7368B /* FirebaseAuth in Frameworks */,
 				BF77D8C86751F3FF6DCCBF47 /* FirebaseFirestore in Frameworks */,
-				6D936ABC71B3F6692BDF5290 /* Pods_Debridflix.framework in Frameworks */,
+				83B7C6DCAD147ADDF0A4BE9B /* Pods_Debridflix.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -390,15 +396,6 @@
 				41CF231E96A7B50879D2FB5C /* HomeViewModel.swift */,
 			);
 			path = Home;
-			sourceTree = "<group>";
-		};
-		14D23A1C06EB123F011F1FFF /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				A2D13E350E4229D1870373C0 /* Pods_Debridflix.framework */,
-				F4E0A69532F447002A356695 /* Pods_DebridflixTests.framework */,
-			);
-			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		179133D99B0BBF5DB4FD63BE /* Search */ = {
@@ -474,18 +471,6 @@
 			path = Presentation;
 			sourceTree = "<group>";
 		};
-		41875B6BC30C787D7ACEB2BF /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				D3FC509CF25B9E23F4884DB0 /* Pods-Debridflix.debug.xcconfig */,
-				E5E124CF675B410CFCD4ECCF /* Pods-Debridflix.release.xcconfig */,
-				0D70838336B8F4A5AFE20F67 /* Pods-DebridflixTests.debug.xcconfig */,
-				A729D115C67B96AC1A5096E7 /* Pods-DebridflixTests.release.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
-			sourceTree = "<group>";
-		};
 		451CDA5420292B2738BA1D8A /* Explore */ = {
 			isa = PBXGroup;
 			children = (
@@ -544,8 +529,8 @@
 				783C73A5A261EAAAC72F69F4 /* Debridflix */,
 				74B26323A27B4DB4F2068CB5 /* DebridflixTests */,
 				4ACE66EEA46D44AC81040D14 /* Products */,
-				41875B6BC30C787D7ACEB2BF /* Pods */,
-				14D23A1C06EB123F011F1FFF /* Frameworks */,
+				81E9BBDFB7A3BF74106D8C58 /* Pods */,
+				EE056D515B176C9711593A66 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -581,9 +566,22 @@
 			path = Debridflix;
 			sourceTree = "<group>";
 		};
+		81E9BBDFB7A3BF74106D8C58 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				C3AB0B27AA69E82002E48D15 /* Pods-Debridflix.debug.xcconfig */,
+				61F9F8FEDC49726984E3B3A5 /* Pods-Debridflix.release.xcconfig */,
+				2F7852E75998F4D29AE1E62F /* Pods-DebridflixTests.debug.xcconfig */,
+				BA7FA042D8DD05D0C8BBA662 /* Pods-DebridflixTests.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
 		832F2FFB929E67811C1942D6 /* Firebase */ = {
 			isa = PBXGroup;
 			children = (
+				523AC0DD3203656C38BB12D5 /* FirebaseAccountProviderTests.swift */,
 				E0C88BD3BB00F2FBF4AD8219 /* KeychainUIDStoreTests.swift */,
 			);
 			path = Firebase;
@@ -736,6 +734,7 @@
 		DF68DE81333EEE3E5ECF48B5 /* Firebase */ = {
 			isa = PBXGroup;
 			children = (
+				1B79E8A82AC89FCD484F23A2 /* FirebaseAccountProvider.swift */,
 				BCE83CAD8ABB4CB8D068925D /* KeychainUIDStore.swift */,
 			);
 			path = Firebase;
@@ -763,6 +762,15 @@
 			path = Repositories;
 			sourceTree = "<group>";
 		};
+		EE056D515B176C9711593A66 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				09C324F7409CDC6621AC608B /* Pods_Debridflix.framework */,
+				FAF8731351FB601E4E730F6B /* Pods_DebridflixTests.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		F169E3BDE4BFE58883672515 /* Mocks */ = {
 			isa = PBXGroup;
 			children = (
@@ -773,6 +781,7 @@
 				80718862E382E2DAD8260C12 /* MockDownloadRepository.swift */,
 				F1304919029AAE7CDCAA982F /* MockFavoritesRepository.swift */,
 				D807B87F69CAE02D07CA282D /* MockFileStorageRepository.swift */,
+				ECF377D01862BA1D001885EC /* MockFirebaseAuthClient.swift */,
 				833721B5D2ADF39EE730B5AD /* MockKeyValueSyncStore.swift */,
 				EDCC07A37ABA3B05E33060AE /* MockNetworkConnectivity.swift */,
 				3A0DC7F120513ED1A157ED53 /* MockNotificationObserver.swift */,
@@ -827,9 +836,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = D2930A8BD29C31414E9F1A42 /* Build configuration list for PBXNativeTarget "DebridflixTests" */;
 			buildPhases = (
-				85A7DEAC8F109D9CEAA6EBCD /* [CP] Check Pods Manifest.lock */,
+				66689AE158EB4B3CC18B6D6C /* [CP] Check Pods Manifest.lock */,
 				BBA6C405BD3393F344A65D11 /* Sources */,
-				0A01B3141C1D44B6AFF7DEAB /* Frameworks */,
+				A7655D51EFDAD9FC08185539 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -845,11 +854,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6FF425022952059331838F93 /* Build configuration list for PBXNativeTarget "Debridflix" */;
 			buildPhases = (
-				8AFB7C1798585E46E64F0684 /* [CP] Check Pods Manifest.lock */,
+				0E568F4B51720AEFBE81F2B2 /* [CP] Check Pods Manifest.lock */,
 				A0DAC5AC1F9DBA9E98E925EF /* Sources */,
 				5B54EA60BED1225DDDECD301 /* Resources */,
 				D849C9AE22576DEEACC92652 /* Frameworks */,
-				D35C85BF78665C7C9BB98A54 /* [CP] Embed Pods Frameworks */,
+				1BC098DAF75D88CC925E5E62 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -918,29 +927,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		85A7DEAC8F109D9CEAA6EBCD /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-DebridflixTests-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		8AFB7C1798585E46E64F0684 /* [CP] Check Pods Manifest.lock */ = {
+		0E568F4B51720AEFBE81F2B2 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -962,7 +949,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		D35C85BF78665C7C9BB98A54 /* [CP] Embed Pods Frameworks */ = {
+		1BC098DAF75D88CC925E5E62 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -977,6 +964,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Debridflix/Pods-Debridflix-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		66689AE158EB4B3CC18B6D6C /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-DebridflixTests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -1019,6 +1028,7 @@
 				CC516B6E1DE15EAFE63E3D08 /* FavoriteItem.swift in Sources */,
 				6BD9980CF7522E40BA65744B /* FavoritesRepository.swift in Sources */,
 				85ABFA550A56C756920079FD /* FileStorageRepository.swift in Sources */,
+				F84FB2578B85684141CFA5F1 /* FirebaseAccountProvider.swift in Sources */,
 				7323BE01D1189362FACC4A1D /* FormatGuideView.swift in Sources */,
 				E4790B9D170A71DC318BAE77 /* Genre.swift in Sources */,
 				F36C2FA48A0C6781F5C4C552 /* HTTPClient.swift in Sources */,
@@ -1042,6 +1052,7 @@
 				A45F6191B63986BA421E0F98 /* MockDownloadRepository.swift in Sources */,
 				0A2829C824E2E56BF45DB0CD /* MockFavoritesRepository.swift in Sources */,
 				253FA0E046F71084BCC1D548 /* MockFileStorageRepository.swift in Sources */,
+				0F6700E00DFB3C50406C8A52 /* MockFirebaseAuthClient.swift in Sources */,
 				723911A8E3866391AD648CE5 /* MockKeyValueSyncStore.swift in Sources */,
 				B20E85E6D35F4B7F1576E628 /* MockNetworkConnectivity.swift in Sources */,
 				871C4625A42DC39B473E553F /* MockNotificationObserver.swift in Sources */,
@@ -1110,6 +1121,7 @@
 				3AD4A1B91714AD346930E0C7 /* DownloadsViewModelTests.swift in Sources */,
 				45613930BB11BD4A9DCE99FA /* FileStorageRepositoryTests.swift in Sources */,
 				E2FF06CF8A14512BBA4DDBFD /* FilterLogicTests.swift in Sources */,
+				218BA25F4B123DD90C0B5974 /* FirebaseAccountProviderTests.swift in Sources */,
 				13A6AA6D15DE342BAA366E2B /* FormatGuideViewTests.swift in Sources */,
 				F931F4698AC95DD295536440 /* IntegrationTests.swift in Sources */,
 				64EFA7BA5EEF25F4D90D8DB6 /* IntegrityVerifierTests.swift in Sources */,
@@ -1145,7 +1157,7 @@
 /* Begin XCBuildConfiguration section */
 		7BBCC6A4FBB7463400CC4E64 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = A729D115C67B96AC1A5096E7 /* Pods-DebridflixTests.release.xcconfig */;
+			baseConfigurationReference = BA7FA042D8DD05D0C8BBA662 /* Pods-DebridflixTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1167,7 +1179,7 @@
 		};
 		7C966D53C2920FF5C4DAF9BE /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0D70838336B8F4A5AFE20F67 /* Pods-DebridflixTests.debug.xcconfig */;
+			baseConfigurationReference = 2F7852E75998F4D29AE1E62F /* Pods-DebridflixTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1316,7 +1328,7 @@
 		};
 		DA552F0D6BC0EECD97805340 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = D3FC509CF25B9E23F4884DB0 /* Pods-Debridflix.debug.xcconfig */;
+			baseConfigurationReference = C3AB0B27AA69E82002E48D15 /* Pods-Debridflix.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -1340,7 +1352,7 @@
 		};
 		FC9D73332120CA3381877E28 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = E5E124CF675B410CFCD4ECCF /* Pods-Debridflix.release.xcconfig */;
+			baseConfigurationReference = 61F9F8FEDC49726984E3B3A5 /* Pods-Debridflix.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
