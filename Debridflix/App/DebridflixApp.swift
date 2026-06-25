@@ -18,10 +18,8 @@ struct DebridflixApp: App {
         }
 
         let schema = Schema([FavoriteItem.self, WatchProgressRecord.self, DownloadRecord.self])
+        FirebaseConfiguration.configureIfNeeded()
         let cloudSyncEnabled = UserDefaults.standard.bool(forKey: SettingsViewModel.cloudSyncEnabledKey)
-        if cloudSyncEnabled {
-            FirebaseConfiguration.configureIfNeeded()
-        }
         let configuration = ModelConfiguration(isStoredInMemoryOnly: false)
         let container: ModelContainer
         do {
