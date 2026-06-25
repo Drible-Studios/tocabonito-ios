@@ -92,10 +92,11 @@ final class DependencyContainer: DependencyContaining {
             rateLimiter: rateLimiter
         )
 
-        let syncService = iCloudSettingsSyncService(
+        let firestoreDocProvider = LiveFirestoreDocumentProvider()
+        let firestoreKVStore = FirestoreKeyValueSyncStore(documentProvider: firestoreDocProvider)
+        let syncService = FirebaseSettingsSyncService(
             localStore: UserDefaults.standard,
-            remoteStore: NSUbiquitousKeyValueStore.default,
-            notifications: NotificationCenter.default,
+            remoteStore: firestoreKVStore,
             syncKeys: [
                 SettingsViewModel.preferredAudioLanguageKey,
                 SettingsViewModel.preferredSubtitleLanguageKey,
