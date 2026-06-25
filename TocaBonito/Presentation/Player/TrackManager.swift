@@ -2,7 +2,7 @@ import AVFoundation
 import MobileVLCKit
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "TrackManager")
+private let logger = Logger(subsystem: "com.tocabonito", category: "TrackManager")
 
 @Observable @MainActor
 final class TrackManager {
@@ -11,8 +11,8 @@ final class TrackManager {
     private static let delayStep = 500
     private static let maxDelay = 10000
 
-    private static let preferredAudioLanguageKey = "debridflix_preferred_audio_language"
-    private static let preferredSubtitleLanguageKey = "debridflix_preferred_subtitle_language"
+    private static let preferredAudioLanguageKey = "tocabonito_preferred_audio_language"
+    private static let preferredSubtitleLanguageKey = "tocabonito_preferred_subtitle_language"
 
     var preferredAudioLanguage: String? {
         get { UserDefaults.standard.string(forKey: Self.preferredAudioLanguageKey) }

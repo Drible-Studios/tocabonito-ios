@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "DownloadsViewModel")
+private let logger = Logger(subsystem: "com.tocabonito", category: "DownloadsViewModel")
 
 @Observable @MainActor
 final class DownloadsViewModel {

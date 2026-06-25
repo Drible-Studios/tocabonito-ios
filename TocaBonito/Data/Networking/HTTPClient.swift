@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "HTTP")
+private let logger = Logger(subsystem: "com.tocabonito", category: "HTTP")
 
 final class HTTPClient: Sendable {
     private let session: URLSession

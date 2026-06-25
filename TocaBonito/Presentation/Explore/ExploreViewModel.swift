@@ -1,7 +1,7 @@
 import SwiftUI
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "Explore")
+private let logger = Logger(subsystem: "com.tocabonito", category: "Explore")
 
 @Observable @MainActor
 final class ExploreViewModel {

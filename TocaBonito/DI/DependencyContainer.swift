@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "DI")
+private let logger = Logger(subsystem: "com.tocabonito", category: "DI")
 
 @MainActor
 protocol DependencyContaining {

@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "StreamRepo")
+private let logger = Logger(subsystem: "com.tocabonito", category: "StreamRepo")
 
 final class DebridStreamRepository: StreamRepository, Sendable {
     private let torrentioClient: TorrentioClient

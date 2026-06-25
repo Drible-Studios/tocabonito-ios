@@ -407,7 +407,7 @@ struct SettingsView: View {
             encoder.outputFormatting = .prettyPrinted
             let data = try encoder.encode(backup)
             let url = FileManager.default.temporaryDirectory
-                .appendingPathComponent("debridflix-backup-\(Int(Date.now.timeIntervalSince1970)).json")
+                .appendingPathComponent("tocabonito-backup-\(Int(Date.now.timeIntervalSince1970)).json")
             try data.write(to: url)
             exportedFileURL = url
             showExportShare = true

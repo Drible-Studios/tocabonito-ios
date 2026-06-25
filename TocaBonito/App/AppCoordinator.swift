@@ -1,7 +1,7 @@
 import SwiftUI
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "Navigation")
+private let logger = Logger(subsystem: "com.tocabonito", category: "Navigation")
 
 enum AppTab: Hashable {
     case home

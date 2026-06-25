@@ -3,7 +3,7 @@ import MobileVLCKit
 import SwiftUI
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "Player")
+private let logger = Logger(subsystem: "com.tocabonito", category: "Player")
 
 enum ActivePlayer {
     case av(AVPlayer)

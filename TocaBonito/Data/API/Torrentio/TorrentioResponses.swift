@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "TorrentioParser")
+private let logger = Logger(subsystem: "com.tocabonito", category: "TorrentioParser")
 
 struct TorrentioResponse: Decodable, Sendable {
     let streams: [TorrentioStream]?

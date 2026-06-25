@@ -2,7 +2,7 @@
 import Foundation
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "DownloadManager")
+private let logger = Logger(subsystem: "com.tocabonito", category: "DownloadManager")
 
 actor DownloadManager {
     static let sessionIdentifier = "com.jeffujioka.TocaBonito.downloads"

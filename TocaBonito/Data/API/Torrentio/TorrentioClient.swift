@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "Torrentio")
+private let logger = Logger(subsystem: "com.tocabonito", category: "Torrentio")
 
 final class TorrentioClient: Sendable {
     private let httpClient: HTTPClient

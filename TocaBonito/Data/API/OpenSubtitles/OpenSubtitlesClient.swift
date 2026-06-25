@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "OpenSubtitles")
+private let logger = Logger(subsystem: "com.tocabonito", category: "OpenSubtitles")
 
 final class OpenSubtitlesClient: Sendable {
     private let apiKey: String

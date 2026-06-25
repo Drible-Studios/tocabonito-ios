@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let logger = Logger(subsystem: "com.debridflix", category: "RealDebrid")
+private let logger = Logger(subsystem: "com.tocabonito", category: "RealDebrid")
 
 final class RealDebridClient: Sendable {
     private let httpClient: HTTPClient

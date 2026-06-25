@@ -9,10 +9,10 @@ class TocaBonitoUITestBase: XCTestCase {
 
         // Inject API keys via launch arguments (sets UserDefaults on launch)
         if let tmdbKey = ProcessInfo.processInfo.environment["TMDB_API_KEY"] {
-            app.launchArguments += ["-debridflix_tmdb_api_key", tmdbKey]
+            app.launchArguments += ["-tocabonito_tmdb_api_key", tmdbKey]
         }
         if let rdKey = ProcessInfo.processInfo.environment["RD_API_KEY"] {
-            app.launchArguments += ["-debridflix_realdebrid_api_key", rdKey]
+            app.launchArguments += ["-tocabonito_realdebrid_api_key", rdKey]
         }
 
         app.launch()
