@@ -12,6 +12,7 @@ protocol DependencyContaining {
     var favoritesRepository: any FavoritesRepository { get }
     var progressRepository: any ProgressRepository { get }
     var settingsSyncService: any SettingsSyncService { get }
+    var favoritesSyncService: any FavoritesSyncService { get }
     var dataPortabilityService: any DataPortabilityService { get }
     var syncStatusProvider: any SyncStatusProvider { get }
     var cloudAccountProvider: any CloudAccountProvider { get }
@@ -28,6 +29,7 @@ final class DependencyContainer: DependencyContaining {
     let fileStorageRepository: any FileStorageRepository
     let downloadManager: DownloadManager
     let settingsSyncService: any SettingsSyncService
+    let favoritesSyncService: any FavoritesSyncService
     let dataPortabilityService: any DataPortabilityService
     let syncStatusProvider: any SyncStatusProvider
     let cloudAccountProvider: any CloudAccountProvider
@@ -42,6 +44,7 @@ final class DependencyContainer: DependencyContaining {
         fileStorageRepository: any FileStorageRepository,
         downloadManager: DownloadManager,
         settingsSyncService: any SettingsSyncService,
+        favoritesSyncService: any FavoritesSyncService,
         dataPortabilityService: any DataPortabilityService,
         syncStatusProvider: any SyncStatusProvider,
         cloudAccountProvider: any CloudAccountProvider
@@ -55,6 +58,7 @@ final class DependencyContainer: DependencyContaining {
         self.fileStorageRepository = fileStorageRepository
         self.downloadManager = downloadManager
         self.settingsSyncService = settingsSyncService
+        self.favoritesSyncService = favoritesSyncService
         self.dataPortabilityService = dataPortabilityService
         self.syncStatusProvider = syncStatusProvider
         self.cloudAccountProvider = cloudAccountProvider
@@ -115,6 +119,10 @@ final class DependencyContainer: DependencyContaining {
             progressRepo: progressRepo,
             settingsStore: UserDefaults.standard
         )
+        let favoritesSyncService = FirebaseFavoritesSyncService(
+            firestoreClient: LiveFirestoreFavoritesClient(),
+            favoritesRepo: favoritesRepo
+        )
 
         return DependencyContainer(
             catalogRepository: catalogRepo,
@@ -126,6 +134,7 @@ final class DependencyContainer: DependencyContaining {
             fileStorageRepository: fileStorageRepository,
             downloadManager: downloadManager,
             settingsSyncService: syncService,
+            favoritesSyncService: favoritesSyncService,
             dataPortabilityService: dataPortabilityService,
             syncStatusProvider: syncStatusProvider,
             cloudAccountProvider: cloudAccountProvider
@@ -156,6 +165,7 @@ final class DependencyContainer: DependencyContaining {
             fileStorageRepository: fileStorageRepository,
             downloadManager: downloadManager,
             settingsSyncService: MockSettingsSyncService(),
+            favoritesSyncService: MockFavoritesSyncService(),
             dataPortabilityService: MockDataPortabilityService(),
             syncStatusProvider: MockSyncStatusProvider(),
             cloudAccountProvider: MockCloudAccountProvider()
