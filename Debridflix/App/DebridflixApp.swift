@@ -55,6 +55,7 @@ struct DebridflixApp: App {
             await depContainer.settingsSyncService.startObserving()
             await depContainer.settingsSyncService.pullAll()
             await depContainer.favoritesSyncService.startObserving()
+            await depContainer.progressSyncService.startObserving()
         }
     }
 
