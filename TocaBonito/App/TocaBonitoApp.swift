@@ -8,6 +8,7 @@ struct TocaBonitoApp: App {
     private let modelContainer: ModelContainer
     private let dependencyContainer: DependencyContainer
     @State private var coordinator = AppCoordinator()
+    @State private var themeProvider = ThemeProvider()
 
     init() {
         do {
@@ -64,7 +65,8 @@ struct TocaBonitoApp: App {
     var body: some Scene {
         WindowGroup {
             MainTabView(coordinator: coordinator, container: dependencyContainer)
-                .preferredColorScheme(.dark)
+                .environment(themeProvider)
+                .preferredColorScheme(themeProvider.colorScheme)
         }
         .modelContainer(modelContainer)
     }

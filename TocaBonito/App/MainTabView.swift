@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct MainTabView: View {
+    @Environment(ThemeProvider.self) private var theme
     @State var coordinator: AppCoordinator
     let container: DependencyContainer
 
@@ -56,7 +57,7 @@ struct MainTabView: View {
                 }
             }
         }
-        .tint(TocaBonitoTheme.Colors.accent)
+        .tint(theme.colors.accent)
         .fullScreenCover(item: playerBinding) { route in
             if case .player(let streamOption, let mediaItem, let episodeId) = route {
                 PlayerView(
@@ -96,7 +97,7 @@ struct MainTabView: View {
                     coordinator.navigateToSettings()
                 } label: {
                     Image(systemName: "person.circle")
-                        .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                        .foregroundStyle(theme.colors.textPrimary)
                 }
                 .accessibilityIdentifier("home.settingsButton")
             }

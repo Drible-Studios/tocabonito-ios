@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct HeroBannerView: View {
+    @Environment(ThemeProvider.self) private var theme
     let item: MediaItem
     var onPlay: (() -> Void)?
     var onMoreInfo: (() -> Void)?
@@ -16,17 +17,17 @@ struct HeroBannerView: View {
                         .aspectRatio(contentMode: .fill)
                 case .failure, .empty:
                     Rectangle()
-                        .fill(TocaBonitoTheme.Colors.cardBackground)
+                        .fill(theme.colors.cardBackground)
                 @unknown default:
                     Rectangle()
-                        .fill(TocaBonitoTheme.Colors.cardBackground)
+                        .fill(theme.colors.cardBackground)
                 }
             }
             .frame(width: geo.size.width, height: TocaBonitoTheme.Hero.height)
             .clipped()
 
             LinearGradient(
-                colors: [.clear, TocaBonitoTheme.Colors.gradientBottom],
+                colors: [.clear, theme.colors.gradientBottom],
                 startPoint: .center,
                 endPoint: .bottom
             )
@@ -34,11 +35,11 @@ struct HeroBannerView: View {
             VStack(alignment: .leading, spacing: TocaBonitoTheme.Spacing.md) {
                 Text(item.title)
                     .font(TocaBonitoTheme.Fonts.heroTitle)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                    .foregroundStyle(theme.colors.textPrimary)
 
                 Text(item.overview)
                     .font(TocaBonitoTheme.Fonts.body)
-                    .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                    .foregroundStyle(theme.colors.textSecondary)
                     .lineLimit(2)
 
                 HStack(spacing: TocaBonitoTheme.Spacing.md) {
@@ -64,10 +65,10 @@ struct HeroBannerView: View {
                         }
                         .font(TocaBonitoTheme.Fonts.body)
                         .fontWeight(.semibold)
-                        .foregroundStyle(TocaBonitoTheme.Colors.textPrimary)
+                        .foregroundStyle(theme.colors.textPrimary)
                         .padding(.horizontal, TocaBonitoTheme.Spacing.xl)
                         .padding(.vertical, TocaBonitoTheme.Spacing.sm)
-                        .background(TocaBonitoTheme.Colors.surfaceElevated.opacity(0.7))
+                        .background(theme.colors.surfaceElevated.opacity(0.7))
                         .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.small))
                     }
                     .accessibilityIdentifier(AccessibilityID.Home.heroMoreInfoButton)

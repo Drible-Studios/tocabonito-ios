@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct HomeView: View {
+    @Environment(ThemeProvider.self) private var theme
     @State private var viewModel: HomeViewModel
     @State private var lastVisibleSection: String?
     var onSelectItem: ((MediaItem) -> Void)?
@@ -20,7 +21,7 @@ struct HomeView: View {
                 contentView
             }
         }
-        .background(TocaBonitoTheme.Colors.background)
+        .background(theme.colors.background)
         .task {
             await viewModel.loadContent()
         }
@@ -88,15 +89,15 @@ struct HomeView: View {
         VStack(spacing: TocaBonitoTheme.Spacing.lg) {
             Image(systemName: "exclamationmark.triangle")
                 .font(.largeTitle)
-                .foregroundStyle(TocaBonitoTheme.Colors.accent)
+                .foregroundStyle(theme.colors.accent)
             Text(message)
                 .font(TocaBonitoTheme.Fonts.body)
-                .foregroundStyle(TocaBonitoTheme.Colors.textSecondary)
+                .foregroundStyle(theme.colors.textSecondary)
                 .multilineTextAlignment(.center)
             Button("Retry") {
                 Task { await viewModel.loadContent() }
             }
-            .foregroundStyle(TocaBonitoTheme.Colors.accent)
+            .foregroundStyle(theme.colors.accent)
         }
         .padding(TocaBonitoTheme.Spacing.xxl)
     }
