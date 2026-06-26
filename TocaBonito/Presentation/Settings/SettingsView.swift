@@ -26,7 +26,6 @@ struct SettingsView: View {
             appSection
             cloudDataSection
         }
-        .listRowBackground(theme.colors.surfaceElevated)
         .scrollContentBackground(.hidden)
         .background(
             ZStack {
@@ -45,6 +44,7 @@ struct SettingsView: View {
             }
         }
         .onAppear {
+            UITableViewCell.appearance().backgroundColor = .clear
             Task { await viewModel.loadAccount() }
             viewModel.calculateCacheSize()
         }
