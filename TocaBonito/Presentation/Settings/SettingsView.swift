@@ -26,6 +26,7 @@ struct SettingsView: View {
             appSection
             cloudDataSection
         }
+        .listRowBackground(theme.colors.surfaceElevated)
         .scrollContentBackground(.hidden)
         .background(
             ZStack {
