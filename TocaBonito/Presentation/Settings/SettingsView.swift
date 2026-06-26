@@ -15,17 +15,28 @@ struct SettingsView: View {
     @State private var exportedFileURL: URL?
     @State private var showExportShare = false
 
+    private var rowBackground: Color { theme.colors.surfaceElevated }
+
     var body: some View {
-        Form {
+        List {
             appearanceSection
+                .listRowBackground(rowBackground)
             accountSection
+                .listRowBackground(rowBackground)
             playbackSection
+                .listRowBackground(rowBackground)
             downloadsSection
+                .listRowBackground(rowBackground)
             streamPreferencesSection
+                .listRowBackground(rowBackground)
             apiKeysSection
+                .listRowBackground(rowBackground)
             appSection
+                .listRowBackground(rowBackground)
             cloudDataSection
+                .listRowBackground(rowBackground)
         }
+        .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(
             ZStack {
@@ -44,7 +55,6 @@ struct SettingsView: View {
             }
         }
         .onAppear {
-            UITableViewCell.appearance().backgroundColor = .clear
             Task { await viewModel.loadAccount() }
             viewModel.calculateCacheSize()
         }
