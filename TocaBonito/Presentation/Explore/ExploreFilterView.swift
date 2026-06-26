@@ -86,7 +86,7 @@ struct ExploreFilterView: View {
                 .padding(.vertical, TocaBonitoTheme.Spacing.sm)
                 .frame(maxWidth: .infinity)
                 .background(isSelected ? theme.colors.accent : theme.colors.cardBackground)
-                .foregroundStyle(isSelected ? .white : theme.colors.textPrimary)
+                .foregroundStyle(isSelected ? theme.colors.cardBackground : theme.colors.textPrimary)
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)

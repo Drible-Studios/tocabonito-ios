@@ -26,6 +26,7 @@ struct MyListView: View {
                 gridContent
             }
         }
+        .scrollContentBackground(.hidden)
         .background(
             ZStack {
                 theme.colors.background

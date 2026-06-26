@@ -73,7 +73,7 @@ struct HeroBannerView: View {
                         .foregroundStyle(.black)
                         .padding(.horizontal, TocaBonitoTheme.Spacing.xl)
                         .padding(.vertical, TocaBonitoTheme.Spacing.sm)
-                        .background(Color.white)
+                        .background(theme.colors.accent)
                         .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.small))
                     }
                     .accessibilityIdentifier(AccessibilityID.Home.heroPlayButton)
