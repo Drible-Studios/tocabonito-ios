@@ -31,7 +31,13 @@ struct SearchView: View {
                 resultsGrid
             }
         }
-        .background(theme.colors.background)
+        .background(
+            ZStack {
+                theme.colors.background
+                SilhouetteBackground(color: theme.colors.silhouetteColor)
+            }
+            .ignoresSafeArea()
+        )
     }
 
     private var searchBar: some View {

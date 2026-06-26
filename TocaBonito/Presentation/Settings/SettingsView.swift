@@ -26,7 +26,13 @@ struct SettingsView: View {
             cloudDataSection
         }
         .scrollContentBackground(.hidden)
-        .background(theme.colors.background)
+        .background(
+            ZStack {
+                theme.colors.background
+                SilhouetteBackground(color: theme.colors.silhouetteColor)
+            }
+            .ignoresSafeArea()
+        )
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {

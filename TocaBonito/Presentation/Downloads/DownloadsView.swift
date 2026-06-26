@@ -16,7 +16,13 @@ struct DownloadsView: View {
                 downloadList
             }
         }
-        .background(theme.colors.background)
+        .background(
+            ZStack {
+                theme.colors.background
+                SilhouetteBackground(color: theme.colors.silhouetteColor)
+            }
+            .ignoresSafeArea()
+        )
         .navigationTitle("Downloads")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { viewModel.startPolling() }

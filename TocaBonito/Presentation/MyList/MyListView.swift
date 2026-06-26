@@ -26,7 +26,13 @@ struct MyListView: View {
                 gridContent
             }
         }
-        .background(theme.colors.background)
+        .background(
+            ZStack {
+                theme.colors.background
+                SilhouetteBackground(color: theme.colors.silhouetteColor)
+            }
+            .ignoresSafeArea()
+        )
         .task {
             await viewModel.loadFavorites()
         }

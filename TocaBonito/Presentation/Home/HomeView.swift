@@ -24,8 +24,7 @@ struct HomeView: View {
         .background(
             ZStack {
                 theme.colors.background
-                GeometricPattern(accent: theme.colors.accent, secondary: theme.colors.secondary)
-                    .opacity(0.05)
+                SilhouetteBackground(color: theme.colors.silhouetteColor)
             }
             .ignoresSafeArea()
         )
@@ -107,27 +106,5 @@ struct HomeView: View {
             .foregroundStyle(theme.colors.accent)
         }
         .padding(TocaBonitoTheme.Spacing.xxl)
-    }
-}
-
-private struct GeometricPattern: View {
-    let accent: Color
-    let secondary: Color
-
-    var body: some View {
-        Canvas { context, size in
-            let cellSize: CGFloat = 30
-            for row in stride(from: 0, to: size.height, by: cellSize) {
-                for col in stride(from: 0, to: size.width, by: cellSize) {
-                    let isEven = (Int(row / cellSize) + Int(col / cellSize)) % 2 == 0
-                    var path = Path()
-                    path.move(to: CGPoint(x: col, y: row))
-                    path.addLine(to: CGPoint(x: col + cellSize, y: row))
-                    path.addLine(to: CGPoint(x: col + cellSize / 2, y: row + cellSize))
-                    path.closeSubpath()
-                    context.fill(path, with: .color(isEven ? accent : secondary))
-                }
-            }
-        }
     }
 }

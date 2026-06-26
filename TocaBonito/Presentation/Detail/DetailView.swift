@@ -20,7 +20,13 @@ struct DetailView: View {
                 contentView
             }
         }
-        .background(theme.colors.background)
+        .background(
+            ZStack {
+                theme.colors.background
+                SilhouetteBackground(color: theme.colors.silhouetteColor)
+            }
+            .ignoresSafeArea()
+        )
         .task {
             await viewModel.loadDetails()
             await viewModel.loadStreams()
