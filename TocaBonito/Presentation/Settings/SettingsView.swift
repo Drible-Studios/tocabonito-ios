@@ -8,6 +8,7 @@ struct SettingsView: View {
     var onDismiss: (() -> Void)?
     var dataPortabilityService: (any DataPortabilityService)?
 
+    @State private var showThemePicker = false
     @State private var showResetConfirmation = false
     @State private var revealedKeys: Set<String> = []
     @State private var showImportPicker = false
@@ -46,6 +47,10 @@ struct SettingsView: View {
             Task { await viewModel.loadAccount() }
             viewModel.calculateCacheSize()
         }
+        .sheet(isPresented: $showThemePicker) {
+            ThemePickerView()
+                .environment(theme)
+        }
     }
 
     // MARK: - Appearance Section
@@ -53,49 +58,20 @@ struct SettingsView: View {
     @ViewBuilder
     private var appearanceSection: some View {
         Section("Appearance") {
-            HStack(spacing: TocaBonitoTheme.Spacing.lg) {
-                ForEach(ThemeProvider.AppTheme.allCases) { appTheme in
-                    Button {
-                        theme.selected = appTheme
-                    } label: {
-                        VStack(spacing: TocaBonitoTheme.Spacing.xs) {
-                            RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium)
-                                .fill(appTheme.palette.background)
-                                .frame(height: 60)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.small)
-                                        .fill(appTheme.palette.cardBackground)
-                                        .frame(width: 30, height: 30)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium)
-                                        .stroke(
-                                            theme.selected == appTheme
-                                                ? appTheme.palette.accent
-                                                : Color.clear,
-                                            lineWidth: 3
-                                        )
-                                )
-
-                            Text(appTheme.displayName)
-                                .font(TocaBonitoTheme.Fonts.caption)
-                                .foregroundStyle(theme.colors.textPrimary)
-
-                            if theme.selected == appTheme {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(theme.colors.accent)
-                                    .font(.caption)
-                            } else {
-                                Image(systemName: "circle")
-                                    .foregroundStyle(theme.colors.textTertiary)
-                                    .font(.caption)
-                            }
-                        }
-                    }
-                    .buttonStyle(.plain)
+            Button {
+                showThemePicker = true
+            } label: {
+                HStack {
+                    Text("Theme")
+                        .foregroundStyle(theme.colors.textPrimary)
+                    Spacer()
+                    Text(theme.selected.displayName)
+                        .foregroundStyle(theme.colors.textSecondary)
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundStyle(theme.colors.textTertiary)
                 }
             }
-            .padding(.vertical, TocaBonitoTheme.Spacing.sm)
         }
     }
 
