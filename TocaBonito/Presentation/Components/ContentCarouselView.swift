@@ -11,15 +11,10 @@ struct ContentCarouselView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TocaBonitoTheme.Spacing.sm) {
-            HStack(spacing: TocaBonitoTheme.Spacing.xs) {
-                Triangle()
-                    .fill(theme.colors.accent)
-                    .frame(width: 8, height: 10)
-                Text(title)
-                    .font(TocaBonitoTheme.Fonts.sectionTitle)
-                    .foregroundStyle(theme.colors.textPrimary)
-            }
-            .padding(.horizontal, TocaBonitoTheme.Spacing.lg)
+            Text(title)
+                .font(TocaBonitoTheme.Fonts.sectionTitle)
+                .foregroundStyle(theme.colors.textPrimary)
+                .padding(.horizontal, TocaBonitoTheme.Spacing.lg)
 
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -51,13 +46,3 @@ struct ContentCarouselView: View {
     }
 }
 
-private struct Triangle: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: 0, y: 0))
-        path.addLine(to: CGPoint(x: rect.width, y: rect.height / 2))
-        path.addLine(to: CGPoint(x: 0, y: rect.height))
-        path.closeSubpath()
-        return path
-    }
-}

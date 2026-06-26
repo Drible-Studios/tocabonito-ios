@@ -32,26 +32,6 @@ struct HeroBannerView: View {
                 endPoint: .bottom
             )
 
-            // Top-left cantoneira
-            Path { path in
-                path.move(to: CGPoint(x: 0, y: 30))
-                path.addLine(to: CGPoint(x: 0, y: 0))
-                path.addLine(to: CGPoint(x: 30, y: 0))
-            }
-            .stroke(theme.colors.accent, lineWidth: 3)
-            .frame(width: 30, height: 30)
-            .position(x: 15, y: 15)
-
-            // Top-right cantoneira
-            Path { path in
-                path.move(to: CGPoint(x: 0, y: 0))
-                path.addLine(to: CGPoint(x: 30, y: 0))
-                path.addLine(to: CGPoint(x: 30, y: 30))
-            }
-            .stroke(theme.colors.secondary, lineWidth: 3)
-            .frame(width: 30, height: 30)
-            .position(x: geo.size.width - 15, y: 15)
-
             VStack(alignment: .leading, spacing: TocaBonitoTheme.Spacing.md) {
                 Text(item.title)
                     .font(TocaBonitoTheme.Fonts.heroTitle)

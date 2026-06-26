@@ -91,8 +91,6 @@ struct MainTabView: View {
         )
         .navigationTitle("TocaBonito")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(theme.colors.background, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
