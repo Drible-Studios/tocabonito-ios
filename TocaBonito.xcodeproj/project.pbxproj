@@ -61,8 +61,10 @@
 		4DD9F4838FA007A5B1FF9E27 /* AudioTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3AD6A738F906F05B3FD60E5 /* AudioTrack.swift */; };
 		4DFFCE9E71589266B32A457B /* FileStorageRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5972388AF514266D950A32 /* FileStorageRepository.swift */; };
 		4E0FAF77D09D4FEA55C3D42D /* HorizontalScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A24420AEC731738FBC37562 /* HorizontalScrollTests.swift */; };
+		4E66A78437355B626FCB9637 /* Pods_TocaBonito.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F92C170BB2711AF1541E6AA2 /* Pods_TocaBonito.framework */; };
 		4FC1ACA29EB06D972EEC34D0 /* SubtitleCodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EFE7B4E6D089179B7A31780 /* SubtitleCodecTests.swift */; };
 		504492F4502684E02DB9477E /* DownloadManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F59257449E0F72E57E4F99 /* DownloadManagerTests.swift */; };
+		512D2535F28D7F9F7CE120B2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EFA1F5CA5FCCA8AF58DF8D6C /* Assets.xcassets */; };
 		51ECC7A4137DBAE244BF06D7 /* SyncStatusProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0221F1FC335CC0477A5F7BAD /* SyncStatusProvider.swift */; };
 		52054402E62E4D8EDB0F352A /* DownloadsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 141EC17926DD5B4090E9C411 /* DownloadsViewModelTests.swift */; };
 		52D149B0FA276311CEE3C7C0 /* iCloudSettingsSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E05F18E88F731527A30CC82C /* iCloudSettingsSyncService.swift */; };
@@ -89,6 +91,7 @@
 		72B55D8CF204F142DE3D79EB /* FirestoreProgressClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326EFB87AE547CB95BB9D7EE /* FirestoreProgressClient.swift */; };
 		744AC8C81EA4FE61D5ACBE96 /* SettingsSyncServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C531620C8B7551F007FA53A /* SettingsSyncServiceTests.swift */; };
 		7560EA4DED71FD7581D9B355 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB174546486CB96081AF16B5 /* SearchView.swift */; };
+		7674679E2C6FF0E25756B1FD /* SilhouetteBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83C016001FF0E551FD6BC9D2 /* SilhouetteBackground.swift */; };
 		76A11D0A18D218D12FA75698 /* MockFirebaseSyncStateSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E3D8A30EFEDC1C98E35A038 /* MockFirebaseSyncStateSource.swift */; };
 		76A5AD72B92A34F82C1277C4 /* KeyValueStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D7749CFCC076BA1E37B3FD /* KeyValueStore.swift */; };
 		7AA48313D89FF6901D818BAA /* ExploreFilterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933D96E3B2D96416E1C2E1A3 /* ExploreFilterView.swift */; };
@@ -109,6 +112,7 @@
 		965A6B73F576E819994BF92A /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 52A4761AACB409238FADFD85 /* FirebaseAuth */; };
 		987E908352D0C8741352951F /* LiveFirestoreProgressClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CAE9A5806C7B8F352183AF2 /* LiveFirestoreProgressClient.swift */; };
 		99D26D12D0AB572375DC7EEE /* WatchProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E5DA70ACC44C1B5A11BF38 /* WatchProgress.swift */; };
+		9A3A44B57C05D4D2E03DED03 /* Pods_TocaBonitoTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 38E4FD419F75380020A2ED80 /* Pods_TocaBonitoTests.framework */; };
 		9AC43800A5FF10F78ACA14AE /* VLCVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0C89F01AA27E302EC448B6E /* VLCVideoView.swift */; };
 		9B2B7E7C4D05D1BE2E4C89B0 /* FirebaseAccountProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C72535E3CBE2744323CBC926 /* FirebaseAccountProviderTests.swift */; };
 		9B628C9B13E74623CDE3AFF0 /* LiveFirestoreDocumentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90553B0FDD3C42F12A3FAA93 /* LiveFirestoreDocumentProvider.swift */; };
@@ -161,7 +165,6 @@
 		C87B1B6DFE7388C50C7A0411 /* GoogleService-Info.plist.example in Resources */ = {isa = PBXBuildFile; fileRef = E488CA3D17BA05A5388EB187 /* GoogleService-Info.plist.example */; };
 		C8847424379D058B5A21BEF5 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 953AC28357773AAB59B56D46 /* DetailView.swift */; };
 		CA11F72CC72BB7E7181DF027 /* DownloadItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF946C4A5C82BA476189D422 /* DownloadItem.swift */; };
-		CABE68AD383B9D96220F20FC /* Pods_TocaBonitoTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F944F01E78619F164EE1673A /* Pods_TocaBonitoTests.framework */; };
 		CBB6CE45C9F84FB050E9C523 /* StreamRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E9951EAAC700AC4DEC2E4FF /* StreamRepository.swift */; };
 		CBE540D817B5AC36D4E3EBB9 /* DownloadsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5182731D848470C1BC0B445 /* DownloadsViewModel.swift */; };
 		CF4141EECC847584AC2BBF65 /* DebridStreamRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F7771ED08BAA1E6D70CE41 /* DebridStreamRepository.swift */; };
@@ -190,7 +193,6 @@
 		F7E68BAA3A0D68F390DDF533 /* TorrentioResponses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 581061CDECB34991E6F404F4 /* TorrentioResponses.swift */; };
 		F86B16A3F4B3A7E1BC728188 /* ExploreViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29F00F07537B1E14E1F5E61F /* ExploreViewModel.swift */; };
 		F92D216053F84CC662565EE8 /* SwiftDataFavoritesRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F3008C0688BB454A9B88E2B /* SwiftDataFavoritesRepository.swift */; };
-		F95934CB6D4DB9F33007E8D2 /* Pods_TocaBonito.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 947C6A3B955FB253E7ECC485 /* Pods_TocaBonito.framework */; };
 		FA6C76CF3B9105C388DE25C5 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE5668E0FB23C912E128AB50 /* HomeViewModel.swift */; };
 		FAE8FBE418FEAEE70F40C501 /* CircuitBreaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8513FB42A8F471C1FF582E14 /* CircuitBreaker.swift */; };
 		FEE4656F878D2DD1E0BCA1DC /* NetworkObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D321CAD51807305297D7C5 /* NetworkObserver.swift */; };
@@ -228,7 +230,6 @@
 		0E2EC03E079A27AF2DC235B3 /* MockNotificationObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockNotificationObserver.swift; sourceTree = "<group>"; };
 		0E6D6FA4B2BBE1C9FD86070A /* RealDebridClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealDebridClient.swift; sourceTree = "<group>"; };
 		101DFC4283457A5DF558D9BB /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
-		10BD86D6920E4CF307ADCEC3 /* Pods-TocaBonito.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TocaBonito.debug.xcconfig"; path = "Target Support Files/Pods-TocaBonito/Pods-TocaBonito.debug.xcconfig"; sourceTree = "<group>"; };
 		10D321CAD51807305297D7C5 /* NetworkObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkObserver.swift; sourceTree = "<group>"; };
 		1110BD4AE406F7594BF6E7A9 /* StreamMetadataParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamMetadataParser.swift; sourceTree = "<group>"; };
 		1147C86C7820115FBDCFA66A /* DataPortabilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataPortabilityService.swift; sourceTree = "<group>"; };
@@ -265,15 +266,14 @@
 		35857FAF5F66C1848C61B422 /* OpenSubtitlesClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSubtitlesClientTests.swift; sourceTree = "<group>"; };
 		35BE8ABAC34E3860A7D9C451 /* SettingsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModelTests.swift; sourceTree = "<group>"; };
 		38D48CAB25A6F2BCF9E46949 /* FirebaseSettingsSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseSettingsSyncService.swift; sourceTree = "<group>"; };
+		38E4FD419F75380020A2ED80 /* Pods_TocaBonitoTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TocaBonitoTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A0D39E1D5AAE95BC3FC4383 /* DetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViewModel.swift; sourceTree = "<group>"; };
 		3AC17B98A5295BE1AEB38EC8 /* FirebaseFavoritesSyncServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseFavoritesSyncServiceTests.swift; sourceTree = "<group>"; };
 		3C2AAA683D0942E1ECC71F36 /* RDRateLimiterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RDRateLimiterTests.swift; sourceTree = "<group>"; };
 		3C3DC2AE3ED2A7CA4E101DAC /* ProgressSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressSyncService.swift; sourceTree = "<group>"; };
 		3C63854BA8FFA34832815322 /* FavoritesRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesRepository.swift; sourceTree = "<group>"; };
-		3DB7EF010B51318D4C27EBCB /* Pods-TocaBonito.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TocaBonito.release.xcconfig"; path = "Target Support Files/Pods-TocaBonito/Pods-TocaBonito.release.xcconfig"; sourceTree = "<group>"; };
 		3EE245C675415F9751366E0B /* MockFavoritesSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockFavoritesSyncService.swift; sourceTree = "<group>"; };
 		3F8F6809C6F238EA31737305 /* PlayerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerViewModel.swift; sourceTree = "<group>"; };
-		400E36C7DFEC5CB23128283B /* Pods-TocaBonitoTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TocaBonitoTests.release.xcconfig"; path = "Target Support Files/Pods-TocaBonitoTests/Pods-TocaBonitoTests.release.xcconfig"; sourceTree = "<group>"; };
 		4047C06A104186A81AB23242 /* TocaBonito.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TocaBonito.entitlements; sourceTree = "<group>"; };
 		4127FC4B17FFA1CB32EC8907 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
 		4140BB29A90D70FDA334D0D2 /* IntegrityVerifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegrityVerifier.swift; sourceTree = "<group>"; };
@@ -281,6 +281,7 @@
 		41B57B65EC84DDB3AC56AF0B /* FirebaseSyncStatusProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseSyncStatusProviderTests.swift; sourceTree = "<group>"; };
 		43B5369CB54D1C618DE74FED /* FilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterTests.swift; sourceTree = "<group>"; };
 		45AB4AE912BAC034BECEEC1E /* MockDataPortabilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockDataPortabilityService.swift; sourceTree = "<group>"; };
+		47111D49EACF9439EBBF74FD /* Pods-TocaBonitoTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TocaBonitoTests.debug.xcconfig"; path = "Target Support Files/Pods-TocaBonitoTests/Pods-TocaBonitoTests.debug.xcconfig"; sourceTree = "<group>"; };
 		484BA447A5FDBE92A44F1C32 /* MockCatalogRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockCatalogRepository.swift; sourceTree = "<group>"; };
 		4909FA3DDF2FA3C7833941D1 /* SubtitleTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleTrack.swift; sourceTree = "<group>"; };
 		4C56EB5F571C5A382FA80AF3 /* ControlsVisibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlsVisibilityTests.swift; sourceTree = "<group>"; };
@@ -320,6 +321,7 @@
 		7E778C51561C429543772E4A /* MockSettingsSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockSettingsSyncService.swift; sourceTree = "<group>"; };
 		8245F46E6FD148F7F72DCCD7 /* DownloadRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadRepository.swift; sourceTree = "<group>"; };
 		82F5FEBC2245D0120FBE2673 /* StreamSorter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamSorter.swift; sourceTree = "<group>"; };
+		83C016001FF0E551FD6BC9D2 /* SilhouetteBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilhouetteBackground.swift; sourceTree = "<group>"; };
 		8513FB42A8F471C1FF582E14 /* CircuitBreaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitBreaker.swift; sourceTree = "<group>"; };
 		85548D19808567B641E3B737 /* AccessibilityIDs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityIDs.swift; sourceTree = "<group>"; };
 		880560C6866606842A72A67B /* DataPortabilityExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataPortabilityExportTests.swift; sourceTree = "<group>"; };
@@ -334,7 +336,7 @@
 		8E15271FD70B2FCA83D585DC /* KeyValueStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyValueStoreTests.swift; sourceTree = "<group>"; };
 		90553B0FDD3C42F12A3FAA93 /* LiveFirestoreDocumentProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveFirestoreDocumentProvider.swift; sourceTree = "<group>"; };
 		933D96E3B2D96416E1C2E1A3 /* ExploreFilterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreFilterView.swift; sourceTree = "<group>"; };
-		947C6A3B955FB253E7ECC485 /* Pods_TocaBonito.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TocaBonito.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		93912B80F4613CEA204CA945 /* Pods-TocaBonito.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TocaBonito.release.xcconfig"; path = "Target Support Files/Pods-TocaBonito/Pods-TocaBonito.release.xcconfig"; sourceTree = "<group>"; };
 		953AC28357773AAB59B56D46 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		954AA5F6CFF627BBD6188513 /* RealDebridResponses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealDebridResponses.swift; sourceTree = "<group>"; };
 		95D00472FF5ECF3DA05DA3B3 /* TrackSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackSelectionTests.swift; sourceTree = "<group>"; };
@@ -345,6 +347,7 @@
 		9E9951EAAC700AC4DEC2E4FF /* StreamRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamRepository.swift; sourceTree = "<group>"; };
 		9EFE7B4E6D089179B7A31780 /* SubtitleCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleCodecTests.swift; sourceTree = "<group>"; };
 		9FA4A074D80B8EFF6EFC0BE7 /* PlaybackExtendedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackExtendedTests.swift; sourceTree = "<group>"; };
+		A1D75F87FDD34855B5B78561 /* Pods-TocaBonitoTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TocaBonitoTests.release.xcconfig"; path = "Target Support Files/Pods-TocaBonitoTests/Pods-TocaBonitoTests.release.xcconfig"; sourceTree = "<group>"; };
 		A315075A3F7F76C24A2EF0E6 /* FirebaseAccountProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseAccountProvider.swift; sourceTree = "<group>"; };
 		A36430A66B16BE3F4EB3C431 /* DetailViewModelDownloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViewModelDownloadTests.swift; sourceTree = "<group>"; };
 		A4A2B7DBE030B84BC9C2E81D /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
@@ -352,6 +355,7 @@
 		A84E6772266EDBE15ED19A51 /* InMemoryKeyValueStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryKeyValueStore.swift; sourceTree = "<group>"; };
 		A8A168EE05FDC33EAEB85463 /* WatchProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchProgressTests.swift; sourceTree = "<group>"; };
 		A8F827B9DF7131C8491874F6 /* DownloadRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadRepositoryTests.swift; sourceTree = "<group>"; };
+		ABD9CD5E170896669E6F5A83 /* Pods-TocaBonito.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TocaBonito.debug.xcconfig"; path = "Target Support Files/Pods-TocaBonito/Pods-TocaBonito.debug.xcconfig"; sourceTree = "<group>"; };
 		AD77DEE42550E7F618C74327 /* TrackSelectionBottomBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackSelectionBottomBarTests.swift; sourceTree = "<group>"; };
 		AF99931AC7CBB9A1C0E5285C /* FavoriteItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteItem.swift; sourceTree = "<group>"; };
 		B7AB7AFD8C12E51050AEF831 /* OpenSubtitlesModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenSubtitlesModels.swift; sourceTree = "<group>"; };
@@ -393,15 +397,15 @@
 		E5182731D848470C1BC0B445 /* DownloadsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsViewModel.swift; sourceTree = "<group>"; };
 		E5F5D52B9E9C8E2AA29ECC53 /* Episode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Episode.swift; sourceTree = "<group>"; };
 		E63B9D85AD14C8D687281D7C /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
-		E7441BA9AA7DD7EF190D180E /* Pods-TocaBonitoTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TocaBonitoTests.debug.xcconfig"; path = "Target Support Files/Pods-TocaBonitoTests/Pods-TocaBonitoTests.debug.xcconfig"; sourceTree = "<group>"; };
 		EA70553FFB49588B0CFA4FE2 /* FileStorageRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileStorageRepositoryTests.swift; sourceTree = "<group>"; };
 		EAA86B5088C5BD43CE92761E /* LocalFileStorageRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFileStorageRepository.swift; sourceTree = "<group>"; };
 		EB8ACD0AC911D3B43825AE6A /* KeychainUIDStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainUIDStoreTests.swift; sourceTree = "<group>"; };
+		EFA1F5CA5FCCA8AF58DF8D6C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F047AB6D8C0196E282E29D9B /* MockFirebaseAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockFirebaseAuthClient.swift; sourceTree = "<group>"; };
 		F0C89F01AA27E302EC448B6E /* VLCVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLCVideoView.swift; sourceTree = "<group>"; };
 		F1AA35FBB460EEDAC9228EB0 /* MyListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyListView.swift; sourceTree = "<group>"; };
 		F6D7749CFCC076BA1E37B3FD /* KeyValueStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyValueStore.swift; sourceTree = "<group>"; };
-		F944F01E78619F164EE1673A /* Pods_TocaBonitoTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TocaBonitoTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		F92C170BB2711AF1541E6AA2 /* Pods_TocaBonito.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TocaBonito.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FA734D246E3909791EBB227C /* CatalogRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogRepository.swift; sourceTree = "<group>"; };
 		FAA2192D3A8716512119D78F /* TocaBonitoUITestBase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TocaBonitoUITestBase.swift; sourceTree = "<group>"; };
 		FE5668E0FB23C912E128AB50 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
@@ -410,11 +414,11 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		1E3751E36C0E4662E16CCAE6 /* Frameworks */ = {
+		2BFA8D5D89F09A204E1C129E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CABE68AD383B9D96220F20FC /* Pods_TocaBonitoTests.framework in Frameworks */,
+				9A3A44B57C05D4D2E03DED03 /* Pods_TocaBonitoTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -424,7 +428,7 @@
 			files = (
 				965A6B73F576E819994BF92A /* FirebaseAuth in Frameworks */,
 				F4B73F5ED769A11B7B45D1BE /* FirebaseFirestore in Frameworks */,
-				F95934CB6D4DB9F33007E8D2 /* Pods_TocaBonito.framework in Frameworks */,
+				4E66A78437355B626FCB9637 /* Pods_TocaBonito.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -440,6 +444,14 @@
 				A8A168EE05FDC33EAEB85463 /* WatchProgressTests.swift */,
 			);
 			path = Entities;
+			sourceTree = "<group>";
+		};
+		01B1ECDF89408773F85AB4B9 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				EFA1F5CA5FCCA8AF58DF8D6C /* Assets.xcassets */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		09C232E6137A1AF23A8D051B /* Mocks */ = {
@@ -476,16 +488,16 @@
 				BF5D50815022329A76281E18 /* TocaBonitoTests */,
 				51E8A368146C601190A01391 /* TocaBonitoUITests */,
 				E8087B5015D3D3848CBBF3D4 /* Products */,
-				FBED57667F935373E04E8224 /* Pods */,
-				2CDBF3174BC46BC1A161095F /* Frameworks */,
+				A05C6AB2D01F2B85091C72A7 /* Pods */,
+				315817B08C2F8B31B0356710 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
-		2CDBF3174BC46BC1A161095F /* Frameworks */ = {
+		315817B08C2F8B31B0356710 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				947C6A3B955FB253E7ECC485 /* Pods_TocaBonito.framework */,
-				F944F01E78619F164EE1673A /* Pods_TocaBonitoTests.framework */,
+				F92C170BB2711AF1541E6AA2 /* Pods_TocaBonito.framework */,
+				38E4FD419F75380020A2ED80 /* Pods_TocaBonitoTests.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -500,6 +512,7 @@
 				C9E19EA928507C13EC6910E9 /* Domain */,
 				09C232E6137A1AF23A8D051B /* Mocks */,
 				B2D6EA858C359871290405A3 /* Presentation */,
+				01B1ECDF89408773F85AB4B9 /* Resources */,
 			);
 			path = TocaBonito;
 			sourceTree = "<group>";
@@ -673,6 +686,18 @@
 			path = MyList;
 			sourceTree = "<group>";
 		};
+		A05C6AB2D01F2B85091C72A7 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				ABD9CD5E170896669E6F5A83 /* Pods-TocaBonito.debug.xcconfig */,
+				93912B80F4613CEA204CA945 /* Pods-TocaBonito.release.xcconfig */,
+				47111D49EACF9439EBBF74FD /* Pods-TocaBonitoTests.debug.xcconfig */,
+				A1D75F87FDD34855B5B78561 /* Pods-TocaBonitoTests.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
 		A06AF9FA0BBB6D93AA47E090 /* API */ = {
 			isa = PBXGroup;
 			children = (
@@ -811,6 +836,7 @@
 		C7E2E95DF24E7596E5E35224 /* Theme */ = {
 			isa = PBXGroup;
 			children = (
+				83C016001FF0E551FD6BC9D2 /* SilhouetteBackground.swift */,
 				2BF93027A407E588C19B0901 /* ThemePalette.swift */,
 				79B3296FD51282F06E1A0BD1 /* ThemeProvider.swift */,
 				CE3C0E33EA0126390854963C /* TocaBonitoTheme.swift */,
@@ -936,18 +962,6 @@
 			path = Downloads;
 			sourceTree = "<group>";
 		};
-		FBED57667F935373E04E8224 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				10BD86D6920E4CF307ADCEC3 /* Pods-TocaBonito.debug.xcconfig */,
-				3DB7EF010B51318D4C27EBCB /* Pods-TocaBonito.release.xcconfig */,
-				E7441BA9AA7DD7EF190D180E /* Pods-TocaBonitoTests.debug.xcconfig */,
-				400E36C7DFEC5CB23128283B /* Pods-TocaBonitoTests.release.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
-			sourceTree = "<group>";
-		};
 		FC24E9EC13591232F32C0B3E /* Repositories */ = {
 			isa = PBXGroup;
 			children = (
@@ -982,11 +996,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7AA9B303816F84329C3B0D1C /* Build configuration list for PBXNativeTarget "TocaBonito" */;
 			buildPhases = (
-				451662D2008D08D64F95ED8B /* [CP] Check Pods Manifest.lock */,
+				94D287855C7AF04D168E9550 /* [CP] Check Pods Manifest.lock */,
 				ACC824F076AF4D2EA4EB8C75 /* Sources */,
 				B5BE78ABAA17DCAB9053D009 /* Resources */,
 				DFBBDB2C1522182E9A4CE888 /* Frameworks */,
-				FEA795840A08D13CFD892E8D /* [CP] Embed Pods Frameworks */,
+				A3FC878737E574A9B7C3393D /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -1005,9 +1019,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 17EB04707FE5798207FACD33 /* Build configuration list for PBXNativeTarget "TocaBonitoTests" */;
 			buildPhases = (
-				0398849F8FE517A8809016CE /* [CP] Check Pods Manifest.lock */,
+				348964FB9BCDFA9BD3D9AC06 /* [CP] Check Pods Manifest.lock */,
 				01CB4CE83A3625EBE682A0E3 /* Sources */,
-				1E3751E36C0E4662E16CCAE6 /* Frameworks */,
+				2BFA8D5D89F09A204E1C129E /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -1088,6 +1102,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				512D2535F28D7F9F7CE120B2 /* Assets.xcassets in Resources */,
 				563E19729F1A6ECA4A695FA5 /* GoogleService-Info.plist in Resources */,
 				C87B1B6DFE7388C50C7A0411 /* GoogleService-Info.plist.example in Resources */,
 			);
@@ -1096,7 +1111,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		0398849F8FE517A8809016CE /* [CP] Check Pods Manifest.lock */ = {
+		348964FB9BCDFA9BD3D9AC06 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1118,7 +1133,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		451662D2008D08D64F95ED8B /* [CP] Check Pods Manifest.lock */ = {
+		94D287855C7AF04D168E9550 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1140,7 +1155,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		FEA795840A08D13CFD892E8D /* [CP] Embed Pods Frameworks */ = {
+		A3FC878737E574A9B7C3393D /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1334,6 +1349,7 @@
 				AC96AEC8198179404ED93291 /* SettingsSyncService.swift in Sources */,
 				63E68D550C78895D26380565 /* SettingsView.swift in Sources */,
 				5D643741CC48B880DFAB1180 /* SettingsViewModel.swift in Sources */,
+				7674679E2C6FF0E25756B1FD /* SilhouetteBackground.swift in Sources */,
 				C5F7375743CB2C6013320305 /* StreamLink.swift in Sources */,
 				B0E2C0B4A771364B6B357CC7 /* StreamMetadataParser.swift in Sources */,
 				E0EC27985B3E455483B3CF2E /* StreamOption.swift in Sources */,
@@ -1380,7 +1396,7 @@
 /* Begin XCBuildConfiguration section */
 		07846AD32FFEA9DBF2B37091 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 400E36C7DFEC5CB23128283B /* Pods-TocaBonitoTests.release.xcconfig */;
+			baseConfigurationReference = A1D75F87FDD34855B5B78561 /* Pods-TocaBonitoTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1483,7 +1499,7 @@
 		};
 		BE548F2BD21890ABE310A96E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 10BD86D6920E4CF307ADCEC3 /* Pods-TocaBonito.debug.xcconfig */;
+			baseConfigurationReference = ABD9CD5E170896669E6F5A83 /* Pods-TocaBonito.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = TocaBonito/TocaBonito.entitlements;
@@ -1576,7 +1592,7 @@
 		};
 		D6297638062E9B0B2CEC502A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3DB7EF010B51318D4C27EBCB /* Pods-TocaBonito.release.xcconfig */;
+			baseConfigurationReference = 93912B80F4613CEA204CA945 /* Pods-TocaBonito.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = TocaBonito/TocaBonito.entitlements;
@@ -1623,7 +1639,7 @@
 		};
 		FF86D422A48230274D8D2C2B /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = E7441BA9AA7DD7EF190D180E /* Pods-TocaBonitoTests.debug.xcconfig */;
+			baseConfigurationReference = 47111D49EACF9439EBBF74FD /* Pods-TocaBonitoTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
