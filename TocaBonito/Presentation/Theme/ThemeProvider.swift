@@ -8,7 +8,8 @@ final class ThemeProvider {
     enum AppTheme: String, CaseIterable, Identifiable {
         case canarinho
         case selecaoAzul
-        case campoVerde
+        case jogaBonito
+        case darkFlix
 
         var id: String { rawValue }
 
@@ -16,7 +17,8 @@ final class ThemeProvider {
             switch self {
             case .canarinho: .canarinho
             case .selecaoAzul: .selecaoAzul
-            case .campoVerde: .campoVerde
+            case .jogaBonito: .jogaBonito
+            case .darkFlix: .darkFlix
             }
         }
 
@@ -24,7 +26,8 @@ final class ThemeProvider {
             switch self {
             case .canarinho: "Canarinho"
             case .selecaoAzul: "Seleção Azul"
-            case .campoVerde: "Campo Verde"
+            case .jogaBonito: "Joga Bonito"
+            case .darkFlix: "DarkFlix"
             }
         }
     }
