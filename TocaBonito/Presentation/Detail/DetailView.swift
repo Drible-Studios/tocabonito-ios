@@ -137,7 +137,7 @@ struct DetailView: View {
                 HStack(spacing: TocaBonitoTheme.Spacing.xs) {
                     if viewModel.isLoadingStreams {
                         ProgressView()
-                            .tint(.black)
+                            .tint(theme.colors.cardBackground)
                             .scaleEffect(0.8)
                     } else {
                         Image(systemName: "play.fill")
@@ -146,10 +146,10 @@ struct DetailView: View {
                 }
                 .font(TocaBonitoTheme.Fonts.body)
                 .fontWeight(.semibold)
-                .foregroundStyle(.black)
+                .foregroundStyle(theme.colors.cardBackground)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, TocaBonitoTheme.Spacing.md)
-                .background(Color.white)
+                .background(theme.colors.accent)
                 .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.small))
             }
             .accessibilityIdentifier(AccessibilityID.Detail.playButton)
@@ -299,10 +299,10 @@ struct DetailView: View {
             Text(label)
                 .font(TocaBonitoTheme.Fonts.caption)
                 .fontWeight(.medium)
-                .foregroundStyle(isSelected ? .black : theme.colors.textPrimary)
+                .foregroundStyle(isSelected ? theme.colors.cardBackground : theme.colors.textPrimary)
                 .padding(.horizontal, TocaBonitoTheme.Spacing.md)
                 .padding(.vertical, TocaBonitoTheme.Spacing.sm)
-                .background(isSelected ? Color.white : theme.colors.surfaceElevated)
+                .background(isSelected ? theme.colors.accent : theme.colors.surfaceElevated)
                 .clipShape(Capsule())
         }
     }

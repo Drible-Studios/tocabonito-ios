@@ -151,6 +151,7 @@ struct SettingsView: View {
                     Text(lang.name).tag(String?.some(lang.code))
                 }
             }
+            .tint(theme.colors.accent)
             .onChange(of: viewModel.preferredAudioLanguage) { _, _ in
                 viewModel.savePreferences()
             }
@@ -161,6 +162,7 @@ struct SettingsView: View {
                     Text(lang.name).tag(String?.some(lang.code))
                 }
             }
+            .tint(theme.colors.accent)
             .onChange(of: viewModel.preferredSubtitleLanguage) { _, _ in
                 viewModel.savePreferences()
             }
@@ -183,6 +185,7 @@ struct SettingsView: View {
                     Text(quality).tag(quality)
                 }
             }
+            .tint(theme.colors.accent)
             .onChange(of: viewModel.downloadPreferredQuality) { _, _ in
                 viewModel.savePreferences()
             }
@@ -198,6 +201,7 @@ struct SettingsView: View {
                     Text(option.label).tag(option.bytes)
                 }
             }
+            .tint(theme.colors.accent)
             .onChange(of: viewModel.largeDownloadWarningBytes) { _, _ in
                 viewModel.savePreferences()
             }
@@ -215,6 +219,7 @@ struct SettingsView: View {
                     Text(codec).tag(String?.some(codec))
                 }
             }
+            .tint(theme.colors.accent)
             .onChange(of: viewModel.preferredCodec) { _, _ in
                 viewModel.savePreferences()
             }
@@ -225,6 +230,7 @@ struct SettingsView: View {
                     Text(source).tag(String?.some(source))
                 }
             }
+            .tint(theme.colors.accent)
             .onChange(of: viewModel.preferredSource) { _, _ in
                 viewModel.savePreferences()
             }

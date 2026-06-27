@@ -51,11 +51,23 @@ struct ExploreView: View {
     private var controlBar: some View {
         VStack(spacing: TocaBonitoTheme.Spacing.sm) {
             HStack {
-                Picker("Type", selection: $viewModel.selectedType) {
-                    Text("Movies").tag(MediaType.movie)
-                    Text("Series").tag(MediaType.series)
+                HStack(spacing: 0) {
+                    ForEach([MediaType.movie, MediaType.series], id: \.self) { type in
+                        Button {
+                            viewModel.selectedType = type
+                        } label: {
+                            Text(type == .movie ? "Movies" : "Series")
+                                .font(TocaBonitoTheme.Fonts.body)
+                                .fontWeight(.medium)
+                                .foregroundStyle(viewModel.selectedType == type ? theme.colors.cardBackground : theme.colors.textPrimary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, TocaBonitoTheme.Spacing.sm)
+                                .background(viewModel.selectedType == type ? theme.colors.accent : theme.colors.surfaceElevated)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .pickerStyle(.segmented)
+                .clipShape(RoundedRectangle(cornerRadius: TocaBonitoTheme.CornerRadius.medium))
 
                 filterButton
             }
