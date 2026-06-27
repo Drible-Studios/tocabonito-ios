@@ -10,6 +10,7 @@ struct SilhouetteBackground: View {
             .renderingMode(.template)
             .foregroundStyle(color)
             .aspectRatio(contentMode: .fit)
+            .scaleEffect(0.9)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .opacity(0.05)
     }
